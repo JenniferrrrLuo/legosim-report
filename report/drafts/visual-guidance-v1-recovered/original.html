@@ -1,0 +1,2072 @@
+<!doctype html>
+<html lang="en"><script>(() => {
+      const paths = new Map(Object.entries({}).map(([k,v]) => [new URL(k,document.baseURI).pathname,v]));
+      function rewrite(node) {
+        for (const key of ['href','src','poster']) {
+          const raw=node.getAttribute(key);
+          if (!raw || raw.startsWith('#')) continue;
+          let url;
+          try { url=new URL(raw,document.baseURI); } catch { continue; }
+          if (url.origin!==location.origin) continue;
+          const mapped=paths.get(url.pathname);
+          if (mapped && raw!==mapped) node.setAttribute(key,mapped);
+          else if (key==='href' && node.tagName==='A' && /\.(?:jsonl?|py|pyi|toml|npz|npy|csv|zip|ya?ml|md|sh|ps1|lock|log|txt)$/i.test(url.pathname))
+            node.removeAttribute(key);
+        }
+      }
+      function visit(node) {
+        if (node.nodeType!==1) return;
+        rewrite(node);
+        node.querySelectorAll('[href],[src],[poster]').forEach(rewrite);
+      }
+      new MutationObserver(changes => {
+        for (const change of changes) {
+          if (change.type==='attributes') rewrite(change.target);
+          else change.addedNodes.forEach(visit);
+        }
+      }).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['href','src','poster']});
+    })();</script>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LegoSim · Visual guidance · Standalone draft</title>
+<style>
+:root{color-scheme:light;--ink:#182932;--muted:#52636b;--line:#d8e1e4;--paper:#f5f7f6;--accent:#076e72;--tint:#e7f4f1;--warn:#8a4715;--warm:#fff2df}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a{color:var(--accent);text-underline-offset:3px}a:hover{color:#003f43}main,header,.page-nav,footer{max-width:1360px;margin:auto;padding:28px 36px}header{padding-top:52px;padding-bottom:16px}h1{font-size:clamp(2.2rem,4.5vw,3.8rem);line-height:1.08;letter-spacing:-.045em;margin:12px 0 20px}h2{font-size:1.8rem;letter-spacing:-.025em;margin:0 0 16px;line-height:1.2}h3{font-size:1.35rem;letter-spacing:-.015em;margin:0 0 12px;line-height:1.3}p{max-width:94ch;margin:12px 0 18px}.lead{font-size:1.2rem;max-width:78ch}.eyebrow{text-transform:uppercase;letter-spacing:.09em;font-size:.73rem;font-weight:750;color:var(--accent);margin:0 0 6px}.badge{font-size:.76rem;border-radius:6px;padding:6px 10px;font-weight:700;white-space:nowrap;display:inline-block}.draft{background:var(--tint);color:var(--accent)}.diagnostic{color:var(--warn);background:var(--warm)}.notice{border-left:4px solid #c17a38;background:var(--warm);padding:14px 20px;border-radius:3px;margin:22px 0}.notice p{margin:0}.metrics{display:flex;flex-wrap:wrap;gap:12px;margin:25px 0 12px}.metric{padding:14px 18px;background:white;border:1px solid var(--line);border-radius:9px;flex:1;min-width:165px}.metric strong{display:block;font-size:1.7rem;letter-spacing:-.04em}.metric span{font-size:.82rem;color:var(--muted)}.page-nav{display:flex;flex-wrap:wrap;gap:10px 22px;padding-top:12px;padding-bottom:12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:.88rem}.page-nav a{text-decoration:none;font-weight:650}section{padding:22px 0 35px;border-bottom:1px solid var(--line);margin-bottom:25px;scroll-margin-top:22px}.demo{background:white;border:1px solid var(--line);border-radius:12px;padding:22px;margin:24px 0 30px;scroll-margin-top:18px;box-shadow:0 4px 20px #142b3306}.demo-header{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}.comparison{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}figure{margin:0;min-width:0}figcaption{font-size:.8rem;font-weight:650;margin-bottom:7px;color:var(--muted)}video{width:100%;aspect-ratio:4/3;display:block;border-radius:6px;background:#e0e5e4}video:focus{outline:3px solid #138b8b;outline-offset:2px}.transport{display:flex;gap:9px;align-items:center;margin-top:16px;flex-wrap:wrap}button,select{font:inherit;font-size:.8rem;padding:7px 10px;background:#edf6f4;color:var(--accent);border:1px solid #bcd6d3;border-radius:5px;cursor:pointer}button:hover{background:#d4ece6}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #279e96;outline-offset:2px}.scrub{accent-color:var(--accent);flex:1;min-width:120px}.position{font-size:.8rem;font-variant-numeric:tabular-nums;min-width:130px}.active-cues{font-size:.85rem;background:#f3f8f6;padding:9px 12px;min-height:40px;max-width:none}.links{font-size:.85rem;line-height:1.9;max-width:none}.checks{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px;font-size:.86rem;padding:8px 0 16px}.checks p{margin:5px 0}.checks b{display:block;text-transform:uppercase;letter-spacing:.05em;font-size:.7rem;color:var(--muted);margin-bottom:3px}details{margin:12px 0;border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer;font-weight:650;font-size:.9rem}details[open]>summary{margin-bottom:12px}pre{background:#172b34;color:#e3f0f0;border-radius:6px;padding:16px;overflow:auto;font-size:.79rem;line-height:1.55;max-height:600px;margin:12px 0}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.86em;overflow-wrap:anywhere}pre code{font-size:inherit}.table-scroll{overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:6px;margin:14px 0}table{border-collapse:collapse;width:100%;font-size:.81rem;background:white}th{text-align:left;background:#edf3f2;font-size:.73rem;text-transform:uppercase;letter-spacing:.035em}th,td{padding:11px 13px;vertical-align:top;border-bottom:1px solid var(--line);min-width:100px}th:first-child,td:first-child{padding-left:15px}tr:last-child td{border-bottom:0}td p{margin:5px 0}td details{max-width:280px}td small{color:var(--muted)}.seek{font:inherit;text-align:left;white-space:normal}ul{padding-left:23px}li{margin:8px 0;max-width:96ch}.columns{display:grid;grid-template-columns:1fr 1fr;gap:24px}.panel{padding:18px 22px;background:white;border:1px solid var(--line);border-radius:8px}.panel p{font-size:.92rem}.filter{width:100%;max-width:440px;padding:11px 13px;border:1px solid #a6bfba;border-radius:6px;background:white;color:var(--ink);font:inherit;font-size:.9rem}.probe{display:grid;grid-template-columns:minmax(280px,1fr) 1.2fr;gap:24px;align-items:center}.probe img{width:100%;image-rendering:pixelated;border:1px solid var(--line);background:#142b33;border-radius:6px}.muted{color:var(--muted);font-size:.86rem}.binding{font-size:.75rem;overflow-wrap:anywhere}footer{padding-bottom:46px;font-size:.83rem;color:var(--muted)}.noscript{padding:12px;background:var(--warm)}
+.columns>*{min-width:0}
+@media(max-width:760px){main,header,.page-nav,footer{padding-left:17px;padding-right:17px}header{padding-top:30px}.comparison,.checks,.columns,.probe{grid-template-columns:1fr}.demo{padding:14px}.demo-header{display:block}.demo-header .badge{margin-bottom:8px}.transport{gap:7px}.transport .scrub{min-width:170px}.metric{min-width:130px;padding:10px 13px}.metric strong{font-size:1.35rem}.page-nav{gap:8px 15px}th,td{padding:9px;font-size:.77rem}.table-scroll{max-height:600px}h2{font-size:1.6rem}pre{max-height:400px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{video,.transport,.page-nav,.filter{display:none}.comparison{display:none}details{display:block}main,header{padding:15px}section{break-before:auto}.demo{break-inside:avoid}pre{white-space:pre-wrap;max-height:none}.table-scroll{overflow:visible;max-height:none}}
+</style>
+</head>
+<body>
+<header>
+<span class="badge draft">Standalone draft · outside published editions</span>
+<h1>Visual guidance<br>for the LegoSim builder</h1>
+<p class="lead">Object targets, connector alignment and sparse contact regions, attached to the action timeline. Human builder hands remain in the demonstrations. Guidance records intent and explains outcomes while physical actions remain explicit.</p>
+<div class="notice"><p><strong>Implementation and rendered evidence are available. Human-contact certification is not.</strong> These clips use diagnostic human fitting. The independent review reports contact failures and missing strict transition evidence. Engine state, motion/contact and overlay results are reported separately below.</p></div>
+<div class="metrics"><div class="metric"><strong>37</strong><span>catalog actions accept authored guidance</span></div><div class="metric"><strong>4 / 344</strong><span>human clips / source frames</span></div><div class="metric"><strong>16 / 17</strong><span>events displayed / authored</span></div><div class="metric"><strong>180</strong><span>tests passed; one existing fixture check fails</span></div></div>
+</header>
+<nav class="page-nav" aria-label="Draft sections"><a href="#demonstrations">Human demonstrations</a><a href="#api">API + JSON</a><a href="#targets">Targets + timing</a><a href="#coverage">Coverage</a><a href="#verification">Verification</a><a href="#reproduce">Reproduce</a><a href="#limits">Limitations</a></nav>
+<main>
+<noscript><p class="noscript">The guided videos have native playback controls. Enable JavaScript for synchronized raw/guided playback, frame seeking and coverage filtering. Evidence tables and downloads work without JavaScript.</p></noscript>
+<section id="demonstrations">
+<p class="eyebrow">Observed delivery</p><h2>Human demonstrations</h2>
+<p>Each pair contains the same physical execution and camera, with separate raw and guided media. Use an event name to seek to its first displayed frame. Intervals are half-open: <code>[start_frame, end_frame_exclusive)</code>. “Satisfied” refers to the realized engine/task predicate at its recorded commit frame; it does not certify human contact.</p>
+<p class="muted">The three-brick fixture is authored for this feature. It is not a verified official LEGO manual. All clips stop after the yellow brick; the blue brick remains intentionally outstanding.</p>
+<article class="demo" id="placement" data-case="placement">
+<div class="demo-header"><div><p class="eyebrow">Human demonstration · 5.3 s · 10 fps</p>
+<h3>Identify, pick up and orient</h3></div><span class="badge diagnostic">Diagnostic contact</span></div>
+<p>The selected yellow brick is outlined during pickup. While held, its intended pose, rotation, connector pair and named stud targets appear before insertion.</p>
+<div class="comparison">
+<figure><figcaption>Raw observation · original builder hands</figcaption><video class="raw" muted playsinline preload="metadata" poster="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/3a6665fe3f9ea1c3d9f557ab217b9831029041ebdc9cb04eb5458f9a487ad6b7.png" src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/e8a5c2427f41e74b7a662956045d3e8520ce083cbea25e2d278bb7e97b795be5.mp4"></video></figure>
+<figure><figcaption>Guided presentation · same physical execution</figcaption><video class="guided" muted playsinline controls preload="metadata" poster="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/9108f7b0d049bb2a648824c5e28640ae614ab255c7b32859133d11e64bcee136.png" src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/92d1f71c9fa8eab541cd76d715e2489121890e966c325f35ba50d50354402c3a.mp4"></video></figure>
+</div>
+<div class="transport"><button class="toggle">Play both</button><button class="previous" aria-label="Previous frame">−1 frame</button><input class="scrub" type="range" min="0" max="52" value="18" aria-label="Frame"><button class="next" aria-label="Next frame">+1 frame</button><output class="position">Frame 18</output><select class="speed" aria-label="Playback speed"><option value="1">1×</option><option value="0.5">½×</option><option value="0.25">¼×</option></select></div>
+<p class="active-cues" aria-live="polite"></p>
+<p class="links"><a>Exact JSON</a> · <a>Model</a> · <a>Evidence ZIP</a> · <a>Events + intervals</a> · <a>Per-frame overlays</a> · <a>Contact review</a> · <a>Hashes</a> · <a>Reproduce</a></p>
+<div class="checks"><p><b>Engine</b> passed · replay verified. Local yellow-brick goal: satisfied. Full task: false (third brick intentionally outstanding).</p>
+<p><b>Motion</b> Endpoint state agreement: passed. Continuous motion/contact: uncertified. Mesh-path check: not_evaluated.</p>
+<p><b>Contact</b> failed_evidence_checks. Maximum recorded penetration 1.459 mm; gap 1.755 mm. These are diagnostic rendered hands.</p>
+<p><b>Overlay</b> 5/5 events displayed; exact source-frame coverage and raw hashes checked. Delivery is measured from overlay pixels.</p></div>
+<details open><summary>Display intervals and completion</summary><div class="table-scroll"><table><thead><tr><th scope="col">Event / seek</th><th scope="col">Authored activation</th><th scope="col">Actual interval [start, end)</th><th scope="col">Realized completion</th></tr></thead><tbody><tr><td><button class="seek" data-frame="5">identify</button></td><td><code>{&quot;action&quot;: &quot;a3&quot;}</code></td><td>[5, 14) · 0.5–1.4 s</td><td>satisfied at frame 13</td></tr><tr><td><button class="seek" data-frame="14">target-before-placement</button></td><td><code>{&quot;action&quot;: &quot;a4&quot;}</code></td><td>[14, 30) · 1.4–3 s</td><td>satisfied at frame 29</td></tr><tr><td><button class="seek" data-frame="14">turn-to-match</button></td><td><code>{&quot;action&quot;: &quot;a4&quot;}</code></td><td>[14, 23) · 1.4–2.3 s</td><td>not_evaluated</td></tr><tr><td><button class="seek" data-frame="23">connector-pair</button></td><td><code>{&quot;action&quot;: &quot;a4&quot;, &quot;stage&quot;: &quot;alignment&quot;}</code></td><td>[23, 30) · 2.3–3 s</td><td>satisfied at frame 29</td></tr><tr><td><button class="seek" data-frame="23">landmarks</button></td><td><code>{&quot;action&quot;: &quot;a4&quot;, &quot;stage&quot;: &quot;alignment&quot;}</code></td><td>[23, 30) · 2.3–3 s</td><td>satisfied at frame 29</td></tr></tbody></table></div></details>
+<details><summary>Attempts, refusals and intended-action links</summary><div class="table-scroll"><table><thead><tr><th scope="col">Attempt</th><th scope="col">Action reference</th><th scope="col">Public action</th><th scope="col">Origin</th><th scope="col">Intended action</th><th scope="col">Engine</th><th scope="col">Realized local goal at commit</th><th scope="col">Motion interval</th></tr></thead><tbody><tr><td><code>attempt_000000</code></td><td><code>a1</code></td><td><code>pick</code></td><td>reference</td><td><code>a1</code></td><td>accepted: OK</td><td>Preparation outside the video</td><td>no motion frames</td></tr><tr><td><code>attempt_000001</code></td><td><code>a2</code></td><td><code>place</code></td><td>reference</td><td><code>a2</code></td><td>accepted: OK</td><td>Preparation outside the video</td><td>no motion frames</td></tr><tr><td><code>attempt_000002</code></td><td><code>a3</code></td><td><code>pick</code></td><td>reference</td><td><code>a3</code></td><td>accepted: OK</td><td>p002 at hand:R; goal pending</td><td>[5, 14)</td></tr><tr><td><code>attempt_000003</code></td><td><code>a4</code></td><td><code>place</code></td><td>reference</td><td><code>a4</code></td><td>accepted: OK</td><td>p002 task goal satisfied</td><td>[14, 37)</td></tr></tbody></table></div></details>
+<details><summary>Contact failures and missing validation</summary><div class="table-scroll"><table><thead><tr><th scope="col">Independent contact check</th><th scope="col">Status</th><th scope="col">Frames / limitation</th></tr></thead><tbody><tr><td><code>render_completion</code></td><td>failed</td><td>Labels do not establish a complete strict invocation</td></tr><tr><td><code>skin_penetration</code></td><td>failed</td><td>13</td></tr><tr><td><code>sampled_contact_transitions</code></td><td>not_evaluated</td><td>Legacy evidence has no recorded sampled-transition contract</td></tr><tr><td><code>thumb_pulp_contact</code></td><td>failed</td><td>Required transition evidence is missing: /mnt/d/legosim/out/visual_guidance/final_reviewed/placement/preflight/hand_labels.json</td></tr><tr><td><code>sampled_contact_phases</code></td><td>not_evaluated</td><td>Contact phase evaluation was not requested</td></tr></tbody></table></div><p>“render_completion” includes the strict hand-mode requirement. The diagnostic videos themselves have all 53 frames. Missing strict preflight / sampled-transition evidence is a certification limitation.</p></details>
+<details><summary>Exact input JSON</summary><pre>{
+  &quot;$schema&quot;: &quot;../../../schemas/example.schema.json&quot;,
+  &quot;schema_version&quot;: 2,
+  &quot;name&quot;: &quot;Visual guidance \u2014 placement&quot;,
+  &quot;description&quot;: &quot;Authored small fixture. Rendered human hands; visual contact fitting is diagnostic, not certified.&quot;,
+  &quot;model&quot;: &quot;model.mpd&quot;,
+  &quot;seed&quot;: 73,
+  &quot;motion_fps&quot;: 10,
+  &quot;physics_version&quot;: &quot;bullet_v1&quot;,
+  &quot;table_frame&quot;: {
+    &quot;yaw_degrees&quot;: 0
+  },
+  &quot;require_complete&quot;: false,
+  &quot;start_after&quot;: &quot;a2&quot;,
+  &quot;stop_after&quot;: &quot;a4&quot;,
+  &quot;scene&quot;: {
+    &quot;seed&quot;: 73,
+    &quot;layout&quot;: &quot;scatter&quot;,
+    &quot;room&quot;: &quot;studio&quot;,
+    &quot;booklet&quot;: false,
+    &quot;shake&quot;: 0,
+    &quot;camera_mount&quot;: &quot;head&quot;,
+    &quot;lens&quot;: 28,
+    &quot;initial_part_poses&quot;: {
+      &quot;p001&quot;: [
+        [
+          1.0,
+          0.0,
+          0.0,
+          220.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -24.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -160.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      &quot;p002&quot;: [
+        [
+          1.1102230246251565e-16,
+          0.0,
+          1.0,
+          400.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -24.0
+        ],
+        [
+          -1.0,
+          0.0,
+          1.1102230246251565e-16,
+          -160.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      &quot;p003&quot;: [
+        [
+          1.0,
+          0.0,
+          0.0,
+          580.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -24.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -160.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  &quot;motion_style&quot;: {},
+  &quot;interaction&quot;: {
+    &quot;events&quot;: []
+  },
+  &quot;instructions&quot;: {
+    &quot;source&quot;: {
+      &quot;kind&quot;: &quot;authored&quot;,
+      &quot;title&quot;: &quot;Three-brick demonstration; not an official LEGO booklet&quot;
+    },
+    &quot;steps&quot;: [
+      {
+        &quot;id&quot;: &quot;s1&quot;,
+        &quot;parts&quot;: [
+          &quot;p001&quot;
+        ]
+      },
+      {
+        &quot;id&quot;: &quot;s2&quot;,
+        &quot;parts&quot;: [
+          &quot;p002&quot;
+        ]
+      },
+      {
+        &quot;id&quot;: &quot;s3&quot;,
+        &quot;parts&quot;: [
+          &quot;p003&quot;
+        ]
+      }
+    ]
+  },
+  &quot;actions&quot;: [
+    {
+      &quot;id&quot;: &quot;a1&quot;,
+      &quot;step&quot;: &quot;s1&quot;,
+      &quot;action&quot;: &quot;pick&quot;,
+      &quot;params&quot;: {
+        &quot;pid&quot;: &quot;p001&quot;,
+        &quot;hand&quot;: &quot;R&quot;
+      }
+    },
+    {
+      &quot;id&quot;: &quot;a2&quot;,
+      &quot;step&quot;: &quot;s1&quot;,
+      &quot;action&quot;: &quot;place&quot;,
+      &quot;params&quot;: {
+        &quot;pid&quot;: &quot;p001&quot;,
+        &quot;T&quot;: {
+          &quot;goal_pose&quot;: &quot;p001&quot;
+        },
+        &quot;start&quot;: true
+      }
+    },
+    {
+      &quot;id&quot;: &quot;a3&quot;,
+      &quot;step&quot;: &quot;s2&quot;,
+      &quot;action&quot;: &quot;pick&quot;,
+      &quot;params&quot;: {
+        &quot;pid&quot;: &quot;p002&quot;,
+        &quot;hand&quot;: &quot;R&quot;
+      }
+    },
+    {
+      &quot;id&quot;: &quot;a4&quot;,
+      &quot;step&quot;: &quot;s2&quot;,
+      &quot;action&quot;: &quot;place&quot;,
+      &quot;params&quot;: {
+        &quot;pid&quot;: &quot;p002&quot;,
+        &quot;T&quot;: {
+          &quot;goal_pose&quot;: &quot;p002&quot;
+        },
+        &quot;within&quot;: [
+          &quot;p001&quot;
+        ]
+      }
+    },
+    {
+      &quot;id&quot;: &quot;a5&quot;,
+      &quot;step&quot;: &quot;s3&quot;,
+      &quot;action&quot;: &quot;pick&quot;,
+      &quot;params&quot;: {
+        &quot;pid&quot;: &quot;p003&quot;,
+        &quot;hand&quot;: &quot;R&quot;
+      }
+    },
+    {
+      &quot;id&quot;: &quot;a6&quot;,
+      &quot;step&quot;: &quot;s3&quot;,
+      &quot;action&quot;: &quot;place&quot;,
+      &quot;params&quot;: {
+        &quot;pid&quot;: &quot;p003&quot;,
+        &quot;T&quot;: {
+          &quot;goal_pose&quot;: &quot;p003&quot;
+        },
+        &quot;within&quot;: [
+          &quot;p001&quot;,
+          &quot;p002&quot;
+        ]
+      }
+    }
+  ],
+  &quot;render&quot;: {
+    &quot;enabled&quot;: true,
+    &quot;mode&quot;: &quot;human&quot;,
+    &quot;engine&quot;: &quot;cycles&quot;,
+    &quot;gpu&quot;: true,
+    &quot;resolution&quot;: [
+      640,
+      480
+    ],
+    &quot;samples&quot;: 4,
+    &quot;codec&quot;: &quot;libx264&quot;,
+    &quot;annotations&quot;: false,
+    &quot;hand_mode&quot;: &quot;contacts&quot;,
+    &quot;hand_fitting&quot;: &quot;visual&quot;,
+    &quot;winding_backend&quot;: &quot;numpy&quot;,
+    &quot;view&quot;: &quot;ego&quot;
+  },
+  &quot;validation&quot;: {
+    &quot;require&quot;: [
+      &quot;engine&quot;,
+      &quot;replay&quot;
+    ]
+  },
+  &quot;visual_guidance&quot;: {
+    &quot;schema_version&quot;: 1,
+    &quot;events&quot;: [
+      {
+        &quot;id&quot;: &quot;identify&quot;,
+        &quot;purpose&quot;: &quot;instruct&quot;,
+        &quot;at&quot;: {
+          &quot;action&quot;: &quot;a3&quot;
+        },
+        &quot;annotations&quot;: [
+          {
+            &quot;primitive&quot;: &quot;region&quot;,
+            &quot;geometry&quot;: {
+              &quot;part&quot;: &quot;p002&quot;
+            },
+            &quot;render&quot;: {
+              &quot;style&quot;: &quot;outline&quot;,
+              &quot;color&quot;: &quot;#26c6da&quot;,
+              &quot;width_px&quot;: 2
+            },
+            &quot;label&quot;: &quot;Pick the yellow brick&quot;
+          }
+        ],
+        &quot;source&quot;: {
+          &quot;kind&quot;: &quot;authored&quot;,
+          &quot;name&quot;: &quot;Visual guidance fixture&quot;,
+          &quot;reviewed&quot;: false
+        },
+        &quot;until&quot;: {
+          &quot;predicate&quot;: &quot;held&quot;,
+          &quot;part&quot;: &quot;p002&quot;
+        }
+      },
+      {
+        &quot;id&quot;: &quot;target-before-placement&quot;,
+        &quot;purpose&quot;: &quot;instruct&quot;,
+        &quot;at&quot;: {
+          &quot;action&quot;: &quot;a4&quot;
+        },
+        &quot;annotations&quot;: [
+          {
+            &quot;primitive&quot;: &quot;pose&quot;,
+            &quot;geometry&quot;: {
+              &quot;part&quot;: &quot;p002&quot;
+            },
+            &quot;render&quot;: {
+              &quot;style&quot;: &quot;ghost_object&quot;,
+              &quot;color&quot;: &quot;#36dfcf&quot;,
+              &quot;opacity&quot;: 0.28,
+              &quot;occlusion&quot;: &quot;xray&quot;
+            },
+            &quot;label&quot;: &quot;Target&quot;
+          },
+          {
+            &quot;primitive&quot;: &quot;pose&quot;,
+            &quot;geometry&quot;: {
+              &quot;part&quot;: &quot;p002&quot;
+            },
+            &quot;render&quot;: {
+              &quot;style&quot;: &quot;target_outline&quot;,
+              &quot;color&quot;: &quot;#36dfcf&quot;,
+              &quot;opacity&quot;: 0.9
+            }
+          }
+        ],
+        &quot;source&quot;: {
+          &quot;kind&quot;: &quot;authored&quot;,
+          &quot;name&quot;: &quot;Visual guidance fixture&quot;,
+          &quot;reviewed&quot;: false
+        },
+        &quot;until&quot;: {
+          &quot;predicate&quot;: &quot;part_correct&quot;,
+          &quot;part&quot;: &quot;p002&quot;
+        },
+        &quot;target&quot;: {
+          &quot;source&quot;: &quot;task&quot;,
+          &quot;part&quot;: &quot;p002&quot;,
+          &quot;anchor&quot;: &quot;p001&quot;,
+          &quot;symmetry&quot;: true,
+          &quot;provenance&quot;: {
+            &quot;task_source&quot;: &quot;authored fixture&quot;,
+            &quot;official_manual_verified&quot;: false
+          }
+        }
+      },
+      {
+        &quot;id&quot;: &quot;turn-to-match&quot;,
+        &quot;purpose&quot;: &quot;instruct&quot;,
+        &quot;at&quot;: {
+          &quot;action&quot;: &quot;a4&quot;
+        },
+        &quot;annotations&quot;: [
+          {
+            &quot;primitive&quot;: &quot;motion&quot;,
+            &quot;geometry&quot;: {
+              &quot;kind&quot;: &quot;rotation&quot;,
+              &quot;part&quot;: &quot;p002&quot;,
+              &quot;center&quot;: {
+                &quot;part&quot;: &quot;p002&quot;
+              },
+              &quot;axis&quot;: [
+                0,
+                1,
+                0
+              ],
+              &quot;angle_degrees&quot;: -90,
+              &quot;radius&quot;: 45
+            },
+            &quot;render&quot;: {
+              &quot;style&quot;: &quot;rotation_arc&quot;
+            },
+            &quot;label&quot;: &quot;Match orientation&quot;
+          }
+        ],
+        &quot;source&quot;: {
+          &quot;kind&quot;: &quot;authored&quot;,
+          &quot;name&quot;: &quot;Visual guidance fixture&quot;,
+          &quot;reviewed&quot;: false
+        },
+        &quot;until&quot;: {
+          &quot;action&quot;: &quot;a4&quot;,
+          &quot;stage&quot;: &quot;alignment&quot;
+        }
+      },
+      {
+        &quot;id&quot;: &quot;connector-pair&quot;,
+        &quot;purpose&quot;: &quot;instruct&quot;,
+        &quot;at&quot;: {
+          &quot;action&quot;: &quot;a4&quot;,
+          &quot;stage&quot;: &quot;alignment&quot;
+        },
+        &quot;annotations&quot;: [
+          {
+            &quot;primitive&quot;: &quot;relation&quot;,
+            &quot;geometry&quot;: {
+              &quot;kind&quot;: &quot;correspondence&quot;,
+              &quot;from&quot;: {
+                &quot;part&quot;: &quot;p002&quot;,
+                &quot;connector&quot;: [
+                  &quot;bottom&quot;,
+                  0,
+                  0
+                ]
+              },
+              &quot;to&quot;: {
+                &quot;part&quot;: &quot;p001&quot;,
+                &quot;connector&quot;: [
+                  &quot;top&quot;,
+                  0,
+                  0
+                ]
+              }
+            },
+            &quot;render&quot;: {
+              &quot;style&quot;: &quot;correspondence&quot;,
+              &quot;size_px&quot;: 4
+            },
+            &quot;label&quot;: &quot;Align these connectors&quot;
+          }
+        ],
+        &quot;source&quot;: {
+          &quot;kind&quot;: &quot;authored&quot;,
+          &quot;name&quot;: &quot;Visual guidance fixture&quot;,
+          &quot;reviewed&quot;: false
+        },
+        &quot;until&quot;: {
+          &quot;predicate&quot;: &quot;part_correct&quot;,
+          &quot;part&quot;: &quot;p002&quot;
+        }
+      },
+      {
+        &quot;id&quot;: &quot;landmarks&quot;,
+        &quot;purpose&quot;: &quot;instruct&quot;,
+        &quot;at&quot;: {
+          &quot;action&quot;: &quot;a4&quot;,
+          &quot;stage&quot;: &quot;alignment&quot;
+        },
+        &quot;annotations&quot;: [
+          {
+            &quot;primitive&quot;: &quot;pose&quot;,
+            &quot;geometry&quot;: {
+              &quot;kind&quot;: &quot;target_keypoints&quot;,
+              &quot;points&quot;: {
+                &quot;left_stud&quot;: {
+                  &quot;part&quot;: &quot;p002&quot;,
+                  &quot;connector&quot;: [
+                    &quot;top&quot;,
+                    0,
+                    0
+                  ],
+                  &quot;pose&quot;: &quot;target&quot;
+                },
+                &quot;right_stud&quot;: {
+                  &quot;part&quot;: &quot;p002&quot;,
+                  &quot;connector&quot;: [
+                    &quot;top&quot;,
+                    1,
+                    0
+                  ],
+                  &quot;pose&quot;: &quot;target&quot;
+                }
+              }
+            },
+            &quot;render&quot;: {
+              &quot;style&quot;: &quot;keypoint_targets&quot;,
+              &quot;color&quot;: &quot;#f9e06f&quot;,
+              &quot;size_px&quot;: 4
+            }
+          }
+        ],
+        &quot;source&quot;: {
+          &quot;kind&quot;: &quot;authored&quot;,
+          &quot;name&quot;: &quot;Visual guidance fixture&quot;,
+          &quot;reviewed&quot;: false
+        },
+        &quot;until&quot;: {
+          &quot;predicate&quot;: &quot;part_correct&quot;,
+          &quot;part&quot;: &quot;p002&quot;
+        },
+        &quot;target&quot;: {
+          &quot;source&quot;: &quot;task&quot;,
+          &quot;part&quot;: &quot;p002&quot;,
+          &quot;anchor&quot;: &quot;p001&quot;,
+          &quot;symmetry&quot;: true,
+          &quot;provenance&quot;: {
+            &quot;task_source&quot;: &quot;authored fixture&quot;,
+            &quot;official_manual_verified&quot;: false
+          }
+        }
+      }
+    ]
+  }
+}</pre></details>
+</article><article class="demo" id="mistake_recovery" data-case="mistake_recovery">
+<div class="demo-header"><div><p class="eyebrow">Human demonstration · 9.7 s · 10 fps</p>
+<h3>Wrong position → remove → replace</h3></div><span class="badge diagnostic">Diagnostic contact</span></div>
+<p>The accepted wrong connection remains visible. A separate correct ghost preserves the intended goal; a checked removal endpoint precedes replacement.</p>
+<div class="comparison">
+<figure><figcaption>Raw observation · original builder hands</figcaption><video class="raw" muted playsinline preload="metadata" poster="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/6437c711b83762e702170753aebcf3f3d14bc642d1162f4053b3b89aa0a3721c.png" src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/8612fba576d295904ac32a278b434a2b2f55cfccc29975468ffafd767a23c8ef.mp4"></video></figure>
+<figure><figcaption>Guided presentation · same physical execution</figcaption><video class="guided" muted playsinline controls preload="metadata" poster="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/42ddef1df7650e4fe51e2732f47aa5ebc5c623a154e1607b3c08e9311beea7fd.png" src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/9dafdd5ced839925ad48b8d657204a67f6ff3ef4715125665b95d5d69a60b9fe.mp4"></video></figure>
+</div>
+<div class="transport"><button class="toggle">Play both</button><button class="previous" aria-label="Previous frame">−1 frame</button><input class="scrub" type="range" min="0" max="96" value="48" aria-label="Frame"><button class="next" aria-label="Next frame">+1 frame</button><output class="position">Frame 48</output><select class="speed" aria-label="Playback speed"><option value="1">1×</option><option value="0.5">½×</option><option value="0.25">¼×</option></select></div>
+<p class="active-cues" aria-live="polite"></p>
+<p class="links"><a>Exact JSON</a> · <a>Model</a> · <a>Evidence ZIP</a> · <a>Events + intervals</a> · <a>Per-frame overlays</a> · <a>Contact review</a> · <a>Hashes</a> · <a>Reproduce</a></p>
+<div class="checks"><p><b>Engine</b> passed · replay verified. Local yellow-brick goal: satisfied. Full task: false (third brick intentionally outstanding).</p>
+<p><b>Motion</b> Endpoint state agreement: passed. Continuous motion/contact: uncertified. Mesh-path check: not_evaluated.</p>
+<p><b>Contact</b> failed_evidence_checks. Maximum recorded penetration 1.794 mm; gap 3.196 mm. These are diagnostic rendered hands.</p>
+<p><b>Overlay</b> 4/4 events displayed; exact source-frame coverage and raw hashes checked. Delivery is measured from overlay pixels.</p></div>
+<details open><summary>Display intervals and completion</summary><div class="table-scroll"><table><thead><tr><th scope="col">Event / seek</th><th scope="col">Authored activation</th><th scope="col">Actual interval [start, end)</th><th scope="col">Realized completion</th></tr></thead><tbody><tr><td><button class="seek" data-frame="14">intended-goal</button></td><td><code>{&quot;scenario&quot;: &quot;error&quot;, &quot;event&quot;: &quot;onset&quot;}</code></td><td>[14, 70) · 1.4–7 s</td><td>satisfied at frame 69</td></tr><tr><td><button class="seek" data-frame="37">explain-offset</button></td><td><code>{&quot;scenario&quot;: &quot;error&quot;, &quot;event&quot;: &quot;outcome&quot;}</code></td><td>[37, 56) · 3.7–5.6 s</td><td>not_evaluated</td></tr><tr><td><button class="seek" data-frame="43">remove-first</button></td><td><code>{&quot;action&quot;: &quot;error/recovery/0001&quot;}</code></td><td>[43, 56) · 4.3–5.6 s</td><td>satisfied at frame 55</td></tr><tr><td><button class="seek" data-frame="56">replace</button></td><td><code>{&quot;action&quot;: &quot;error/recovery/0002&quot;}</code></td><td>[56, 70) · 5.6–7 s</td><td>satisfied at frame 69</td></tr></tbody></table></div></details>
+<details><summary>Attempts, refusals and intended-action links</summary><div class="table-scroll"><table><thead><tr><th scope="col">Attempt</th><th scope="col">Action reference</th><th scope="col">Public action</th><th scope="col">Origin</th><th scope="col">Intended action</th><th scope="col">Engine</th><th scope="col">Realized local goal at commit</th><th scope="col">Motion interval</th></tr></thead><tbody><tr><td><code>attempt_000000</code></td><td><code>a1</code></td><td><code>pick</code></td><td>reference</td><td><code>a1</code></td><td>accepted: OK</td><td>Preparation outside the video</td><td>no motion frames</td></tr><tr><td><code>attempt_000001</code></td><td><code>a2</code></td><td><code>place</code></td><td>reference</td><td><code>a2</code></td><td>accepted: OK</td><td>Preparation outside the video</td><td>no motion frames</td></tr><tr><td><code>attempt_000002</code></td><td><code>a3</code></td><td><code>pick</code></td><td>reference</td><td><code>a3</code></td><td>accepted: OK</td><td>p002 at hand:R; goal pending</td><td>[5, 14)</td></tr><tr><td><code>attempt_000003</code></td><td><code>error/scenario/0000</code></td><td><code>mate</code></td><td>scenario</td><td><code>a4</code></td><td>accepted: OK</td><td>p002: misplaced</td><td>[14, 37)</td></tr><tr><td><code>attempt_000004</code></td><td><code>error/recovery/0000</code></td><td><code>notice</code></td><td>recovery</td><td><code>a4</code></td><td>accepted: OK</td><td>p002: misplaced</td><td>[37, 43)</td></tr><tr><td><code>attempt_000005</code></td><td><code>error/recovery/0001</code></td><td><code>remove</code></td><td>recovery</td><td><code>a4</code></td><td>accepted: OK</td><td>p002 at hand:R; goal pending</td><td>[43, 56)</td></tr><tr><td><code>attempt_000006</code></td><td><code>error/recovery/0002</code></td><td><code>place</code></td><td>recovery</td><td><code>a4</code></td><td>accepted: OK</td><td>p002 task goal satisfied</td><td>[56, 77)</td></tr><tr><td><code>attempt_000007</code></td><td><code>error/recovery/0003</code></td><td><code>notice</code></td><td>recovery</td><td><code>a4</code></td><td>accepted: OK</td><td>p002 task goal satisfied</td><td>[77, 81)</td></tr></tbody></table></div></details>
+<details><summary>Contact failures and missing validation</summary><div class="table-scroll"><table><thead><tr><th scope="col">Independent contact check</th><th scope="col">Status</th><th scope="col">Frames / limitation</th></tr></thead><tbody><tr><td><code>render_completion</code></td><td>failed</td><td>Labels do not establish a complete strict invocation</td></tr><tr><td><code>active_skin_contact</code></td><td>failed</td><td>22, 29, 51, 52, 56, 57</td></tr><tr><td><code>skin_penetration</code></td><td>failed</td><td>21, 28, 29, 51, 52, 56, 57</td></tr><tr><td><code>sampled_contact_transitions</code></td><td>not_evaluated</td><td>Legacy evidence has no recorded sampled-transition contract</td></tr><tr><td><code>thumb_pulp_contact</code></td><td>failed</td><td>Required transition evidence is missing: /mnt/d/legosim/out/visual_guidance/final_reviewed/mistake_recovery/preflight/hand_labels.json</td></tr><tr><td><code>sampled_contact_phases</code></td><td>not_evaluated</td><td>Contact phase evaluation was not requested</td></tr></tbody></table></div><p>“render_completion” includes the strict hand-mode requirement. The diagnostic videos themselves have all 97 frames. Missing strict preflight / sampled-transition evidence is a certification limitation.</p></details>
+<details><summary>Exact input JSON</summary><pre>{
+  &quot;$schema&quot;: &quot;../../../schemas/example.schema.json&quot;,
+  &quot;schema_version&quot;: 2,
+  &quot;name&quot;: &quot;Visual guidance \u2014 mistake and recovery&quot;,
+  &quot;description&quot;: &quot;Authored small fixture. Rendered human hands; visual contact fitting is diagnostic, not certified.&quot;,
+  &quot;model&quot;: &quot;model.mpd&quot;,
+  &quot;seed&quot;: 73,
+  &quot;motion_fps&quot;: 10,
+  &quot;physics_version&quot;: &quot;bullet_v1&quot;,
+  &quot;table_frame&quot;: {
+    &quot;yaw_degrees&quot;: 0
+  },
+  &quot;require_complete&quot;: false,
+  &quot;start_after&quot;: &quot;a2&quot;,
+  &quot;stop_after&quot;: &quot;a4&quot;,
+  &quot;scene&quot;: {
+    &quot;seed&quot;: 73,
+    &quot;layout&quot;: &quot;scatter&quot;,
+    &quot;room&quot;: &quot;studio&quot;,
+    &quot;booklet&quot;: false,
+    &quot;shake&quot;: 0,
+    &quot;camera_mount&quot;: &quot;head&quot;,
+    &quot;lens&quot;: 28,
+    &quot;initial_part_poses&quot;: {
+      &quot;p001&quot;: [
+        [
+          1.0,
+          0.0,
+          0.0,
+          220.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -24.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -160.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      &quot;p002&quot;: [
+        [
+          1.0,
+          0.0,
+          0.0,
+          400.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -24.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -160.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      &quot;p003&quot;: [
+        [
+          1.0,
+          0.0,
+          0.0,
+          580.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -24.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -160.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  &quot;motion_style&quot;: {},
+  &quot;interaction&quot;: {
+    &quot;events&quot;: []
+  },
+  &quot;instructions&quot;: {
+    &quot;source&quot;: {
+      &quot;kind&quot;: &quot;authored&quot;,
+      &quot;title&quot;: &quot;Three-brick demonstration; not an official LEGO booklet&quot;
+    },
+    &quot;steps&quot;: [
+      {
+        &quot;id&quot;: &quot;s1&quot;,
+        &quot;parts&quot;: [
+          &quot;p001&quot;
+        ]
+      },
+      {
+        &quot;id&quot;: &quot;s2&quot;,
+        &quot;parts&quot;: [
+          &quot;p002&quot;
+        ]
+      },
+      {
+        &quot;id&quot;: &quot;s3&quot;,
+        &quot;parts&quot;: [
+          &quot;p003&quot;
+        ]
+      }
+    ]
+  },
+  &quot;actions&quot;: [
+    {
+      &quot;id&quot;: &quot;a1&quot;,
+      &quot;step&quot;: &quot;s1&quot;,
+      &quot;action&quot;: &quot;pick&quot;,
+      &quot;params&quot;: {
+        &quot;pid&quot;: &quot;p001&quot;,
+        &quot;hand&quot;: &quot;R&quot;
+      }
+    },
+    {
+      &quot;id&quot;: &quot;a2&quot;,
+      &quot;step&quot;: &quot;s1&quot;,
+      &quot;action&quot;: &quot;place&quot;,
+      &quot;params&quot;: {
+        &quot;pid&quot;: &quot;p001&quot;,
+        &quot;T&quot;: {
+          &quot;goal_pose&quot;: &quot;p001&quot;
+        },
+        &quot;start&quot;: true
+      }
+    },
+    {
+      &quot;id&quot;: &quot;a3&quot;,
+      &quot;step&quot;: &quot;s2&quot;,
+      &quot;action&quot;: &quot;pick&quot;,
+      &quot;params&quot;: {
+        &quot;pid&quot;: &quot;p002&quot;,
+        &quot;hand&quot;: &quot;R&quot;
+      }
+    },
+    {
+      &quot;id&quot;: &quot;a4&quot;,
+      &quot;step&quot;: &quot;s2&quot;,
+      &quot;action&quot;: &quot;place&quot;,
+      &quot;params&quot;: {
+        &quot;pid&quot;: &quot;p002&quot;,
+        &quot;T&quot;: {
+          &quot;goal_pose&quot;: &quot;p002&quot;
+        },
+        &quot;within&quot;: [
+          &quot;p001&quot;
+        ]
+      }
+    },
+    {
+      &quot;id&quot;: &quot;a5&quot;,
+      &quot;step&quot;: &quot;s3&quot;,
+      &quot;action&quot;: &quot;pick&quot;,
+      &quot;params&quot;: {
+        &quot;pid&quot;: &quot;p003&quot;,
+        &quot;hand&quot;: &quot;R&quot;
+      }
+    },
+    {
+      &quot;id&quot;: &quot;a6&quot;,
+      &quot;step&quot;: &quot;s3&quot;,
+      &quot;action&quot;: &quot;place&quot;,
+      &quot;params&quot;: {
+        &quot;pid&quot;: &quot;p003&quot;,
+        &quot;T&quot;: {
+          &quot;goal_pose&quot;: &quot;p003&quot;
+        },
+        &quot;within&quot;: [
+          &quot;p001&quot;,
+          &quot;p002&quot;
+        ]
+      }
+    }
+  ],
+  &quot;render&quot;: {
+    &quot;enabled&quot;: true,
+    &quot;mode&quot;: &quot;human&quot;,
+    &quot;engine&quot;: &quot;cycles&quot;,
+    &quot;gpu&quot;: true,
+    &quot;resolution&quot;: [
+      640,
+      480
+    ],
+    &quot;samples&quot;: 4,
+    &quot;codec&quot;: &quot;libx264&quot;,
+    &quot;annotations&quot;: false,
+    &quot;hand_mode&quot;: &quot;contacts&quot;,
+    &quot;hand_fitting&quot;: &quot;visual&quot;,
+    &quot;winding_backend&quot;: &quot;numpy&quot;,
+    &quot;view&quot;: &quot;ego&quot;
+  },
+  &quot;validation&quot;: {
+    &quot;require&quot;: [
+      &quot;engine&quot;,
+      &quot;replay&quot;
+    ]
+  },
+  &quot;visual_guidance&quot;: {
+    &quot;schema_version&quot;: 1,
+    &quot;events&quot;: [
+      {
+        &quot;id&quot;: &quot;intended-goal&quot;,
+        &quot;purpose&quot;: &quot;instruct&quot;,
+        &quot;at&quot;: {
+          &quot;scenario&quot;: &quot;error&quot;,
+          &quot;event&quot;: &quot;onset&quot;
+        },
+        &quot;annotations&quot;: [
+          {
+            &quot;primitive&quot;: &quot;pose&quot;,
+            &quot;geometry&quot;: {
+              &quot;part&quot;: &quot;p002&quot;
+            },
+            &quot;render&quot;: {
+              &quot;style&quot;: &quot;ghost_object&quot;,
+              &quot;color&quot;: &quot;#36dfcf&quot;,
+              &quot;opacity&quot;: 0.28,
+              &quot;occlusion&quot;: &quot;xray&quot;
+            },
+            &quot;label&quot;: &quot;Target&quot;
+          }
+        ],
+        &quot;source&quot;: {
+          &quot;kind&quot;: &quot;authored&quot;,
+          &quot;name&quot;: &quot;Visual guidance fixture&quot;,
+          &quot;reviewed&quot;: false
+        },
+        &quot;until&quot;: {
+          &quot;predicate&quot;: &quot;part_correct&quot;,
+          &quot;part&quot;: &quot;p002&quot;
+        },
+        &quot;target&quot;: {
+          &quot;source&quot;: &quot;task&quot;,
+          &quot;part&quot;: &quot;p002&quot;,
+          &quot;anchor&quot;: &quot;p001&quot;,
+          &quot;symmetry&quot;: true,
+          &quot;provenance&quot;: {
+            &quot;task_source&quot;: &quot;authored fixture&quot;,
+            &quot;official_manual_verified&quot;: false
+          }
+        }
+      },
+      {
+        &quot;id&quot;: &quot;explain-offset&quot;,
+        &quot;purpose&quot;: &quot;explain&quot;,
+        &quot;at&quot;: {
+          &quot;scenario&quot;: &quot;error&quot;,
+          &quot;event&quot;: &quot;outcome&quot;
+        },
+        &quot;annotations&quot;: [
+          {
+            &quot;primitive&quot;: &quot;region&quot;,
+            &quot;geometry&quot;: {
+              &quot;part&quot;: &quot;p002&quot;
+            },
+            &quot;render&quot;: {
+              &quot;style&quot;: &quot;outline&quot;,
+              &quot;color&quot;: &quot;#ff866c&quot;,
+              &quot;width_px&quot;: 2
+            },
+            &quot;label&quot;: &quot;Incorrect connection&quot;
+          }
+        ],
+        &quot;source&quot;: {
+          &quot;kind&quot;: &quot;authored&quot;,
+          &quot;name&quot;: &quot;Visual guidance fixture&quot;,
+          &quot;reviewed&quot;: false
+        },
+        &quot;until&quot;: {
+          &quot;action&quot;: &quot;error/recovery/0001&quot;,
+          &quot;phase&quot;: &quot;after&quot;
+        }
+      },
+      {
+        &quot;id&quot;: &quot;remove-first&quot;,
+        &quot;purpose&quot;: &quot;recover&quot;,
+        &quot;at&quot;: {
+          &quot;action&quot;: &quot;error/recovery/0001&quot;
+        },
+        &quot;annotations&quot;: [
+          {
+            &quot;primitive&quot;: &quot;motion&quot;,
+            &quot;geometry&quot;: {
+              &quot;kind&quot;: &quot;translation&quot;,
+              &quot;part&quot;: &quot;p002&quot;
+            },
+            &quot;render&quot;: {
+              &quot;style&quot;: &quot;arrow&quot;,
+              &quot;color&quot;: &quot;#ffba62&quot;
+            },
+            &quot;label&quot;: &quot;Remove first&quot;
+          }
+        ],
+        &quot;source&quot;: {
+          &quot;kind&quot;: &quot;authored&quot;,
+          &quot;name&quot;: &quot;Visual guidance fixture&quot;,
+          &quot;reviewed&quot;: false
+        },
+        &quot;until&quot;: {
+          &quot;predicate&quot;: &quot;held&quot;,
+          &quot;part&quot;: &quot;p002&quot;
+        },
+        &quot;target&quot;: {
+          &quot;source&quot;: &quot;recovery_action&quot;,
+          &quot;action&quot;: &quot;error/recovery/0001&quot;
+        }
+      },
+      {
+        &quot;id&quot;: &quot;replace&quot;,
+        &quot;purpose&quot;: &quot;recover&quot;,
+        &quot;at&quot;: {
+          &quot;action&quot;: &quot;error/recovery/0002&quot;
+        },
+        &quot;annotations&quot;: [
+          {
+            &quot;primitive&quot;: &quot;pose&quot;,
+            &quot;geometry&quot;: {
+              &quot;part&quot;: &quot;p002&quot;
+            },
+            &quot;render&quot;: {
+              &quot;style&quot;: &quot;target_outline&quot;
+            },
+            &quot;label&quot;: &quot;Replace at the target&quot;
+          }
+        ],
+        &quot;source&quot;: {
+          &quot;kind&quot;: &quot;authored&quot;,
+          &quot;name&quot;: &quot;Visual guidance fixture&quot;,
+          &quot;reviewed&quot;: false
+        },
+        &quot;until&quot;: {
+          &quot;predicate&quot;: &quot;part_correct&quot;,
+          &quot;part&quot;: &quot;p002&quot;
+        },
+        &quot;target&quot;: {
+          &quot;source&quot;: &quot;task&quot;,
+          &quot;part&quot;: &quot;p002&quot;,
+          &quot;anchor&quot;: &quot;p001&quot;,
+          &quot;symmetry&quot;: true,
+          &quot;provenance&quot;: {
+            &quot;task_source&quot;: &quot;authored fixture&quot;,
+            &quot;official_manual_verified&quot;: false
+          }
+        }
+      }
+    ]
+  },
+  &quot;scenario&quot;: {
+    &quot;id&quot;: &quot;error&quot;,
+    &quot;at&quot;: {
+      &quot;step&quot;: &quot;s2&quot;,
+      &quot;phase&quot;: &quot;during&quot;
+    },
+    &quot;mistake&quot;: {
+      &quot;kind&quot;: &quot;wrong_position&quot;,
+      &quot;policy&quot;: &quot;generate&quot;
+    },
+    &quot;recovery&quot;: {
+      &quot;policy&quot;: &quot;restore_reference&quot;
+    },
+    &quot;expect&quot;: &quot;resolved&quot;
+  }
+}</pre></details>
+</article><article class="demo" id="missed_grasp_refusal" data-case="missed_grasp_refusal">
+<div class="demo-header"><div><p class="eyebrow">Human demonstration · 10.3 s · 10 fps</p>
+<h3>Missed grasp, retry and refusal</h3></div><span class="badge diagnostic">Diagnostic contact</span></div>
+<p>Two missed acquisitions precede reacquisition. A later HAND_BUSY refusal has no motion frames. Its action-sized cue remains undelivered; the explanation uses the following notice interval.</p>
+<div class="comparison">
+<figure><figcaption>Raw observation · original builder hands</figcaption><video class="raw" muted playsinline preload="metadata" poster="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/cef656452c8cc65117b61cb002f0ed2b0fd05781e2e7d23c624d86c8f218f953.png" src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/65c94162fe02e0cbe91be0120e0e2224a761095607a732ca8e98f98b6dcb71df.mp4"></video></figure>
+<figure><figcaption>Guided presentation · same physical execution</figcaption><video class="guided" muted playsinline controls preload="metadata" poster="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/09ec0bee10a7a23815f78f1bcd48eb9cb9963da0ca6ed3b60cba34ef8fff05ad.png" src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/f49b60bd648615257d086a481af25be8926ff67725557bd2b2accea6df011af4.mp4"></video></figure>
+</div>
+<div class="transport"><button class="toggle">Play both</button><button class="previous" aria-label="Previous frame">−1 frame</button><input class="scrub" type="range" min="0" max="102" value="58" aria-label="Frame"><button class="next" aria-label="Next frame">+1 frame</button><output class="position">Frame 58</output><select class="speed" aria-label="Playback speed"><option value="1">1×</option><option value="0.5">½×</option><option value="0.25">¼×</option></select></div>
+<p class="active-cues" aria-live="polite"></p>
+<p class="links"><a>Exact JSON</a> · <a>Model</a> · <a>Evidence ZIP</a> · <a>Events + intervals</a> · <a>Per-frame overlays</a> · <a>Contact review</a> · <a>Hashes</a> · <a>Reproduce</a></p>
+<div class="checks"><p><b>Engine</b> passed · replay verified. Local yellow-brick goal: satisfied. Full task: false (third brick intentionally outstanding).</p>
+<p><b>Motion</b> Endpoint state agreement: passed. Continuous motion/contact: uncertified. Mesh-path check: not_evaluated.</p>
+<p><b>Contact</b> failed_evidence_checks. Maximum recorded penetration 0.999 mm; gap 0.950 mm. These are diagnostic rendered hands.</p>
+<p><b>Overlay</b> 4/5 events displayed; exact source-frame coverage and raw hashes checked. Delivery is measured from overlay pixels.</p></div>
+<details open><summary>Display intervals and completion</summary><div class="table-scroll"><table><thead><tr><th scope="col">Event / seek</th><th scope="col">Authored activation</th><th scope="col">Actual interval [start, end)</th><th scope="col">Realized completion</th></tr></thead><tbody><tr><td><button class="seek" data-frame="5">missed-location</button></td><td><code>{&quot;scenario&quot;: &quot;miss&quot;, &quot;event&quot;: &quot;onset&quot;}</code></td><td>[5, 47) · 0.5–4.7 s</td><td>not_evaluated</td></tr><tr><td><button class="seek" data-frame="47">reacquire</button></td><td><code>{&quot;action&quot;: &quot;miss/recovery/0000&quot;}</code></td><td>[47, 56) · 4.7–5.6 s</td><td>satisfied at frame 55</td></tr><tr><td><code>refusal-record-only</code></td><td><code>{&quot;action&quot;: &quot;busy-pick&quot;}</code></td><td>zero_frame_attempt</td><td>not_evaluated</td></tr><tr><td><button class="seek" data-frame="56">explain-refusal</button></td><td><code>{&quot;action&quot;: &quot;busy-pick&quot;, &quot;phase&quot;: &quot;after&quot;}</code></td><td>[56, 64) · 5.6–6.4 s</td><td>not_evaluated</td></tr><tr><td><button class="seek" data-frame="64">placement-after-retry</button></td><td><code>{&quot;action&quot;: &quot;a4&quot;}</code></td><td>[64, 80) · 6.4–8 s</td><td>satisfied at frame 79</td></tr></tbody></table></div></details>
+<details><summary>Attempts, refusals and intended-action links</summary><div class="table-scroll"><table><thead><tr><th scope="col">Attempt</th><th scope="col">Action reference</th><th scope="col">Public action</th><th scope="col">Origin</th><th scope="col">Intended action</th><th scope="col">Engine</th><th scope="col">Realized local goal at commit</th><th scope="col">Motion interval</th></tr></thead><tbody><tr><td><code>attempt_000000</code></td><td><code>a1</code></td><td><code>pick</code></td><td>reference</td><td><code>a1</code></td><td>accepted: OK</td><td>Preparation outside the video</td><td>no motion frames</td></tr><tr><td><code>attempt_000001</code></td><td><code>a2</code></td><td><code>place</code></td><td>reference</td><td><code>a2</code></td><td>accepted: OK</td><td>Preparation outside the video</td><td>no motion frames</td></tr><tr><td><code>attempt_000002</code></td><td><code>miss/scenario/0000</code></td><td><code>attempt_grasp</code></td><td>scenario</td><td><code>a3</code></td><td>accepted: OK</td><td>p002 at table; goal pending</td><td>[5, 26)</td></tr><tr><td><code>attempt_000003</code></td><td><code>miss/scenario/0001</code></td><td><code>attempt_grasp</code></td><td>scenario</td><td><code>a3</code></td><td>accepted: OK</td><td>p002 at table; goal pending</td><td>[26, 47)</td></tr><tr><td><code>attempt_000004</code></td><td><code>miss/recovery/0000</code></td><td><code>pick</code></td><td>recovery</td><td><code>a3</code></td><td>accepted: OK</td><td>p002 at hand:R; goal pending</td><td>[47, 56)</td></tr><tr><td><code>attempt_000005</code></td><td><code>busy-pick</code></td><td><code>pick</code></td><td>reference</td><td><code>busy-pick</code></td><td>refused: HAND_BUSY</td><td>p002 at hand:R; goal pending</td><td>no motion frames</td></tr><tr><td><code>attempt_000006</code></td><td><code>show-refusal</code></td><td><code>notice</code></td><td>reference</td><td><code>show-refusal</code></td><td>accepted: OK</td><td>p002 at hand:R; goal pending</td><td>[56, 64)</td></tr><tr><td><code>attempt_000007</code></td><td><code>a4</code></td><td><code>place</code></td><td>reference</td><td><code>a4</code></td><td>accepted: OK</td><td>p002 task goal satisfied</td><td>[64, 87)</td></tr></tbody></table></div></details>
+<details><summary>Contact failures and missing validation</summary><div class="table-scroll"><table><thead><tr><th scope="col">Independent contact check</th><th scope="col">Status</th><th scope="col">Frames / limitation</th></tr></thead><tbody><tr><td><code>render_completion</code></td><td>failed</td><td>Labels do not establish a complete strict invocation</td></tr><tr><td><code>sampled_contact_transitions</code></td><td>not_evaluated</td><td>Legacy evidence has no recorded sampled-transition contract</td></tr><tr><td><code>thumb_pulp_contact</code></td><td>failed</td><td>Required transition evidence is missing: /mnt/d/legosim/out/visual_guidance/final_reviewed/missed_grasp_refusal/preflight/hand_labels.json</td></tr><tr><td><code>sampled_contact_phases</code></td><td>not_evaluated</td><td>Contact phase evaluation was not requested</td></tr></tbody></table></div><p>“render_completion” includes the strict hand-mode requirement. The diagnostic videos themselves have all 103 frames. Missing strict preflight / sampled-transition evidence is a certification limitation.</p></details>
+<details><summary>Exact input JSON</summary><pre>{
+  &quot;$schema&quot;: &quot;../../../schemas/example.schema.json&quot;,
+  &quot;schema_version&quot;: 2,
+  &quot;name&quot;: &quot;Visual guidance \u2014 missed grasp and refused attempt&quot;,
+  &quot;description&quot;: &quot;Authored small fixture. Rendered human hands; visual contact fitting is diagnostic, not certified.&quot;,
+  &quot;model&quot;: &quot;model.mpd&quot;,
+  &quot;seed&quot;: 73,
+  &quot;motion_fps&quot;: 10,
+  &quot;physics_version&quot;: &quot;bullet_v1&quot;,
+  &quot;table_frame&quot;: {
+    &quot;yaw_degrees&quot;: 0
+  },
+  &quot;require_complete&quot;: false,
+  &quot;start_after&quot;: &quot;a2&quot;,
+  &quot;stop_after&quot;: &quot;a4&quot;,
+  &quot;scene&quot;: {
+    &quot;seed&quot;: 73,
+    &quot;layout&quot;: &quot;scatter&quot;,
+    &quot;room&quot;: &quot;studio&quot;,
+    &quot;booklet&quot;: false,
+    &quot;shake&quot;: 0,
+    &quot;camera_mount&quot;: &quot;head&quot;,
+    &quot;lens&quot;: 28,
+    &quot;initial_part_poses&quot;: {
+      &quot;p001&quot;: [
+        [
+          1.0,
+          0.0,
+          0.0,
+          220.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -24.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -160.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      &quot;p002&quot;: [
+        [
+          1.0,
+          0.0,
+          0.0,
+          400.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -24.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -160.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      &quot;p003&quot;: [
+        [
+          1.0,
+          0.0,
+          0.0,
+          580.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -24.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -160.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  &quot;motion_style&quot;: {},
+  &quot;interaction&quot;: {
+    &quot;events&quot;: []
+  },
+  &quot;instructions&quot;: {
+    &quot;source&quot;: {
+      &quot;kind&quot;: &quot;authored&quot;,
+      &quot;title&quot;: &quot;Three-brick demonstration; not an official LEGO booklet&quot;
+    },
+    &quot;steps&quot;: [
+      {
+        &quot;id&quot;: &quot;s1&quot;,
+        &quot;parts&quot;: [
+          &quot;p001&quot;
+        ]
+      },
+      {
+        &quot;id&quot;: &quot;s2&quot;,
+        &quot;parts&quot;: [
+          &quot;p002&quot;
+        ]
+      },
+      {
+        &quot;id&quot;: &quot;s3&quot;,
+        &quot;parts&quot;: [
+          &quot;p003&quot;
+        ]
+      }
+    ]
+  },
+  &quot;actions&quot;: [
+    {
+      &quot;id&quot;: &quot;a1&quot;,
+      &quot;step&quot;: &quot;s1&quot;,
+      &quot;action&quot;: &quot;pick&quot;,
+      &quot;params&quot;: {
+        &quot;pid&quot;: &quot;p001&quot;,
+        &quot;hand&quot;: &quot;R&quot;
+      }
+    },
+    {
+      &quot;id&quot;: &quot;a2&quot;,
+      &quot;step&quot;: &quot;s1&quot;,
+      &quot;action&quot;: &quot;place&quot;,
+      &quot;params&quot;: {
+        &quot;pid&quot;: &quot;p001&quot;,
+        &quot;T&quot;: {
+          &quot;goal_pose&quot;: &quot;p001&quot;
+        },
+        &quot;start&quot;: true
+      }
+    },
+    {
+      &quot;id&quot;: &quot;a3&quot;,
+      &quot;step&quot;: &quot;s2&quot;,
+      &quot;action&quot;: &quot;pick&quot;,
+      &quot;params&quot;: {
+        &quot;pid&quot;: &quot;p002&quot;,
+        &quot;hand&quot;: &quot;R&quot;
+      }
+    },
+    {
+      &quot;id&quot;: &quot;busy-pick&quot;,
+      &quot;step&quot;: &quot;s2&quot;,
+      &quot;action&quot;: &quot;pick&quot;,
+      &quot;params&quot;: {
+        &quot;pid&quot;: &quot;p003&quot;,
+        &quot;hand&quot;: &quot;R&quot;
+      },
+      &quot;expect&quot;: &quot;HAND_BUSY&quot;
+    },
+    {
+      &quot;id&quot;: &quot;show-refusal&quot;,
+      &quot;step&quot;: &quot;s2&quot;,
+      &quot;action&quot;: &quot;notice&quot;,
+      &quot;params&quot;: {
+        &quot;pid&quot;: &quot;p002&quot;,
+        &quot;seconds&quot;: 0.8
+      }
+    },
+    {
+      &quot;id&quot;: &quot;a4&quot;,
+      &quot;step&quot;: &quot;s2&quot;,
+      &quot;action&quot;: &quot;place&quot;,
+      &quot;params&quot;: {
+        &quot;pid&quot;: &quot;p002&quot;,
+        &quot;T&quot;: {
+          &quot;goal_pose&quot;: &quot;p002&quot;
+        },
+        &quot;within&quot;: [
+          &quot;p001&quot;
+        ]
+      }
+    },
+    {
+      &quot;id&quot;: &quot;a5&quot;,
+      &quot;step&quot;: &quot;s3&quot;,
+      &quot;action&quot;: &quot;pick&quot;,
+      &quot;params&quot;: {
+        &quot;pid&quot;: &quot;p003&quot;,
+        &quot;hand&quot;: &quot;R&quot;
+      }
+    },
+    {
+      &quot;id&quot;: &quot;a6&quot;,
+      &quot;step&quot;: &quot;s3&quot;,
+      &quot;action&quot;: &quot;place&quot;,
+      &quot;params&quot;: {
+        &quot;pid&quot;: &quot;p003&quot;,
+        &quot;T&quot;: {
+          &quot;goal_pose&quot;: &quot;p003&quot;
+        },
+        &quot;within&quot;: [
+          &quot;p001&quot;,
+          &quot;p002&quot;
+        ]
+      }
+    }
+  ],
+  &quot;render&quot;: {
+    &quot;enabled&quot;: true,
+    &quot;mode&quot;: &quot;human&quot;,
+    &quot;engine&quot;: &quot;cycles&quot;,
+    &quot;gpu&quot;: true,
+    &quot;resolution&quot;: [
+      640,
+      480
+    ],
+    &quot;samples&quot;: 4,
+    &quot;codec&quot;: &quot;libx264&quot;,
+    &quot;annotations&quot;: false,
+    &quot;hand_mode&quot;: &quot;contacts&quot;,
+    &quot;hand_fitting&quot;: &quot;visual&quot;,
+    &quot;winding_backend&quot;: &quot;numpy&quot;,
+    &quot;view&quot;: &quot;ego&quot;
+  },
+  &quot;validation&quot;: {
+    &quot;require&quot;: [
+      &quot;engine&quot;,
+      &quot;replay&quot;
+    ]
+  },
+  &quot;visual_guidance&quot;: {
+    &quot;schema_version&quot;: 1,
+    &quot;events&quot;: [
+      {
+        &quot;id&quot;: &quot;missed-location&quot;,
+        &quot;purpose&quot;: &quot;explain&quot;,
+        &quot;at&quot;: {
+          &quot;scenario&quot;: &quot;miss&quot;,
+          &quot;event&quot;: &quot;onset&quot;
+        },
+        &quot;annotations&quot;: [
+          {
+            &quot;primitive&quot;: &quot;region&quot;,
+            &quot;geometry&quot;: {
+              &quot;part&quot;: &quot;p002&quot;
+            },
+            &quot;render&quot;: {
+              &quot;style&quot;: &quot;outline&quot;,
+              &quot;color&quot;: &quot;#ffb95b&quot;,
+              &quot;width_px&quot;: 2
+            },
+            &quot;label&quot;: &quot;Part remains here&quot;
+          }
+        ],
+        &quot;source&quot;: {
+          &quot;kind&quot;: &quot;authored&quot;,
+          &quot;name&quot;: &quot;Visual guidance fixture&quot;,
+          &quot;reviewed&quot;: false
+        },
+        &quot;until&quot;: {
+          &quot;scenario&quot;: &quot;miss&quot;,
+          &quot;event&quot;: &quot;outcome&quot;
+        }
+      },
+      {
+        &quot;id&quot;: &quot;reacquire&quot;,
+        &quot;purpose&quot;: &quot;recover&quot;,
+        &quot;at&quot;: {
+          &quot;action&quot;: &quot;miss/recovery/0000&quot;
+        },
+        &quot;annotations&quot;: [
+          {
+            &quot;primitive&quot;: &quot;region&quot;,
+            &quot;geometry&quot;: {
+              &quot;part&quot;: &quot;p002&quot;
+            },
+            &quot;render&quot;: {
+              &quot;style&quot;: &quot;outline&quot;,
+              &quot;color&quot;: &quot;#26c6da&quot;,
+              &quot;width_px&quot;: 2
+            },
+            &quot;label&quot;: &quot;Reacquire the yellow brick&quot;
+          }
+        ],
+        &quot;source&quot;: {
+          &quot;kind&quot;: &quot;authored&quot;,
+          &quot;name&quot;: &quot;Visual guidance fixture&quot;,
+          &quot;reviewed&quot;: false
+        },
+        &quot;until&quot;: {
+          &quot;predicate&quot;: &quot;held&quot;,
+          &quot;part&quot;: &quot;p002&quot;
+        }
+      },
+      {
+        &quot;id&quot;: &quot;refusal-record-only&quot;,
+        &quot;purpose&quot;: &quot;explain&quot;,
+        &quot;at&quot;: {
+          &quot;action&quot;: &quot;busy-pick&quot;
+        },
+        &quot;annotations&quot;: [
+          {
+            &quot;primitive&quot;: &quot;region&quot;,
+            &quot;geometry&quot;: {
+              &quot;part&quot;: &quot;p003&quot;
+            },
+            &quot;render&quot;: {
+              &quot;style&quot;: &quot;outline&quot;,
+              &quot;color&quot;: &quot;#ff866c&quot;,
+              &quot;width_px&quot;: 2
+            },
+            &quot;label&quot;: &quot;Attempt refused&quot;
+          }
+        ],
+        &quot;source&quot;: {
+          &quot;kind&quot;: &quot;authored&quot;,
+          &quot;name&quot;: &quot;Visual guidance fixture&quot;,
+          &quot;reviewed&quot;: false
+        }
+      },
+      {
+        &quot;id&quot;: &quot;explain-refusal&quot;,
+        &quot;purpose&quot;: &quot;explain&quot;,
+        &quot;at&quot;: {
+          &quot;action&quot;: &quot;busy-pick&quot;,
+          &quot;phase&quot;: &quot;after&quot;
+        },
+        &quot;annotations&quot;: [
+          {
+            &quot;primitive&quot;: &quot;region&quot;,
+            &quot;geometry&quot;: {
+              &quot;part&quot;: &quot;p002&quot;
+            },
+            &quot;render&quot;: {
+              &quot;style&quot;: &quot;outline&quot;,
+              &quot;color&quot;: &quot;#ffb95b&quot;,
+              &quot;width_px&quot;: 2
+            },
+            &quot;label&quot;: &quot;Right hand is occupied&quot;
+          }
+        ],
+        &quot;source&quot;: {
+          &quot;kind&quot;: &quot;authored&quot;,
+          &quot;name&quot;: &quot;Visual guidance fixture&quot;,
+          &quot;reviewed&quot;: false
+        },
+        &quot;until&quot;: {
+          &quot;action&quot;: &quot;show-refusal&quot;,
+          &quot;phase&quot;: &quot;after&quot;
+        }
+      },
+      {
+        &quot;id&quot;: &quot;placement-after-retry&quot;,
+        &quot;purpose&quot;: &quot;instruct&quot;,
+        &quot;at&quot;: {
+          &quot;action&quot;: &quot;a4&quot;
+        },
+        &quot;annotations&quot;: [
+          {
+            &quot;primitive&quot;: &quot;pose&quot;,
+            &quot;geometry&quot;: {
+              &quot;part&quot;: &quot;p002&quot;
+            },
+            &quot;render&quot;: {
+              &quot;style&quot;: &quot;ghost_object&quot;,
+              &quot;color&quot;: &quot;#36dfcf&quot;,
+              &quot;opacity&quot;: 0.28,
+              &quot;occlusion&quot;: &quot;xray&quot;
+            },
+            &quot;label&quot;: &quot;Target&quot;
+          }
+        ],
+        &quot;source&quot;: {
+          &quot;kind&quot;: &quot;authored&quot;,
+          &quot;name&quot;: &quot;Visual guidance fixture&quot;,
+          &quot;reviewed&quot;: false
+        },
+        &quot;until&quot;: {
+          &quot;predicate&quot;: &quot;part_correct&quot;,
+          &quot;part&quot;: &quot;p002&quot;
+        },
+        &quot;target&quot;: {
+          &quot;source&quot;: &quot;task&quot;,
+          &quot;part&quot;: &quot;p002&quot;,
+          &quot;anchor&quot;: &quot;p001&quot;,
+          &quot;symmetry&quot;: true,
+          &quot;provenance&quot;: {
+            &quot;task_source&quot;: &quot;authored fixture&quot;,
+            &quot;official_manual_verified&quot;: false
+          }
+        }
+      }
+    ]
+  },
+  &quot;scenario&quot;: {
+    &quot;id&quot;: &quot;miss&quot;,
+    &quot;at&quot;: {
+      &quot;step&quot;: &quot;s2&quot;,
+      &quot;phase&quot;: &quot;before&quot;
+    },
+    &quot;mistake&quot;: {
+      &quot;kind&quot;: &quot;misgrasp&quot;,
+      &quot;policy&quot;: &quot;generate&quot;,
+      &quot;attempts&quot;: 2
+    },
+    &quot;recovery&quot;: {
+      &quot;policy&quot;: &quot;generate&quot;
+    },
+    &quot;expect&quot;: &quot;resolved&quot;
+  }
+}</pre></details>
+</article><article class="demo" id="press_support" data-case="press_support">
+<div class="demo-header"><div><p class="eyebrow">Human demonstration · 9.1 s · 10 fps</p>
+<h3>Seating gap, press and support region</h3></div><span class="badge diagnostic">Diagnostic contact</span></div>
+<p>A short insertion leaves a recorded gap. The recovery cue uses the checked press action and a sparse contact/support region. This does not prescribe finger joints or certify support forces.</p>
+<div class="comparison">
+<figure><figcaption>Raw observation · original builder hands</figcaption><video class="raw" muted playsinline preload="metadata" poster="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/c2087cad3e774876c372df7b3c9c257aa6e4239aab8a07450cb20f0f24f7bebf.png" src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/5219cc804081d492a745fff9fb25adee64fd46f3ced7fbf8670b01283e08b844.mp4"></video></figure>
+<figure><figcaption>Guided presentation · same physical execution</figcaption><video class="guided" muted playsinline controls preload="metadata" poster="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/56ed0db45cfe9c8a9375a6c222eb18f66649d8f5379f2da86a9669d29a81cfa8.png" src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/0b31e407a4c10c57d135b0c54eddaa1b7ea8afe6c6c5717ee0816f7ef35ff97b.mp4"></video></figure>
+</div>
+<div class="transport"><button class="toggle">Play both</button><button class="previous" aria-label="Previous frame">−1 frame</button><input class="scrub" type="range" min="0" max="90" value="44" aria-label="Frame"><button class="next" aria-label="Next frame">+1 frame</button><output class="position">Frame 44</output><select class="speed" aria-label="Playback speed"><option value="1">1×</option><option value="0.5">½×</option><option value="0.25">¼×</option></select></div>
+<p class="active-cues" aria-live="polite"></p>
+<p class="links"><a>Exact JSON</a> · <a>Model</a> · <a>Evidence ZIP</a> · <a>Events + intervals</a> · <a>Per-frame overlays</a> · <a>Contact review</a> · <a>Hashes</a> · <a>Reproduce</a></p>
+<div class="checks"><p><b>Engine</b> passed · replay verified. Local yellow-brick goal: satisfied. Full task: false (third brick intentionally outstanding).</p>
+<p><b>Motion</b> Endpoint state agreement: passed. Continuous motion/contact: uncertified. Mesh-path check: not_evaluated.</p>
+<p><b>Contact</b> failed_evidence_checks. Maximum recorded penetration 0.998 mm; gap 15.429 mm. These are diagnostic rendered hands.</p>
+<p><b>Overlay</b> 3/3 events displayed; exact source-frame coverage and raw hashes checked. Delivery is measured from overlay pixels.</p></div>
+<details open><summary>Display intervals and completion</summary><div class="table-scroll"><table><thead><tr><th scope="col">Event / seek</th><th scope="col">Authored activation</th><th scope="col">Actual interval [start, end)</th><th scope="col">Realized completion</th></tr></thead><tbody><tr><td><button class="seek" data-frame="37">gap</button></td><td><code>{&quot;scenario&quot;: &quot;seat&quot;, &quot;event&quot;: &quot;outcome&quot;}</code></td><td>[37, 62) · 3.7–6.2 s</td><td>satisfied at frame 61</td></tr><tr><td><button class="seek" data-frame="43">press</button></td><td><code>{&quot;action&quot;: &quot;seat/recovery/0001&quot;}</code></td><td>[43, 62) · 4.3–6.2 s</td><td>satisfied at frame 61</td></tr><tr><td><button class="seek" data-frame="43">support</button></td><td><code>{&quot;action&quot;: &quot;seat/recovery/0001&quot;}</code></td><td>[43, 62) · 4.3–6.2 s</td><td>satisfied at frame 61</td></tr></tbody></table></div></details>
+<details><summary>Attempts, refusals and intended-action links</summary><div class="table-scroll"><table><thead><tr><th scope="col">Attempt</th><th scope="col">Action reference</th><th scope="col">Public action</th><th scope="col">Origin</th><th scope="col">Intended action</th><th scope="col">Engine</th><th scope="col">Realized local goal at commit</th><th scope="col">Motion interval</th></tr></thead><tbody><tr><td><code>attempt_000000</code></td><td><code>a1</code></td><td><code>pick</code></td><td>reference</td><td><code>a1</code></td><td>accepted: OK</td><td>Preparation outside the video</td><td>no motion frames</td></tr><tr><td><code>attempt_000001</code></td><td><code>a2</code></td><td><code>place</code></td><td>reference</td><td><code>a2</code></td><td>accepted: OK</td><td>Preparation outside the video</td><td>no motion frames</td></tr><tr><td><code>attempt_000002</code></td><td><code>a3</code></td><td><code>pick</code></td><td>reference</td><td><code>a3</code></td><td>accepted: OK</td><td>p002 at hand:R; goal pending</td><td>[5, 14)</td></tr><tr><td><code>attempt_000003</code></td><td><code>seat/scenario/0000</code></td><td><code>place</code></td><td>scenario</td><td><code>a4</code></td><td>accepted: OK</td><td>p002: unseated</td><td>[14, 37)</td></tr><tr><td><code>attempt_000004</code></td><td><code>seat/recovery/0000</code></td><td><code>notice</code></td><td>recovery</td><td><code>a4</code></td><td>accepted: OK</td><td>p002: unseated</td><td>[37, 43)</td></tr><tr><td><code>attempt_000005</code></td><td><code>seat/recovery/0001</code></td><td><code>press</code></td><td>recovery</td><td><code>a4</code></td><td>accepted: OK</td><td>p002 task goal satisfied</td><td>[43, 71)</td></tr><tr><td><code>attempt_000006</code></td><td><code>seat/recovery/0002</code></td><td><code>notice</code></td><td>recovery</td><td><code>a4</code></td><td>accepted: OK</td><td>p002 task goal satisfied</td><td>[71, 75)</td></tr></tbody></table></div></details>
+<details><summary>Contact failures and missing validation</summary><div class="table-scroll"><table><thead><tr><th scope="col">Independent contact check</th><th scope="col">Status</th><th scope="col">Frames / limitation</th></tr></thead><tbody><tr><td><code>render_completion</code></td><td>failed</td><td>Labels do not establish a complete strict invocation</td></tr><tr><td><code>active_skin_contact</code></td><td>failed</td><td>49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61</td></tr><tr><td><code>sampled_contact_transitions</code></td><td>not_evaluated</td><td>Legacy evidence has no recorded sampled-transition contract</td></tr><tr><td><code>thumb_pulp_contact</code></td><td>failed</td><td>Required transition evidence is missing: /mnt/d/legosim/out/visual_guidance/final_reviewed/press_support/preflight/hand_labels.json</td></tr><tr><td><code>sampled_contact_phases</code></td><td>not_evaluated</td><td>Contact phase evaluation was not requested</td></tr></tbody></table></div><p>“render_completion” includes the strict hand-mode requirement. The diagnostic videos themselves have all 91 frames. Missing strict preflight / sampled-transition evidence is a certification limitation.</p></details>
+<details><summary>Exact input JSON</summary><pre>{
+  &quot;$schema&quot;: &quot;../../../schemas/example.schema.json&quot;,
+  &quot;schema_version&quot;: 2,
+  &quot;name&quot;: &quot;Visual guidance \u2014 seating gap and pressing region&quot;,
+  &quot;description&quot;: &quot;Authored small fixture. Rendered human hands; visual contact fitting is diagnostic, not certified.&quot;,
+  &quot;model&quot;: &quot;model.mpd&quot;,
+  &quot;seed&quot;: 73,
+  &quot;motion_fps&quot;: 10,
+  &quot;physics_version&quot;: &quot;bullet_v1&quot;,
+  &quot;table_frame&quot;: {
+    &quot;yaw_degrees&quot;: 0
+  },
+  &quot;require_complete&quot;: false,
+  &quot;start_after&quot;: &quot;a2&quot;,
+  &quot;stop_after&quot;: &quot;a4&quot;,
+  &quot;scene&quot;: {
+    &quot;seed&quot;: 73,
+    &quot;layout&quot;: &quot;scatter&quot;,
+    &quot;room&quot;: &quot;studio&quot;,
+    &quot;booklet&quot;: false,
+    &quot;shake&quot;: 0,
+    &quot;camera_mount&quot;: &quot;head&quot;,
+    &quot;lens&quot;: 28,
+    &quot;initial_part_poses&quot;: {
+      &quot;p001&quot;: [
+        [
+          1.0,
+          0.0,
+          0.0,
+          220.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -24.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -160.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      &quot;p002&quot;: [
+        [
+          1.0,
+          0.0,
+          0.0,
+          400.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -24.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -160.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      &quot;p003&quot;: [
+        [
+          1.0,
+          0.0,
+          0.0,
+          580.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -24.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -160.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  &quot;motion_style&quot;: {},
+  &quot;interaction&quot;: {
+    &quot;events&quot;: []
+  },
+  &quot;instructions&quot;: {
+    &quot;source&quot;: {
+      &quot;kind&quot;: &quot;authored&quot;,
+      &quot;title&quot;: &quot;Three-brick demonstration; not an official LEGO booklet&quot;
+    },
+    &quot;steps&quot;: [
+      {
+        &quot;id&quot;: &quot;s1&quot;,
+        &quot;parts&quot;: [
+          &quot;p001&quot;
+        ]
+      },
+      {
+        &quot;id&quot;: &quot;s2&quot;,
+        &quot;parts&quot;: [
+          &quot;p002&quot;
+        ]
+      },
+      {
+        &quot;id&quot;: &quot;s3&quot;,
+        &quot;parts&quot;: [
+          &quot;p003&quot;
+        ]
+      }
+    ]
+  },
+  &quot;actions&quot;: [
+    {
+      &quot;id&quot;: &quot;a1&quot;,
+      &quot;step&quot;: &quot;s1&quot;,
+      &quot;action&quot;: &quot;pick&quot;,
+      &quot;params&quot;: {
+        &quot;pid&quot;: &quot;p001&quot;,
+        &quot;hand&quot;: &quot;R&quot;
+      }
+    },
+    {
+      &quot;id&quot;: &quot;a2&quot;,
+      &quot;step&quot;: &quot;s1&quot;,
+      &quot;action&quot;: &quot;place&quot;,
+      &quot;params&quot;: {
+        &quot;pid&quot;: &quot;p001&quot;,
+        &quot;T&quot;: {
+          &quot;goal_pose&quot;: &quot;p001&quot;
+        },
+        &quot;start&quot;: true
+      }
+    },
+    {
+      &quot;id&quot;: &quot;a3&quot;,
+      &quot;step&quot;: &quot;s2&quot;,
+      &quot;action&quot;: &quot;pick&quot;,
+      &quot;params&quot;: {
+        &quot;pid&quot;: &quot;p002&quot;,
+        &quot;hand&quot;: &quot;R&quot;
+      }
+    },
+    {
+      &quot;id&quot;: &quot;a4&quot;,
+      &quot;step&quot;: &quot;s2&quot;,
+      &quot;action&quot;: &quot;place&quot;,
+      &quot;params&quot;: {
+        &quot;pid&quot;: &quot;p002&quot;,
+        &quot;T&quot;: {
+          &quot;goal_pose&quot;: &quot;p002&quot;
+        },
+        &quot;within&quot;: [
+          &quot;p001&quot;
+        ]
+      }
+    },
+    {
+      &quot;id&quot;: &quot;a5&quot;,
+      &quot;step&quot;: &quot;s3&quot;,
+      &quot;action&quot;: &quot;pick&quot;,
+      &quot;params&quot;: {
+        &quot;pid&quot;: &quot;p003&quot;,
+        &quot;hand&quot;: &quot;R&quot;
+      }
+    },
+    {
+      &quot;id&quot;: &quot;a6&quot;,
+      &quot;step&quot;: &quot;s3&quot;,
+      &quot;action&quot;: &quot;place&quot;,
+      &quot;params&quot;: {
+        &quot;pid&quot;: &quot;p003&quot;,
+        &quot;T&quot;: {
+          &quot;goal_pose&quot;: &quot;p003&quot;
+        },
+        &quot;within&quot;: [
+          &quot;p001&quot;,
+          &quot;p002&quot;
+        ]
+      }
+    }
+  ],
+  &quot;render&quot;: {
+    &quot;enabled&quot;: true,
+    &quot;mode&quot;: &quot;human&quot;,
+    &quot;engine&quot;: &quot;cycles&quot;,
+    &quot;gpu&quot;: true,
+    &quot;resolution&quot;: [
+      640,
+      480
+    ],
+    &quot;samples&quot;: 4,
+    &quot;codec&quot;: &quot;libx264&quot;,
+    &quot;annotations&quot;: false,
+    &quot;hand_mode&quot;: &quot;contacts&quot;,
+    &quot;hand_fitting&quot;: &quot;visual&quot;,
+    &quot;winding_backend&quot;: &quot;numpy&quot;,
+    &quot;view&quot;: &quot;ego&quot;
+  },
+  &quot;validation&quot;: {
+    &quot;require&quot;: [
+      &quot;engine&quot;,
+      &quot;replay&quot;
+    ]
+  },
+  &quot;visual_guidance&quot;: {
+    &quot;schema_version&quot;: 1,
+    &quot;events&quot;: [
+      {
+        &quot;id&quot;: &quot;gap&quot;,
+        &quot;purpose&quot;: &quot;explain&quot;,
+        &quot;at&quot;: {
+          &quot;scenario&quot;: &quot;seat&quot;,
+          &quot;event&quot;: &quot;outcome&quot;
+        },
+        &quot;annotations&quot;: [
+          {
+            &quot;primitive&quot;: &quot;relation&quot;,
+            &quot;geometry&quot;: {
+              &quot;kind&quot;: &quot;distance&quot;,
+              &quot;from&quot;: {
+                &quot;part&quot;: &quot;p002&quot;,
+                &quot;connector&quot;: [
+                  &quot;bottom&quot;,
+                  0,
+                  0
+                ]
+              },
+              &quot;to&quot;: {
+                &quot;part&quot;: &quot;p001&quot;,
+                &quot;connector&quot;: [
+                  &quot;top&quot;,
+                  0,
+                  0
+                ]
+              }
+            },
+            &quot;render&quot;: {
+              &quot;style&quot;: &quot;distance&quot;,
+              &quot;color&quot;: &quot;#ffb95b&quot;,
+              &quot;size_px&quot;: 4
+            },
+            &quot;label&quot;: &quot;Not fully seated&quot;
+          }
+        ],
+        &quot;source&quot;: {
+          &quot;kind&quot;: &quot;authored&quot;,
+          &quot;name&quot;: &quot;Visual guidance fixture&quot;,
+          &quot;reviewed&quot;: false
+        },
+        &quot;until&quot;: {
+          &quot;predicate&quot;: &quot;part_correct&quot;,
+          &quot;part&quot;: &quot;p002&quot;
+        }
+      },
+      {
+        &quot;id&quot;: &quot;press&quot;,
+        &quot;purpose&quot;: &quot;recover&quot;,
+        &quot;at&quot;: {
+          &quot;action&quot;: &quot;seat/recovery/0001&quot;
+        },
+        &quot;annotations&quot;: [
+          {
+            &quot;primitive&quot;: &quot;motion&quot;,
+            &quot;geometry&quot;: {
+              &quot;kind&quot;: &quot;translation&quot;,
+              &quot;from&quot;: {
+                &quot;part&quot;: &quot;p002&quot;,
+                &quot;local&quot;: [
+                  0,
+                  -38,
+                  0
+                ]
+              },
+              &quot;to&quot;: {
+                &quot;part&quot;: &quot;p002&quot;,
+                &quot;local&quot;: [
+                  0,
+                  -2,
+                  0
+                ]
+              }
+            },
+            &quot;render&quot;: {
+              &quot;style&quot;: &quot;arrow&quot;,
+              &quot;color&quot;: &quot;#f5d66b&quot;
+            },
+            &quot;label&quot;: &quot;Press along the joint&quot;,
+            &quot;meaning&quot;: &quot;pressing&quot;
+          },
+          {
+            &quot;primitive&quot;: &quot;point&quot;,
+            &quot;geometry&quot;: {
+              &quot;part&quot;: &quot;p002&quot;,
+              &quot;local&quot;: [
+                0,
+                -2,
+                0
+              ]
+            },
+            &quot;render&quot;: {
+              &quot;style&quot;: &quot;ring&quot;,
+              &quot;size_px&quot;: 6
+            }
+          }
+        ],
+        &quot;source&quot;: {
+          &quot;kind&quot;: &quot;authored&quot;,
+          &quot;name&quot;: &quot;Visual guidance fixture&quot;,
+          &quot;reviewed&quot;: false
+        },
+        &quot;until&quot;: {
+          &quot;predicate&quot;: &quot;part_correct&quot;,
+          &quot;part&quot;: &quot;p002&quot;
+        },
+        &quot;target&quot;: {
+          &quot;source&quot;: &quot;recovery_action&quot;,
+          &quot;action&quot;: &quot;seat/recovery/0001&quot;
+        }
+      },
+      {
+        &quot;id&quot;: &quot;support&quot;,
+        &quot;purpose&quot;: &quot;recover&quot;,
+        &quot;at&quot;: {
+          &quot;action&quot;: &quot;seat/recovery/0001&quot;
+        },
+        &quot;annotations&quot;: [
+          {
+            &quot;primitive&quot;: &quot;region&quot;,
+            &quot;geometry&quot;: {
+              &quot;kind&quot;: &quot;surface&quot;,
+              &quot;points&quot;: [
+                {
+                  &quot;part&quot;: &quot;p001&quot;,
+                  &quot;local&quot;: [
+                    -40,
+                    5,
+                    -20
+                  ]
+                },
+                {
+                  &quot;part&quot;: &quot;p001&quot;,
+                  &quot;local&quot;: [
+                    -40,
+                    20,
+                    -20
+                  ]
+                },
+                {
+                  &quot;part&quot;: &quot;p001&quot;,
+                  &quot;local&quot;: [
+                    -40,
+                    20,
+                    20
+                  ]
+                },
+                {
+                  &quot;part&quot;: &quot;p001&quot;,
+                  &quot;local&quot;: [
+                    -40,
+                    5,
+                    20
+                  ]
+                }
+              ]
+            },
+            &quot;render&quot;: {
+              &quot;style&quot;: &quot;highlight&quot;,
+              &quot;color&quot;: &quot;#b5b8ff&quot;,
+              &quot;opacity&quot;: 0.28
+            },
+            &quot;label&quot;: &quot;Support region&quot;
+          }
+        ],
+        &quot;source&quot;: {
+          &quot;kind&quot;: &quot;authored&quot;,
+          &quot;name&quot;: &quot;Visual guidance fixture&quot;,
+          &quot;reviewed&quot;: false
+        },
+        &quot;until&quot;: {
+          &quot;predicate&quot;: &quot;part_correct&quot;,
+          &quot;part&quot;: &quot;p002&quot;
+        }
+      }
+    ]
+  },
+  &quot;scenario&quot;: {
+    &quot;id&quot;: &quot;seat&quot;,
+    &quot;at&quot;: {
+      &quot;step&quot;: &quot;s2&quot;,
+      &quot;phase&quot;: &quot;during&quot;
+    },
+    &quot;mistake&quot;: {
+      &quot;kind&quot;: &quot;not_seated&quot;,
+      &quot;policy&quot;: &quot;generate&quot;
+    },
+    &quot;recovery&quot;: {
+      &quot;policy&quot;: &quot;restore_reference&quot;
+    },
+    &quot;expect&quot;: &quot;resolved&quot;
+  }
+}</pre></details>
+</article>
+</section>
+<section id="api">
+<p class="eyebrow">Public contract</p><h2>Add, revise and cancel guidance</h2>
+<p><code>Sim.add_visual_guidance</code>, <code>update_visual_guidance</code> and <code>cancel_visual_guidance</code> record events without executing physical actions. Both episode input versions accept the same <code>visual_guidance</code> block. One event can contain several annotations. All public actions are enumerated from the actual action catalog.</p>
+<div class="columns"><div><h3>Python</h3><pre><code>sim.add_visual_guidance(
+    id="place-yellow",
+    at={"action": "a4"},
+    until={"predicate": "part_correct", "part": "p002"},
+    target={"source": "task", "part": "p002", "anchor": "p001"},
+    annotations=[{
+        "primitive": "pose",
+        "meaning": "desired_configuration",
+        "geometry": {"part": "p002"},
+        "render": {"style": "ghost_object", "opacity": 0.28}
+    }])
+sim.update_visual_guidance("place-yellow", {
+    "annotations": [{"primitive": "pose",
+        "geometry": {"part": "p002"},
+        "render": {"style": "target_outline"}}]
+}, at={"action": "a4", "stage": "alignment"})
+sim.cancel_visual_guidance("place-yellow",
+    at={"action": "a4", "phase": "after"})</code></pre></div>
+<div><h3>Episode JSON</h3><pre><code>{
+  "visual_guidance": {
+    "schema_version": 1,
+    "events": [{
+      "id": "place-yellow",
+      "at": {"action": "a4"},
+      "until": {"predicate": "part_correct", "part": "p002"},
+      "target": {"source": "task", "part": "p002", "anchor": "p001"},
+      "annotations": [{
+        "primitive": "pose",
+        "geometry": {"part": "p002"},
+        "render": {"style": "ghost_object", "opacity": 0.28}
+      }]
+    }],
+    "operations": [{
+      "op": "cancel", "id": "place-yellow",
+      "at": {"action": "a4", "phase": "after"}
+    }]
+  }
+}</code></pre></div></div>
+<p><a>Full API guide</a> · <a>Guidance JSON Schema</a> · <a>Episode JSON Schema</a> · <a>Runnable Python example</a> · <a>Actual Python add/update/cancel output</a></p>
+<details><summary>Complete Python example</summary><pre>&quot;&quot;&quot;Direct public Sim guidance API, using the same placement fixture.
+
+source env.local.sh
+.venv/bin/python examples/visual_guidance/placement/api_example.py --out out/visual_guidance/api-example
+&quot;&quot;&quot;
+from pathlib import Path
+import argparse
+import json
+import sys
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT))
+
+from legosim import Sim
+from legosim.episodes.config import load_input, resolve_actions
+from legosim.tasks import planner as P
+from legosim.scenes.spec import SceneSpec
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(&#x27;--out&#x27;, type=Path, required=True)
+    args = parser.parse_args()
+    if args.out.exists():
+        raise ValueError(&#x27;Choose a fresh output directory&#x27;)
+    _, _, config = load_input(ROOT/&#x27;examples/visual_guidance/placement/input.json&#x27;)
+    plan = P.make_plan(config[&#x27;model&#x27;])
+    plan = P.transformed_plan(plan, P.table_frame_transform(plan, **config[&#x27;table_frame&#x27;]))
+    sim = Sim(plan, scene=SceneSpec(**config[&#x27;scene&#x27;]), seed=config[&#x27;seed&#x27;], style={},
+              state_mode=&#x27;coherent&#x27;, physics_version=&#x27;bullet_v1&#x27;, motion_fps=config[&#x27;motion_fps&#x27;])
+    actions = resolve_actions(config, plan)
+    sim.register_visual_guidance_references([{k: row[k] for k in (&#x27;id&#x27;,&#x27;action&#x27;,&#x27;params&#x27;)} for row in actions])
+    for row in actions[:2]:
+        assert sim.execute(row)[&#x27;engine&#x27;][&#x27;ok&#x27;]
+    sim.mark_render_checkpoint()
+    sim.add_visual_guidance(config[&#x27;visual_guidance&#x27;][&#x27;events&#x27;][0])
+    sim.add_visual_guidance(config[&#x27;visual_guidance&#x27;][&#x27;events&#x27;][1])
+    before = sim.observe()[&#x27;state_sha256&#x27;]
+    target = sim.resolve_visual_guidance_target({&#x27;source&#x27;:&#x27;task&#x27;,&#x27;part&#x27;:&#x27;p002&#x27;,&#x27;anchor&#x27;:&#x27;p001&#x27;})
+    assert sim.observe()[&#x27;state_sha256&#x27;] == before
+    sim.update_visual_guidance(&#x27;target-before-placement&#x27;, {&#x27;annotations&#x27;: [{
+        &#x27;primitive&#x27;:&#x27;pose&#x27;, &#x27;geometry&#x27;:{&#x27;part&#x27;:&#x27;p002&#x27;}, &#x27;render&#x27;:{&#x27;style&#x27;:&#x27;target_outline&#x27;}}]},
+        at={&#x27;action&#x27;:&#x27;a4&#x27;,&#x27;stage&#x27;:&#x27;alignment&#x27;})
+    sim.add_visual_guidance(id=&#x27;cancelled-cue&#x27;, at={&#x27;action&#x27;:&#x27;a4&#x27;}, annotations=[{
+        &#x27;primitive&#x27;:&#x27;point&#x27;,&#x27;geometry&#x27;:{&#x27;part&#x27;:&#x27;p001&#x27;,&#x27;connector&#x27;:[&#x27;top&#x27;,0,0]}}])
+    sim.cancel_visual_guidance(&#x27;cancelled-cue&#x27;, at={&#x27;action&#x27;:&#x27;a4&#x27;}, reason=&#x27;Replaced by the target outline&#x27;)
+    for row in actions[2:4]:
+        assert sim.execute(row)[&#x27;engine&#x27;][&#x27;ok&#x27;]
+    sim.save(args.out)
+    (args.out/&#x27;queried_target.json&#x27;).write_text(json.dumps(target,indent=2)+&#x27;\n&#x27;)
+    print(args.out/&#x27;visual_guidance.json&#x27;)
+
+
+if __name__ == &#x27;__main__&#x27;:
+    main()
+</pre></details>
+<h3>Meaning, geometry and rendering are independent</h3>
+<div class="table-scroll"><table><thead><tr><th>Primitive</th><th>Meaning / geometry</th><th>Display</th></tr></thead><tbody>
+<tr><td><code>point</code></td><td>Stud, connector, pressing or support location; object-local or world point</td><td>Ring, target marker</td></tr>
+<tr><td><code>region</code></td><td>Brick mesh, receiving surface or sparse contact polygon</td><td>Actual silhouette outline, translucent highlight</td></tr>
+<tr><td><code>relation</code></td><td>Connector correspondence, alignment or seating gap</td><td>Matching markers and connecting/alignment line</td></tr>
+<tr><td><code>motion</code></td><td>Translation, insertion/withdrawal direction, axis-angle rotation intent</td><td>Direction arrow or rotation arc</td></tr>
+<tr><td><code>pose</code></td><td>Desired object/subassembly configuration or named object landmarks</td><td>Posed mesh ghost, target silhouette, optional pose axes or keypoint targets</td></tr>
+</tbody></table></div>
+<p><code>target_keypoints</code> names projected object/connector landmarks. <code>pose2d</code> is reserved for planar <code>(x, y, theta)</code> with a reference image. Perspective views use a 3D pose and the actual per-frame camera. Dense hand skeletons, arbitrary animated paths and pose sequences are outside this implementation.</p>
+<p>Callers can name <code>{"part":"p002","connector":["top",0,0]}</code> or a part-local contact region. No screen-coordinate calculation is needed. Geometry defaults to native LDraw axes, −y up, with 0.0004 metres per LDU. Explicit metre coordinates use render axes, z up. Direct 2D coordinates require a reference frame, resolution, image hash and either <code>reference_only</code> or <code>screen_fixed</code> behavior.</p>
+</section>
+<section id="targets">
+<p class="eyebrow">Intent and realized state</p><h2>Targets, mistakes and delivery timing</h2>
+<div class="columns"><div class="panel"><h3>Four different facts</h3><p><b>Actual:</b> observed/executed object state, including an accepted mistake.</p><p><b>Intended reference:</b> authored task or immutable intended recipe, re-anchored to the current receiving assembly when requested.</p><p><b>Assistant prediction:</b> supplied geometry remains unchanged, including incorrect guidance; it is not relabelled as reference truth.</p><p><b>Next recovery:</b> an intermediate endpoint checked from the same current engine state. Refused or stale recovery has no feasible target.</p></div>
+<div class="panel"><h3>Stable identity and honest completion</h3><p>Every engine attempt has an <code>attempt_000000</code> reference. Generated actions have scenario/origin/ordinal IDs. Intended action, actual attempt, scenario and recovery relationships remain separate.</p><p>Repeated action IDs use <code>occurrence</code> or a unique attempt anchor. Omitted goals use step/scenario anchors at a reachable boundary. A zero-frame attempt is retained even when it cannot display a cue.</p><p>Completion reads realized state and task predicates at commit time. Engine acceptance, animation completion and pixel overlap do not establish success.</p></div></div>
+<p>Target resolution is read-only for the active world. A public recovery preview uses an isolated verified replay. Connector mating uses connector frames; explicit task and authored targets carry provenance, units and tolerances. Default position tolerance is 0.6 LDU; rotation tolerance is 1°. Allowed mesh/connector symmetries are recorded. Printed decoration and instruction semantics still require review.</p>
+<h3>Default to action and state anchors</h3>
+<p>For placement, start the cue at the placement action boundary while the brick is held, before alignment/insertion. Explicit <code>transport</code>, <code>alignment</code>, <code>insertion</code> and <code>release</code> markers exist for the connecting-placement motion. Other actions use existing boundaries or authored manual frame/time intervals. Caption text is never promoted to an authoritative trigger.</p>
+<p>Updates supersede later delivery while retaining old revisions. Cancellation, goal satisfaction and unavailable targets terminate delivery with recorded reasons. Scheduling is tied to the actual timeline hash. Rendering records the frames that actually contain overlay pixels, preserving scheduled intervals and never-displayed records. This is an authored timing policy; it does not infer when a person needs help or which frame is optimal.</p>
+<h3>Recovery remains an explicit physical sequence</h3>
+<p>Wrong part: identify both the selected part and replacement. Wrong position/orientation: keep the mistaken connection visible and show the intended goal, with removal before replacement where required. Not seated: show the gap and checked pressing direction. Missed grasp/drop: mark the realized part location for reacquisition. Blocked action: name the obstruction or prerequisite. Skipped step: retain the omitted goal and use a presentation boundary that exists.</p>
+<p>Direct recovery translation of an attached object is suppressed unless tied to a checked intermediate action; attached-object rotation is suppressed. Displaying the target never removes a connection, drives a hand, executes recovery or erases the mistake. A failed recovery stays failed until a later realized predicate establishes otherwise.</p>
+</section>
+<section id="coverage">
+<p class="eyebrow">Catalog-derived coverage</p><h2>Universal attachment; measured rendering scope</h2>
+<p>All 37 public actions were dispatched with authored guidance in an integration fixture. Some were accepted; others correctly refused because their prerequisites were absent. Those checks use synthetic two-frame spans to isolate binding behavior. They do not establish successful physical execution, automatic destination generation or rendered human coverage for every action.</p>
+<p><a>Action matrix JSON</a> · <a>Action matrix CSV</a> · <a>Scenario matrix JSON</a> · <a>Exact test-case evidence</a></p>
+<label for="coverage-search">Filter either matrix</label><br><input class="filter" id="coverage-search" type="search" placeholder="Action, mistake, refusal, target…">
+<details open><summary>Public actions: automatic targets, authored targets, execution and human footage</summary><div class="table-scroll"><table class="coverage-table"><thead><tr><th scope="col">Public action</th><th scope="col">Automatic geometry (conditional)</th><th scope="col">Authored attachment / fixture execution</th><th scope="col">Human rendered evidence</th><th scope="col">Limitation</th></tr></thead><tbody><tr><td><code>advance_time</code></td><td>authored geometry required</td><td>Yes · passed<br>engine refused: PHYSICS_UNAVAILABLE</td><td>Not rendered</td><td>No unique desired pose; supply an authored target or named reference. Target resolution does not certify motion, contact or task correctness.</td></tr><tr><td><code>articulate_connection</code></td><td>subject geometry only</td><td>Yes · passed<br>engine refused: INVALID_JOINT</td><td>Not rendered</td><td>No unique desired pose; supply an authored target or named reference. Target resolution does not certify motion, contact or task correctness.</td></tr><tr><td><code>attach</code></td><td>subassembly transform</td><td>Yes · passed<br>engine refused: NOT_ONE_SUBASSEMBLY</td><td>Not rendered</td><td>Requires the explicit action geometry and current subjects/anchor. Target resolution does not certify motion, contact or task correctness.</td></tr><tr><td><code>attempt_direction</code></td><td>subject geometry only</td><td>Yes · passed<br>engine refused: NOT_HELD</td><td>Not rendered</td><td>No unique desired pose; supply an authored target or named reference. Target resolution does not certify motion, contact or task correctness.</td></tr><tr><td><code>attempt_grasp</code></td><td>subject geometry only</td><td>Yes · passed<br>engine accepted</td><td><a href="#missed_grasp_refusal">missed grasp refusal</a></td><td>No unique desired pose; supply an authored target or named reference. Target resolution does not certify motion, contact or task correctness.</td></tr><tr><td><code>brace_model</code></td><td>subject geometry only</td><td>Yes · passed<br>engine refused: NOT_ATTACHED</td><td>Not rendered</td><td>No unique desired pose; supply an authored target or named reference. Target resolution does not certify motion, contact or task correctness.</td></tr><tr><td><code>detach</code></td><td>subassembly transform</td><td>Yes · passed<br>engine refused: NOT_ATTACHED</td><td>Not rendered</td><td>Requires the explicit action geometry and current subjects/anchor. Target resolution does not certify motion, contact or task correctness.</td></tr><tr><td><code>hesitate</code></td><td>subject geometry only</td><td>Yes · passed<br>engine accepted</td><td>Not rendered</td><td>No unique desired pose; supply an authored target or named reference. Target resolution does not certify motion, contact or task correctness.</td></tr><tr><td><code>hold_model</code></td><td>subject geometry only</td><td>Yes · passed<br>engine refused: NOT_ATTACHED</td><td>Not rendered</td><td>No unique desired pose; supply an authored target or named reference. Target resolution does not certify motion, contact or task correctness.</td></tr><tr><td><code>inspect</code></td><td>subject geometry only</td><td>Yes · passed<br>engine refused: NOT_ATTACHED</td><td>Not rendered</td><td>No unique desired pose; supply an authored target or named reference. Target resolution does not certify motion, contact or task correctness.</td></tr><tr><td><code>look_at</code></td><td>gaze point</td><td>Yes · passed<br>engine accepted</td><td>Not rendered</td><td>Requires the explicit action geometry and current subjects/anchor. Target resolution does not certify motion, contact or task correctness.</td></tr><tr><td><code>look_for</code></td><td>subject geometry only</td><td>Yes · passed<br>engine accepted</td><td>Not rendered</td><td>No unique desired pose; supply an authored target or named reference. Target resolution does not certify motion, contact or task correctness.</td></tr><tr><td><code>look_up</code></td><td>authored geometry required</td><td>Yes · passed<br>engine accepted</td><td>Not rendered</td><td>No unique desired pose; supply an authored target or named reference. Target resolution does not certify motion, contact or task correctness.</td></tr><tr><td><code>mate</code></td><td>connector pose and correspondence</td><td>Yes · passed<br>engine refused: NOT_HELD</td><td><a href="#mistake_recovery">mistake recovery</a></td><td>Requires the explicit action geometry and current subjects/anchor. Target resolution does not certify motion, contact or task correctness.</td></tr><tr><td><code>move_held</code></td><td>explicit action pose</td><td>Yes · passed<br>engine refused: PHYSICS_UNAVAILABLE</td><td>Not rendered</td><td>Requires the explicit action geometry and current subjects/anchor. Target resolution does not certify motion, contact or task correctness.</td></tr><tr><td><code>notice</code></td><td>subject geometry only</td><td>Yes · passed<br>engine accepted</td><td><a href="#missed_grasp_refusal">missed grasp refusal</a><br><a href="#mistake_recovery">mistake recovery</a><br><a href="#press_support">press support</a></td><td>No unique desired pose; supply an authored target or named reference. Target resolution does not certify motion, contact or task correctness.</td></tr><tr><td><code>open_bag</code></td><td>authored geometry required</td><td>Yes · passed<br>engine refused: NO_SUCH_PART</td><td>Not rendered</td><td>No unique desired pose; supply an authored target or named reference. Target resolution does not certify motion, contact or task correctness.</td></tr><tr><td><code>open_hand</code></td><td>authored geometry required</td><td>Yes · passed<br>engine refused: PHYSICS_UNAVAILABLE</td><td>Not rendered</td><td>No unique desired pose; supply an authored target or named reference. Target resolution does not certify motion, contact or task correctness.</td></tr><tr><td><code>pause</code></td><td>authored geometry required</td><td>Yes · passed<br>engine accepted</td><td>Not rendered</td><td>No unique desired pose; supply an authored target or named reference. Target resolution does not certify motion, contact or task correctness.</td></tr><tr><td><code>pick</code></td><td>subject geometry only</td><td>Yes · passed<br>engine accepted</td><td><a href="#missed_grasp_refusal">missed grasp refusal</a><br><a href="#mistake_recovery">mistake recovery</a><br><a href="#placement">placement</a><br><a href="#press_support">press support</a></td><td>No unique desired pose; supply an authored target or named reference. Target resolution does not certify motion, contact or task correctness.</td></tr><tr><td><code>pick_tool</code></td><td>authored geometry required</td><td>Yes · passed<br>engine accepted</td><td>Not rendered</td><td>No unique desired pose; supply an authored target or named reference. Target resolution does not certify motion, contact or task correctness.</td></tr><tr><td><code>place</code></td><td>explicit action pose</td><td>Yes · passed<br>engine refused: NOT_HELD</td><td><a href="#missed_grasp_refusal">missed grasp refusal</a><br><a href="#mistake_recovery">mistake recovery</a><br><a href="#placement">placement</a><br><a href="#press_support">press support</a></td><td>Requires the explicit action geometry and current subjects/anchor. Target resolution does not certify motion, contact or task correctness.</td></tr><tr><td><code>point</code></td><td>subject geometry only</td><td>Yes · passed<br>engine accepted</td><td>Not rendered</td><td>No unique desired pose; supply an authored target or named reference. Target resolution does not certify motion, contact or task correctness.</td></tr><tr><td><code>press</code></td><td>subject geometry only</td><td>Yes · passed<br>engine refused: NOT_ATTACHED</td><td><a href="#press_support">press support</a></td><td>No unique desired pose; supply an authored target or named reference. Target resolution does not certify motion, contact or task correctness.</td></tr><tr><td><code>pry</code></td><td>subject geometry only</td><td>Yes · passed<br>engine refused: NOT_HELD</td><td>Not rendered</td><td>No unique desired pose; supply an authored target or named reference. Target resolution does not certify motion, contact or task correctness.</td></tr><tr><td><code>put_down</code></td><td>explicit action pose</td><td>Yes · passed<br>engine refused: NOT_HELD</td><td>Not rendered</td><td>Requires the explicit action geometry and current subjects/anchor. Target resolution does not certify motion, contact or task correctness.</td></tr><tr><td><code>put_tool</code></td><td>authored geometry required</td><td>Yes · passed<br>engine refused: NOT_HELD</td><td>Not rendered</td><td>No unique desired pose; supply an authored target or named reference. Target resolution does not certify motion, contact or task correctness.</td></tr><tr><td><code>regrasp</code></td><td>subject geometry only</td><td>Yes · passed<br>engine refused: NOT_HELD</td><td>Not rendered</td><td>No unique desired pose; supply an authored target or named reference. Target resolution does not certify motion, contact or task correctness.</td></tr><tr><td><code>release_brace</code></td><td>authored geometry required</td><td>Yes · passed<br>engine refused: NOT_BRACED</td><td>Not rendered</td><td>No unique desired pose; supply an authored target or named reference. Target resolution does not certify motion, contact or task correctness.</td></tr><tr><td><code>release_part</code></td><td>subject geometry only</td><td>Yes · passed<br>engine refused: LANDING_REQUIRED</td><td>Not rendered</td><td>No unique desired pose; supply an authored target or named reference. Target resolution does not certify motion, contact or task correctness.</td></tr><tr><td><code>remove</code></td><td>subject geometry only</td><td>Yes · passed<br>engine refused: NOT_ATTACHED</td><td><a href="#mistake_recovery">mistake recovery</a></td><td>No unique desired pose; supply an authored target or named reference. Target resolution does not certify motion, contact or task correctness.</td></tr><tr><td><code>reorient_model</code></td><td>subassembly transform</td><td>Yes · passed<br>engine refused: NOT_HELD</td><td>Not rendered</td><td>Requires the explicit action geometry and current subjects/anchor. Target resolution does not certify motion, contact or task correctness.</td></tr><tr><td><code>rotate_in_hand</code></td><td>rotation intent only</td><td>Yes · passed<br>engine refused: NOT_HELD</td><td>Not rendered</td><td>No unique desired pose; supply an authored target or named reference. Target resolution does not certify motion, contact or task correctness.</td></tr><tr><td><code>set_down_model</code></td><td>subassembly transform</td><td>Yes · passed<br>engine refused: NOT_HELD</td><td>Not rendered</td><td>Requires the explicit action geometry and current subjects/anchor. Target resolution does not certify motion, contact or task correctness.</td></tr><tr><td><code>sweep_part</code></td><td>subject geometry only</td><td>Yes · passed<br>engine refused: UNSUPPORTED_PILE</td><td>Not rendered</td><td>No unique desired pose; supply an authored target or named reference. Target resolution does not certify motion, contact or task correctness.</td></tr><tr><td><code>transfer</code></td><td>authored geometry required</td><td>Yes · passed<br>engine refused: NOT_HELD</td><td>Not rendered</td><td>No unique desired pose; supply an authored target or named reference. Target resolution does not certify motion, contact or task correctness.</td></tr><tr><td><code>turn_build</code></td><td>subject geometry only</td><td>Yes · passed<br>engine refused: NOT_ATTACHED</td><td>Not rendered</td><td>No unique desired pose; supply an authored target or named reference. Target resolution does not certify motion, contact or task correctness.</td></tr></tbody></table></div></details>
+<p class="muted">The human-evidence column requires actual motion frames in a demonstration. Preparation before the render checkpoint and refused zero-frame attempts are not counted as rendered actions. An adjacent explanation may still be displayed for a refusal. Refer to the per-case attempt table and event intervals.</p>
+<details><summary>All 36 registered assistance, mistake and blocker types</summary><div class="table-scroll"><table class="coverage-table"><thead><tr><th scope="col">Scenario vocabulary</th><th scope="col">Authored anchor / automatic target</th><th scope="col">Guidance / engine tests</th><th scope="col">Human rendered evidence</th><th scope="col">Limitation</th></tr></thead><tbody><tr><td><code>accidental_disassembly</code><br><small>mistake</small></td><td>Yes · target geometry follows the underlying action; no automatic diagnosis</td><td>0 guidance / 0 engine<details><summary>Evidence</summary></details></td><td>Not rendered</td><td>No rendered guidance evidence in this draft</td></tr><tr><td><code>attachment_location</code><br><small>assistance</small></td><td>Yes · target geometry follows the underlying action; no automatic diagnosis</td><td>0 guidance / 0 engine<details><summary>Evidence</summary></details></td><td>Not rendered</td><td>No rendered guidance evidence in this draft</td></tr><tr><td><code>blocked_access</code><br><small>blocker</small></td><td>Yes · target geometry follows the underlying action; no automatic diagnosis</td><td>0 guidance / 0 engine<details><summary>Evidence</summary></details></td><td>Not rendered</td><td>No rendered guidance evidence in this draft</td></tr><tr><td><code>copy_count</code><br><small>assistance</small></td><td>Yes · target geometry follows the underlying action; no automatic diagnosis</td><td>0 guidance / 0 engine<details><summary>Evidence</summary></details></td><td>Not rendered</td><td>No rendered guidance evidence in this draft</td></tr><tr><td><code>drop</code><br><small>mistake</small></td><td>Yes · target geometry follows the underlying action; no automatic diagnosis</td><td>0 guidance / 1 engine<details><summary>Evidence</summary><p><code>test_scripted_handling_without_recovery_stops_at_the_actual_failure[drop]</code></p></details></td><td>Not rendered</td><td>The grip event is authored. Gravity-enabled journals report sampled motion and support; legacy_v0 uses explicit landing poses. Skin contact and friction require separate evidence.</td></tr><tr><td><code>extra_copies</code><br><small>mistake</small></td><td>Yes · target geometry follows the underlying action; no automatic diagnosis</td><td>0 guidance / 0 engine<details><summary>Evidence</summary></details></td><td>Not rendered</td><td>No rendered guidance evidence in this draft</td></tr><tr><td><code>extra_part</code><br><small>mistake</small></td><td>Yes · target geometry follows the underlying action; no automatic diagnosis</td><td>0 guidance / 0 engine<details><summary>Evidence</summary></details></td><td>Not rendered</td><td>No rendered guidance evidence in this draft</td></tr><tr><td><code>failed_recovery</code><br><small>mistake</small></td><td>Yes · target geometry follows the underlying action; no automatic diagnosis</td><td>1 guidance / 1 engine<details><summary>Evidence</summary><p><code>test_failed_recovery_cannot_satisfy_goal_or_supply_feasible_target</code></p><p><code>test_explicit_recovery_can_fail_without_faking_success</code></p></details></td><td>Not rendered</td><td>No rendered guidance evidence in this draft</td></tr><tr><td><code>identify_similar</code><br><small>assistance</small></td><td>Yes · target geometry follows the underlying action; no automatic diagnosis</td><td>0 guidance / 0 engine<details><summary>Evidence</summary></details></td><td>Not rendered</td><td>No rendered guidance evidence in this draft</td></tr><tr><td><code>inadequate_support</code><br><small>blocker</small></td><td>Yes · target geometry follows the underlying action; no automatic diagnosis</td><td>0 guidance / 0 engine<details><summary>Evidence</summary></details></td><td>Not rendered</td><td>Needs independent continuous support/contact review, not endpoint inference.</td></tr><tr><td><code>infeasible_manipulation</code><br><small>blocker</small></td><td>Yes · target geometry follows the underlying action; no automatic diagnosis</td><td>0 guidance / 0 engine<details><summary>Evidence</summary></details></td><td>Not rendered</td><td>Needs motion and actor evaluation; cannot be inferred from an engine snapshot.</td></tr><tr><td><code>instruction_ambiguous</code><br><small>blocker</small></td><td>Yes · target geometry follows the underlying action; no automatic diagnosis</td><td>0 guidance / 0 engine<details><summary>Evidence</summary></details></td><td>Not rendered</td><td>No rendered guidance evidence in this draft</td></tr><tr><td><code>instruction_incorrect</code><br><small>blocker</small></td><td>Yes · target geometry follows the underlying action; no automatic diagnosis</td><td>0 guidance / 0 engine<details><summary>Evidence</summary></details></td><td>Not rendered</td><td>No rendered guidance evidence in this draft</td></tr><tr><td><code>instruction_mismatch</code><br><small>blocker</small></td><td>Yes · target geometry follows the underlying action; no automatic diagnosis</td><td>0 guidance / 0 engine<details><summary>Evidence</summary></details></td><td>Not rendered</td><td>No rendered guidance evidence in this draft</td></tr><tr><td><code>instruction_unreadable</code><br><small>blocker</small></td><td>Yes · target geometry follows the underlying action; no automatic diagnosis</td><td>0 guidance / 0 engine<details><summary>Evidence</summary></details></td><td>Not rendered</td><td>No rendered guidance evidence in this draft</td></tr><tr><td><code>match_pose</code><br><small>assistance</small></td><td>Yes · target geometry follows the underlying action; no automatic diagnosis</td><td>0 guidance / 0 engine<details><summary>Evidence</summary></details></td><td>Not rendered</td><td>No rendered guidance evidence in this draft</td></tr><tr><td><code>mirrored_assembly</code><br><small>mistake</small></td><td>Yes · target geometry follows the underlying action; no automatic diagnosis</td><td>0 guidance / 0 engine<details><summary>Evidence</summary></details></td><td>Not rendered</td><td>No rendered guidance evidence in this draft</td></tr><tr><td><code>misaligned</code><br><small>mistake</small></td><td>Yes · target geometry follows the underlying action; no automatic diagnosis</td><td>0 guidance / 2 engine<details><summary>Evidence</summary><p><code>test_actual_mistake_recovery_and_replay[misaligned-compact_stack]</code></p><p><code>test_actual_mistake_recovery_and_replay[misaligned-brick_plate_bridge]</code></p></details></td><td>Not rendered</td><td>No rendered guidance evidence in this draft</td></tr><tr><td><code>misgrasp</code><br><small>mistake</small></td><td>Yes · target geometry follows the underlying action; no automatic diagnosis</td><td>0 guidance / 0 engine<details><summary>Evidence</summary></details></td><td><a href="#missed_grasp_refusal">missed grasp refusal</a></td><td>Journaled clean missed acquisition through attempt_grasp; actual empty closure and noncontact need rendered evidence. Contact-induced knocks and force failure are not simulated.</td></tr><tr><td><code>missing_part</code><br><small>blocker</small></td><td>Yes · target geometry follows the underlying action; no automatic diagnosis</td><td>1 guidance / 0 engine<details><summary>Evidence</summary><p><code>test_missing_subject_invalidates_target_and_blocked_marker_is_retained</code></p></details></td><td>Not rendered</td><td>No rendered guidance evidence in this draft</td></tr><tr><td><code>missing_tool</code><br><small>blocker</small></td><td>Yes · target geometry follows the underlying action; no automatic diagnosis</td><td>0 guidance / 0 engine<details><summary>Evidence</summary></details></td><td>Not rendered</td><td>No rendered guidance evidence in this draft</td></tr><tr><td><code>not_seated</code><br><small>mistake</small></td><td>Yes · target geometry follows the underlying action; no automatic diagnosis</td><td>0 guidance / 2 engine<details><summary>Evidence</summary><p><code>test_actual_mistake_recovery_and_replay[not_seated-compact_stack]</code></p><p><code>test_actual_mistake_recovery_and_replay[not_seated-brick_plate_bridge]</code></p></details></td><td><a href="#press_support">press support</a></td><td>Shown in the listed fixture only</td></tr><tr><td><code>recovery_guidance</code><br><small>assistance</small></td><td>Yes · target geometry follows the underlying action; no automatic diagnosis</td><td>0 guidance / 0 engine<details><summary>Evidence</summary></details></td><td>Not rendered</td><td>No rendered guidance evidence in this draft</td></tr><tr><td><code>search_parts</code><br><small>assistance</small></td><td>Yes · target geometry follows the underlying action; no automatic diagnosis</td><td>0 guidance / 0 engine<details><summary>Evidence</summary></details></td><td>Not rendered</td><td>No rendered guidance evidence in this draft</td></tr><tr><td><code>skipped_step</code><br><small>mistake</small></td><td>Yes · target geometry follows the underlying action; no automatic diagnosis</td><td>1 guidance / 1 engine<details><summary>Evidence</summary><p><code>test_omitted_action_retained_and_step_anchor_has_reachable_boundary</code></p><p><code>test_skipped_step_preserves_requirements_and_can_remain_unresolved</code></p></details></td><td>Not rendered</td><td>No rendered guidance evidence in this draft</td></tr><tr><td><code>slip</code><br><small>mistake</small></td><td>Yes · target geometry follows the underlying action; no automatic diagnosis</td><td>0 guidance / 1 engine<details><summary>Evidence</summary><p><code>test_scripted_handling_without_recovery_stops_at_the_actual_failure[slip]</code></p></details></td><td>Not rendered</td><td>The grip event is authored. Gravity-enabled journals report sampled motion and support; legacy_v0 uses explicit landing poses. Skin contact and friction require separate evidence.</td></tr><tr><td><code>too_few_copies</code><br><small>mistake</small></td><td>Yes · target geometry follows the underlying action; no automatic diagnosis</td><td>0 guidance / 0 engine<details><summary>Evidence</summary></details></td><td>Not rendered</td><td>No rendered guidance evidence in this draft</td></tr><tr><td><code>track_progress</code><br><small>assistance</small></td><td>Yes · target geometry follows the underlying action; no automatic diagnosis</td><td>0 guidance / 0 engine<details><summary>Evidence</summary></details></td><td>Not rendered</td><td>No rendered guidance evidence in this draft</td></tr><tr><td><code>understand_instruction</code><br><small>assistance</small></td><td>Yes · target geometry follows the underlying action; no automatic diagnosis</td><td>0 guidance / 0 engine<details><summary>Evidence</summary></details></td><td>Not rendered</td><td>No rendered guidance evidence in this draft</td></tr><tr><td><code>upside_down</code><br><small>mistake</small></td><td>Yes · target geometry follows the underlying action; no automatic diagnosis</td><td>0 guidance / 0 engine<details><summary>Evidence</summary></details></td><td>Not rendered</td><td>No rendered guidance evidence in this draft</td></tr><tr><td><code>wrong_direction</code><br><small>mistake</small></td><td>Yes · target geometry follows the underlying action; no automatic diagnosis</td><td>0 guidance / 1 engine<details><summary>Evidence</summary><p><code>test_scripted_handling_without_recovery_stops_at_the_actual_failure[wrong_direction]</code></p></details></td><td>Not rendered</td><td>Journaled scripted kinematic attempt; rendered review required, no force/impact certification.</td></tr><tr><td><code>wrong_orientation</code><br><small>mistake</small></td><td>Yes · target geometry follows the underlying action; no automatic diagnosis</td><td>0 guidance / 0 engine<details><summary>Evidence</summary></details></td><td>Not rendered</td><td>No rendered guidance evidence in this draft</td></tr><tr><td><code>wrong_part</code><br><small>mistake</small></td><td>Yes · target geometry follows the underlying action; no automatic diagnosis</td><td>0 guidance / 1 engine<details><summary>Evidence</summary><p><code>test_wrong_part_removal_does_not_complete_the_required_slot</code></p></details></td><td>Not rendered</td><td>No rendered guidance evidence in this draft</td></tr><tr><td><code>wrong_position</code><br><small>mistake</small></td><td>Yes · target geometry follows the underlying action; no automatic diagnosis</td><td>2 guidance / 2 engine<details><summary>Evidence</summary><p><code>test_scenario_generated_ids_keep_intention_and_recovery_state</code></p><p><code>test_failed_recovery_cannot_satisfy_goal_or_supply_feasible_target</code></p><p><code>test_actual_mistake_recovery_and_replay[wrong_position-compact_stack]</code></p><p><code>test_actual_mistake_recovery_and_replay[wrong_position-brick_plate_bridge]</code></p></details></td><td><a href="#mistake_recovery">mistake recovery</a></td><td>Shown in the listed fixture only</td></tr><tr><td><code>wrong_sequence</code><br><small>mistake</small></td><td>Yes · target geometry follows the underlying action; no automatic diagnosis</td><td>0 guidance / 0 engine<details><summary>Evidence</summary></details></td><td>Not rendered</td><td>No rendered guidance evidence in this draft</td></tr><tr><td><code>wrong_subassembly</code><br><small>mistake</small></td><td>Yes · target geometry follows the underlying action; no automatic diagnosis</td><td>0 guidance / 0 engine<details><summary>Evidence</summary></details></td><td>Not rendered</td><td>No rendered guidance evidence in this draft</td></tr></tbody></table></div></details>
+<p class="muted">The scenario vocabulary comes from the real scenario catalog. “Authored anchor” is general event support, not automatic diagnosis or proof that every scenario can be generated. Existing unsupported support/manipulation conditions remain explicitly unsupported. Guidance-specific tests, pre-existing engine tests and human media are separate evidence columns.</p>
+<details><summary>Primitives and styles actually drawn in the human demonstrations</summary><div class="table-scroll"><table><thead><tr><th scope="col">Primitive / style</th><th scope="col">Drawn annotation-frame instances</th><th scope="col">Evidence scope</th></tr></thead><tbody><tr><td><code>motion.arrow</code></td><td>32</td><td>Listed human demonstrations only</td></tr><tr><td><code>motion.rotation_arc</code></td><td>9</td><td>Listed human demonstrations only</td></tr><tr><td><code>point.ring</code></td><td>19</td><td>Listed human demonstrations only</td></tr><tr><td><code>pose.ghost_object</code></td><td>88</td><td>Listed human demonstrations only</td></tr><tr><td><code>pose.keypoint_targets</code></td><td>7</td><td>Listed human demonstrations only</td></tr><tr><td><code>pose.target_outline</code></td><td>30</td><td>Listed human demonstrations only</td></tr><tr><td><code>region.highlight</code></td><td>19</td><td>Listed human demonstrations only</td></tr><tr><td><code>region.outline</code></td><td>87</td><td>Listed human demonstrations only</td></tr><tr><td><code>relation.correspondence</code></td><td>7</td><td>Listed human demonstrations only</td></tr><tr><td><code>relation.distance</code></td><td>25</td><td>Listed human demonstrations only</td></tr></tbody></table></div><p>Pose axes and image-bound planar targets/masks are implemented but not demonstrated here. Point depth testing and image-binding policies have unit coverage; complete rendering coverage for every geometry/style variant is not claimed. All four videos use explicit x-ray overlays; the scene-depth buffer is also recorded for visibility diagnosis.</p></details>
+</section>
+<section id="verification">
+<p class="eyebrow">Independent checks</p><h2>Tests and geometric verification</h2>
+<div class="table-scroll"><table><thead><tr><th scope="col">Check</th><th scope="col">Measured result</th><th scope="col">Evidence / reproduction</th></tr></thead><tbody><tr><td>Guidance contracts, all catalog actions, lifecycle, geometry and examples</td><td>63 passed</td><td><a>JUnit</a> · <a>Log</a><details><summary>Command</summary><pre>.venv/bin/python -m pytest -q tests/unit/test_visual_guidance.py tests/integration/test_visual_guidance.py</pre></details></td></tr><tr><td>Exports, interaction boundaries and dependency exports</td><td>76 passed</td><td><a>JUnit</a> · <a>Log</a><details><summary>Command</summary><pre>.venv/bin/python -m pytest -q tests/unit/episodes/test_episode_export.py tests/unit/scenarios/test_interaction_events.py tests/unit/scenarios/test_interaction_evidence.py tests/cli/test_dependency_exports.py</pre></details></td></tr><tr><td>Existing interactive API (selected)</td><td>23 passed</td><td><a>JUnit</a> · <a>Log</a><details><summary>Command</summary><pre>.venv/bin/python -m pytest -q tests/integration/test_interactive_sim.py -k &#x27;not timeline_replay_is_deterministic and not bound_inspection&#x27;</pre></details></td></tr><tr><td>Existing mistake/recovery engine checks and example schema (selected)</td><td>15 passed</td><td><a>JUnit</a> · <a>Log</a><details><summary>Command</summary><pre>.venv/bin/python -m pytest -q tests/integration/test_step_scenarios.py -k &#x27;actual_mistake_recovery_and_replay or refused_scenario or explicit_recovery_can_fail or delayed_detection or scripted_handling or wrong_part_removal or schema_agrees_with_runtime or skipped_step_preserves&#x27;</pre></details></td></tr><tr><td>Existing braced checkpoint/replay behavior</td><td>3 passed</td><td><a>JUnit</a> · <a>Log</a><details><summary>Command</summary><pre>.venv/bin/python -m pytest -q tests/integration/test_braced_api_checkpoint.py</pre></details></td></tr><tr><td>Existing repository-wide authored example contract</td><td>1 failed</td><td><a>JUnit</a> · <a>Log</a><details><summary>Command</summary><pre>.venv/bin/python -m pytest -q tests/unit/episodes/test_example_interaction_migration.py::test_every_authored_example_has_an_explicit_valid_interaction_contract</pre></details></td></tr></tbody></table></div>
+<p>The repository-wide example migration check fails on the existing <code>examples/synthetic/human_timing/input.json</code>, whose schema is version 1. That fixture was not changed for this work. The four new examples separately pass the explicit version-2, human-mode, silent-interaction checks. Selected suites are listed with their exact commands; this is not a claim that the full repository test suite passed.</p>
+<div class="probe"><figure><img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/f2201d06231324289a2db33216f130baed14e8904762ed59c91a1febef1de58e.png" alt="Enlarged independent target silhouette comparison: green intersection; one differing edge pixel."><figcaption>Cropped target-only diagnostic at placement frame 23; green is agreement. This verifies geometry and does not replace the human demonstrations. <a href="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/eb407090fa4723919ec7c9f8ff5308fb79a89a80a86c99e6ed37396743b093f7.png">Full frame</a>.</figcaption></figure><div><h3>Actual mesh and recorded camera</h3><p>The 700 target triangles were rasterized by the guidance pass and independently rendered in Blender Cycles using the recorded camera. Silhouette intersection-over-union is <b>99.955%</b>; the masks differ by one edge pixel.</p><p>Blender’s own camera projection and <code>world_to_camera_view</code> agree with the delivered connector relation and named stud targets to a maximum of <b>0.00001509 pixels</b>. This checks one recorded view, not all possible geometry/camera combinations.</p><p><a>Measured result</a> · <a>Bound inputs</a> · <a href="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/92c2b7e949e2790528d274a7d01f0fdc1fa2d311188079c0a5fb8f9f5a16c48a.png">Blender mask</a> · <a href="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/74fc483ec494bdc08ada0c7334747aac5cb354985801600f3f54a4021e5de16c.png">Guidance mask</a></p></div></div>
+<p>The separate scene-depth probe measured a plane at 4.0 camera-forward metres at both center and corner pixels. Enabling the depth output left decoded RGB pixels unchanged. <a>Depth/RGB result</a>.</p>
+<p>All raw/guided videos are checked by full decoding, with frame counts compared to the generated timeline. Uncued PNG frames are compared pixel-for-pixel. <a>Media and pixel verification</a>. The standalone page’s desktop/mobile playback, synchronized seeking, links and layout have a separate <a>browser receipt</a>.</p>
+<p>Integration checks compare physical states, action outcomes and generated motion frames with guidance enabled/disabled. Additional tests cover copied predictions, connector targets, camera/host reprojection, cancellation and supersession, retry selection, omitted/refused attempts, invalidated targets, failed recovery, checkpoint replay and export separation.</p>
+<p>Ghosts and outlines use an independent actual-triangle target pass. Lightweight points/lines use the recorded per-frame camera. <code>xray</code> explicitly draws through occluders; <code>scene_depth</code> hides occluded pixels and fails closed if depth is unavailable. Behind-camera, off-screen, subpixel and image-binding failures are recorded. No physical state, contact or camera is repaired by compositing.</p>
+<details><summary>Export boundaries</summary><div class="table-scroll"><table><thead><tr><th>Artifact</th><th>Role</th></tr></thead><tbody>
+<tr><td><code>frames/</code>, <code>raw_video.mp4</code></td><td>Raw observation media; never replaced by guided presentation in causal training inputs</td></tr>
+<tr><td><code>assistant_visual_guidance.json</code></td><td>Authored/predicted specifications and delivery, with evaluator state and completion truth excluded</td></tr>
+<tr><td><code>visual_guidance.json</code>, <code>visual_guidance_reference.json</code></td><td>Full lifecycle/attempt/completion record and evaluator/reference targets</td></tr>
+<tr><td><code>guided_frames/</code>, <code>guided_video.mp4</code></td><td>Separate presentation media</td></tr>
+<tr><td><code>guidance_render.json</code></td><td>Per-frame projected coordinates, visibility, pixels and input/source hashes</td></tr>
+</tbody></table></div></details>
+</section>
+<section id="reproduce">
+<p class="eyebrow">Exact inputs and source binding</p><h2>Reproduce the draft</h2>
+<p>Run from the repository root with installed LDraw/shadow data, Blender Python and the human character assets identified in each case’s provenance. Use a fresh output root. The examples request GPU Cycles, 640×480, four samples, 10 fps and diagnostic visual hand fitting.</p>
+<pre><code>source env.local.sh
+# All four human demonstrations, including separate raw/guided exports:
+.venv/bin/python tools/diagnostics/visual_guidance_demo.py run \
+  --out-root out/visual_guidance/reproduced
+
+# Direct public Python API, including update and cancellation:
+.venv/bin/python examples/visual_guidance/placement/api_example.py \
+  --out out/visual_guidance/reproduced_api
+
+# Overlay-only composition on an existing complete raw episode:
+.venv/bin/python -m legosim.cli.guidance compile out/visual_guidance/reproduced/placement
+.venv/bin/python -m legosim.cli.guidance render out/visual_guidance/reproduced/placement --encode
+
+# Independent projection/silhouette probe:
+.venv/bin/python tools/diagnostics/visual_guidance_render_probe.py \
+  out/visual_guidance/reproduced/placement --frame 23 \
+  --out out/visual_guidance/verification/mesh_probe_reproduced
+"$BPY_PYTHON" tools/diagnostics/visual_guidance_depth_probe.py \
+  out/visual_guidance/verification/depth_probe_reproduced</code></pre>
+<p>Manual fixed-video annotations use <code>python -m legosim.cli.guidance compile EPISODE --guidance annotations.json</code>. This writes a separate authoring record; existing raw footage must include actual camera/object observations. Direct 2D targets bind to an exact reference image. Footage without a depth pass can use an explicitly authored x-ray style.</p>
+<p><a>Current implementation + demonstration inputs</a> · <a>Overlay/runtime file hashes</a> · <a>Frozen raw-render sources</a> · <a>Raw-render file hashes</a> · <a>Exact demonstration driver</a> · <a>Report data and coverage</a></p>
+<p>Each case provides exact input/model bytes, action/attempt history, the realized timeline, observations, contact review, actual delivery, reproduction command and an evidence ZIP. Full hand labels are compressed without changing their bytes. Raw frame/depth hashes are rechecked when this page is built. Raw human rendering and overlay export have separate source inventories. The current compositor additionally marks guided media as annotated and supports re-encoding revisions; the physical/hand sources are unchanged. External geometry/character assets remain external and their provenance stays in the case evidence.</p>
+<p class="binding">Current implementation / overlay manifest SHA-256: <code>6538e2b3d05928f3a7aee43f4884bea60674cfd0b6c88860b9ca8a9e3822615a</code><br>Raw-render manifest SHA-256: <code>e59a259ef0261e8420efa501063c055a50129ecdcea77f2c52f6584f42269d1d</code></p>
+</section>
+<section id="limits">
+<p class="eyebrow">Unresolved and deliberately deferred</p><h2>Practical limits</h2>
+<ul>
+<li><b>Human contact fails the independent acceptance review.</b> Videos retain human hands, recorded penetration/gap failures and missing strict transition evidence. There is no force, friction, support-stability or continuous-collision certificate. Overlay validity does not change that outcome.</li>
+<li><b>Universal attachment is broader than automatic targeting.</b> Subject-only or nonspatial actions require authored targets. The API does not infer a correct instruction, diagnose every mistake, select an optimal help frame or produce recovery plans automatically.</li>
+<li><b>Rendering evidence is limited to the listed fixtures.</b> Successful images here do not establish human coverage for every public action, mistake, mesh, occlusion mode or camera. Wrong-part, drop and skipped-step behavior has selected engine/binding tests, without corresponding human guidance clips in this draft.</li>
+<li><b>Recovery targets depend on a checked current state.</b> Use unique recovery action references and re-resolve after state changes. Engine acceptance establishes only an intermediate engine endpoint; physical movement and human contact need independent validation.</li>
+<li><b>Completion predicates are intentionally narrow.</b> <code>target_satisfied</code> currently requires an assembled, seated subject. Keypoint-only and free-hand targets need explicit state predicates or interval endings. Printed decoration is not part of the mesh/connector symmetry check.</li>
+<li><b>Rendering is a separate recorded-episode pass.</b> It is not an interactive live-camera guidance UI. Mesh/depth edges use single-pixel samples, so thin or subpixel targets can disappear. X-ray styles remain visible through hands; opacity and collision-aware label placement aid readability without altering geometry.</li>
+<li><b>Full hand-pose guidance, dense skeletons, arbitrary animated paths and pose sequences are deferred.</b> Sparse pressing/support regions communicate useful contact locations while the existing builder animation retains control of the hands.</li>
+</ul>
+</section>
+</main>
+<footer>This is a standalone draft. No report edition number is assigned, and published edition navigation is not modified. All verification claims are bounded by the linked inputs, tests and observed frames.</footer>
+<script id="evidence-data" type="application/json">{"cases":[{"id":"placement","frames":53,"fps":10,"poster_frame":18,"events":[{"id":"identify","revision":0,"specification":{"id":"identify","purpose":"instruct","at":{"action":"a3"},"annotations":[{"primitive":"region","geometry":{"part":"p002"},"render":{"style":"outline","color":"#26c6da","width_px":2,"opacity":0.95,"occlusion":"xray"},"label":"Pick the yellow brick"}],"source":{"kind":"authored","name":"Visual guidance fixture","reviewed":false},"until":{"predicate":"held","part":"p002"}},"activation":{"anchor":{"action":"a3"},"basis":"action_boundary","attempt_id":"attempt_000002","action_id":"a3","origin":"reference","scenario":null,"reference_action_id":"a3","engine_accepted":true,"engine_code":"OK","zero_motion_frames":false,"resolved_frame":5},"display_intervals":[{"start_frame":5,"end_frame_exclusive":14,"start_time_s":0.5,"end_time_s":1.4}],"status":"displayed","completion":{"status":"satisfied","predicate":{"predicate":"held","part":"p002"},"frame":13,"state_sha256":"be6099d462e80a161c623533c361177144021975f765cce4d46e9b4024952f83","basis":"realized_engine_state_at_commit; contact validation separate"},"target_ref":null,"termination":{"basis":"predicate","resolved_frame":14},"lifecycle":"goal_satisfied","delivery":"measured_overlay_pixels","scheduled_intervals":[{"start_frame":5,"end_frame_exclusive":14,"start_time_s":0.5,"end_time_s":1.4}]},{"id":"target-before-placement","revision":0,"specification":{"id":"target-before-placement","purpose":"instruct","at":{"action":"a4"},"annotations":[{"primitive":"pose","geometry":{"part":"p002"},"render":{"style":"ghost_object","color":"#36dfcf","opacity":0.28,"occlusion":"xray"},"label":"Target"},{"primitive":"pose","geometry":{"part":"p002"},"render":{"style":"target_outline","color":"#36dfcf","opacity":0.9,"occlusion":"xray"}}],"source":{"kind":"authored","name":"Visual guidance fixture","reviewed":false},"until":{"predicate":"part_correct","part":"p002"},"target":{"source":"task","part":"p002","anchor":"p001","symmetry":true,"provenance":{"task_source":"authored fixture","official_manual_verified":false}}},"activation":{"anchor":{"action":"a4"},"basis":"action_boundary","attempt_id":"attempt_000003","action_id":"a4","origin":"reference","scenario":null,"reference_action_id":"a4","engine_accepted":true,"engine_code":"OK","zero_motion_frames":false,"resolved_frame":14},"display_intervals":[{"start_frame":14,"end_frame_exclusive":30,"start_time_s":1.4,"end_time_s":3.0}],"status":"displayed","completion":{"status":"satisfied","predicate":{"predicate":"part_correct","part":"p002"},"frame":29,"state_sha256":"820cbac1e7184d1723a22da35bd18eddf23668086019177c78a0ebbb95503a01","basis":"realized_engine_state_at_commit; contact validation separate"},"target_ref":"target-before-placement@0","termination":{"basis":"predicate","resolved_frame":30},"lifecycle":"goal_satisfied","delivery":"measured_overlay_pixels","scheduled_intervals":[{"start_frame":14,"end_frame_exclusive":30,"start_time_s":1.4,"end_time_s":3.0}]},{"id":"turn-to-match","revision":0,"specification":{"id":"turn-to-match","purpose":"instruct","at":{"action":"a4"},"annotations":[{"primitive":"motion","geometry":{"kind":"rotation","part":"p002","center":{"part":"p002"},"axis":[0,1,0],"angle_degrees":-90,"radius":45},"render":{"style":"rotation_arc","color":"#26c6da","opacity":0.95,"occlusion":"xray"},"label":"Match orientation"}],"source":{"kind":"authored","name":"Visual guidance fixture","reviewed":false},"until":{"action":"a4","stage":"alignment"}},"activation":{"anchor":{"action":"a4"},"basis":"action_boundary","attempt_id":"attempt_000003","action_id":"a4","origin":"reference","scenario":null,"reference_action_id":"a4","engine_accepted":true,"engine_code":"OK","zero_motion_frames":false,"resolved_frame":14},"display_intervals":[{"start_frame":14,"end_frame_exclusive":23,"start_time_s":1.4,"end_time_s":2.3}],"status":"displayed","completion":{"status":"not_evaluated"},"target_ref":null,"termination":{"anchor":{"action":"a4","stage":"alignment"},"basis":"explicit_motion_stage","attempt_id":"attempt_000003","action_id":"a4","origin":"reference","scenario":null,"reference_action_id":"a4","engine_accepted":true,"engine_code":"OK","zero_motion_frames":false,"resolved_frame":23},"lifecycle":"interval_ended","delivery":"measured_overlay_pixels","scheduled_intervals":[{"start_frame":14,"end_frame_exclusive":23,"start_time_s":1.4,"end_time_s":2.3}]},{"id":"connector-pair","revision":0,"specification":{"id":"connector-pair","purpose":"instruct","at":{"action":"a4","stage":"alignment"},"annotations":[{"primitive":"relation","geometry":{"kind":"correspondence","from":{"part":"p002","connector":["bottom",0,0]},"to":{"part":"p001","connector":["top",0,0]}},"render":{"style":"correspondence","size_px":4,"color":"#26c6da","opacity":0.95,"occlusion":"xray"},"label":"Align these connectors"}],"source":{"kind":"authored","name":"Visual guidance fixture","reviewed":false},"until":{"predicate":"part_correct","part":"p002"}},"activation":{"anchor":{"action":"a4","stage":"alignment"},"basis":"explicit_motion_stage","attempt_id":"attempt_000003","action_id":"a4","origin":"reference","scenario":null,"reference_action_id":"a4","engine_accepted":true,"engine_code":"OK","zero_motion_frames":false,"resolved_frame":23},"display_intervals":[{"start_frame":23,"end_frame_exclusive":30,"start_time_s":2.3,"end_time_s":3.0}],"status":"displayed","completion":{"status":"satisfied","predicate":{"predicate":"part_correct","part":"p002"},"frame":29,"state_sha256":"820cbac1e7184d1723a22da35bd18eddf23668086019177c78a0ebbb95503a01","basis":"realized_engine_state_at_commit; contact validation separate"},"target_ref":null,"termination":{"basis":"predicate","resolved_frame":30},"lifecycle":"goal_satisfied","delivery":"measured_overlay_pixels","scheduled_intervals":[{"start_frame":23,"end_frame_exclusive":30,"start_time_s":2.3,"end_time_s":3.0}]},{"id":"landmarks","revision":0,"specification":{"id":"landmarks","purpose":"instruct","at":{"action":"a4","stage":"alignment"},"annotations":[{"primitive":"pose","geometry":{"kind":"target_keypoints","points":{"left_stud":{"part":"p002","connector":["top",0,0],"pose":"target"},"right_stud":{"part":"p002","connector":["top",1,0],"pose":"target"}}},"render":{"style":"keypoint_targets","color":"#f9e06f","size_px":4,"opacity":0.95,"occlusion":"xray"}}],"source":{"kind":"authored","name":"Visual guidance fixture","reviewed":false},"until":{"predicate":"part_correct","part":"p002"},"target":{"source":"task","part":"p002","anchor":"p001","symmetry":true,"provenance":{"task_source":"authored fixture","official_manual_verified":false}}},"activation":{"anchor":{"action":"a4","stage":"alignment"},"basis":"explicit_motion_stage","attempt_id":"attempt_000003","action_id":"a4","origin":"reference","scenario":null,"reference_action_id":"a4","engine_accepted":true,"engine_code":"OK","zero_motion_frames":false,"resolved_frame":23},"display_intervals":[{"start_frame":23,"end_frame_exclusive":30,"start_time_s":2.3,"end_time_s":3.0}],"status":"displayed","completion":{"status":"satisfied","predicate":{"predicate":"part_correct","part":"p002"},"frame":29,"state_sha256":"820cbac1e7184d1723a22da35bd18eddf23668086019177c78a0ebbb95503a01","basis":"realized_engine_state_at_commit; contact validation separate"},"target_ref":"landmarks@0","termination":{"basis":"predicate","resolved_frame":30},"lifecycle":"goal_satisfied","delivery":"measured_overlay_pixels","scheduled_intervals":[{"start_frame":23,"end_frame_exclusive":30,"start_time_s":2.3,"end_time_s":3.0}]}]},{"id":"mistake_recovery","frames":97,"fps":10,"poster_frame":48,"events":[{"id":"intended-goal","revision":0,"specification":{"id":"intended-goal","purpose":"instruct","at":{"scenario":"error","event":"onset"},"annotations":[{"primitive":"pose","geometry":{"part":"p002"},"render":{"style":"ghost_object","color":"#36dfcf","opacity":0.28,"occlusion":"xray"},"label":"Target"}],"source":{"kind":"authored","name":"Visual guidance fixture","reviewed":false},"until":{"predicate":"part_correct","part":"p002"},"target":{"source":"task","part":"p002","anchor":"p001","symmetry":true,"provenance":{"task_source":"authored fixture","official_manual_verified":false}}},"activation":{"anchor":{"scenario":"error","event":"onset"},"basis":"recorded_semantic_boundary","marker":{"event":"onset","scenario":"error","step":"s2","attempt_boundary":3,"accepted_boundary":3},"resolved_frame":14},"display_intervals":[{"start_frame":14,"end_frame_exclusive":70,"start_time_s":1.4,"end_time_s":7.0}],"status":"displayed","completion":{"status":"satisfied","predicate":{"predicate":"part_correct","part":"p002"},"frame":69,"state_sha256":"7816a1336a353b60a95154160115f4227c29924320bc3fd7ad9b975c479ab9e8","basis":"realized_engine_state_at_commit; contact validation separate"},"target_ref":"intended-goal@0","termination":{"basis":"predicate","resolved_frame":70},"lifecycle":"goal_satisfied","delivery":"measured_overlay_pixels","scheduled_intervals":[{"start_frame":14,"end_frame_exclusive":70,"start_time_s":1.4,"end_time_s":7.0}]},{"id":"explain-offset","revision":0,"specification":{"id":"explain-offset","purpose":"explain","at":{"scenario":"error","event":"outcome"},"annotations":[{"primitive":"region","geometry":{"part":"p002"},"render":{"style":"outline","color":"#ff866c","width_px":2,"opacity":0.95,"occlusion":"xray"},"label":"Incorrect connection"}],"source":{"kind":"authored","name":"Visual guidance fixture","reviewed":false},"until":{"action":"error/recovery/0001","phase":"after"}},"activation":{"anchor":{"scenario":"error","event":"outcome"},"basis":"recorded_semantic_boundary","marker":{"event":"outcome","scenario":"error","attempt_boundary":4,"accepted_boundary":4},"resolved_frame":37},"display_intervals":[{"start_frame":37,"end_frame_exclusive":56,"start_time_s":3.7,"end_time_s":5.6}],"status":"displayed","completion":{"status":"not_evaluated"},"target_ref":null,"termination":{"anchor":{"action":"error/recovery/0001","phase":"after"},"basis":"action_boundary","attempt_id":"attempt_000005","action_id":"error/recovery/0001","origin":"recovery","scenario":"error","reference_action_id":"a4","engine_accepted":true,"engine_code":"OK","zero_motion_frames":false,"resolved_frame":56},"lifecycle":"interval_ended","delivery":"measured_overlay_pixels","scheduled_intervals":[{"start_frame":37,"end_frame_exclusive":56,"start_time_s":3.7,"end_time_s":5.6}]},{"id":"remove-first","revision":0,"specification":{"id":"remove-first","purpose":"recover","at":{"action":"error/recovery/0001"},"annotations":[{"primitive":"motion","geometry":{"kind":"translation","part":"p002"},"render":{"style":"arrow","color":"#ffba62","opacity":0.95,"occlusion":"xray"},"label":"Remove first"}],"source":{"kind":"authored","name":"Visual guidance fixture","reviewed":false},"until":{"predicate":"held","part":"p002"},"target":{"source":"recovery_action","action":"error/recovery/0001"}},"activation":{"anchor":{"action":"error/recovery/0001"},"basis":"action_boundary","attempt_id":"attempt_000005","action_id":"error/recovery/0001","origin":"recovery","scenario":"error","reference_action_id":"a4","engine_accepted":true,"engine_code":"OK","zero_motion_frames":false,"resolved_frame":43},"display_intervals":[{"start_frame":43,"end_frame_exclusive":56,"start_time_s":4.3,"end_time_s":5.6}],"status":"displayed","completion":{"status":"satisfied","predicate":{"predicate":"held","part":"p002"},"frame":55,"state_sha256":"1e325c1281b8acf09bfce596006c811eee062fba25096ffe953b508b9d8a3a11","basis":"realized_engine_state_at_commit; contact validation separate"},"target_ref":"remove-first@0","termination":{"basis":"predicate","resolved_frame":56},"lifecycle":"goal_satisfied","delivery":"measured_overlay_pixels","scheduled_intervals":[{"start_frame":43,"end_frame_exclusive":56,"start_time_s":4.3,"end_time_s":5.6}]},{"id":"replace","revision":0,"specification":{"id":"replace","purpose":"recover","at":{"action":"error/recovery/0002"},"annotations":[{"primitive":"pose","geometry":{"part":"p002"},"render":{"style":"target_outline","color":"#26c6da","opacity":0.95,"occlusion":"xray"},"label":"Replace at the target"}],"source":{"kind":"authored","name":"Visual guidance fixture","reviewed":false},"until":{"predicate":"part_correct","part":"p002"},"target":{"source":"task","part":"p002","anchor":"p001","symmetry":true,"provenance":{"task_source":"authored fixture","official_manual_verified":false}}},"activation":{"anchor":{"action":"error/recovery/0002"},"basis":"action_boundary","attempt_id":"attempt_000006","action_id":"error/recovery/0002","origin":"recovery","scenario":"error","reference_action_id":"a4","engine_accepted":true,"engine_code":"OK","zero_motion_frames":false,"resolved_frame":56},"display_intervals":[{"start_frame":56,"end_frame_exclusive":70,"start_time_s":5.6,"end_time_s":7.0}],"status":"displayed","completion":{"status":"satisfied","predicate":{"predicate":"part_correct","part":"p002"},"frame":69,"state_sha256":"7816a1336a353b60a95154160115f4227c29924320bc3fd7ad9b975c479ab9e8","basis":"realized_engine_state_at_commit; contact validation separate"},"target_ref":"replace@0","termination":{"basis":"predicate","resolved_frame":70},"lifecycle":"goal_satisfied","delivery":"measured_overlay_pixels","scheduled_intervals":[{"start_frame":56,"end_frame_exclusive":70,"start_time_s":5.6,"end_time_s":7.0}]}]},{"id":"missed_grasp_refusal","frames":103,"fps":10,"poster_frame":58,"events":[{"id":"missed-location","revision":0,"specification":{"id":"missed-location","purpose":"explain","at":{"scenario":"miss","event":"onset"},"annotations":[{"primitive":"region","geometry":{"part":"p002"},"render":{"style":"outline","color":"#ffb95b","width_px":2,"opacity":0.95,"occlusion":"xray"},"label":"Part remains here"}],"source":{"kind":"authored","name":"Visual guidance fixture","reviewed":false},"until":{"scenario":"miss","event":"outcome"}},"activation":{"anchor":{"scenario":"miss","event":"onset"},"basis":"recorded_semantic_boundary","marker":{"event":"onset","scenario":"miss","step":"s2","attempt_boundary":2,"accepted_boundary":2},"resolved_frame":5},"display_intervals":[{"start_frame":5,"end_frame_exclusive":47,"start_time_s":0.5,"end_time_s":4.7}],"status":"displayed","completion":{"status":"not_evaluated"},"target_ref":null,"termination":{"anchor":{"scenario":"miss","event":"outcome"},"basis":"recorded_semantic_boundary","marker":{"event":"outcome","scenario":"miss","attempt_boundary":4,"accepted_boundary":4},"resolved_frame":47},"lifecycle":"interval_ended","delivery":"measured_overlay_pixels","scheduled_intervals":[{"start_frame":5,"end_frame_exclusive":47,"start_time_s":0.5,"end_time_s":4.7}]},{"id":"reacquire","revision":0,"specification":{"id":"reacquire","purpose":"recover","at":{"action":"miss/recovery/0000"},"annotations":[{"primitive":"region","geometry":{"part":"p002"},"render":{"style":"outline","color":"#26c6da","width_px":2,"opacity":0.95,"occlusion":"xray"},"label":"Reacquire the yellow brick"}],"source":{"kind":"authored","name":"Visual guidance fixture","reviewed":false},"until":{"predicate":"held","part":"p002"}},"activation":{"anchor":{"action":"miss/recovery/0000"},"basis":"action_boundary","attempt_id":"attempt_000004","action_id":"miss/recovery/0000","origin":"recovery","scenario":"miss","reference_action_id":"a3","engine_accepted":true,"engine_code":"OK","zero_motion_frames":false,"resolved_frame":47},"display_intervals":[{"start_frame":47,"end_frame_exclusive":56,"start_time_s":4.7,"end_time_s":5.6}],"status":"displayed","completion":{"status":"satisfied","predicate":{"predicate":"held","part":"p002"},"frame":55,"state_sha256":"1dc07a102072cc1ecdd30388d43951ba88ea71a622cc3cce28d3db57fb6ae274","basis":"realized_engine_state_at_commit; contact validation separate"},"target_ref":null,"termination":{"basis":"predicate","resolved_frame":56},"lifecycle":"goal_satisfied","delivery":"measured_overlay_pixels","scheduled_intervals":[{"start_frame":47,"end_frame_exclusive":56,"start_time_s":4.7,"end_time_s":5.6}]},{"id":"refusal-record-only","revision":0,"specification":{"id":"refusal-record-only","purpose":"explain","at":{"action":"busy-pick"},"annotations":[{"primitive":"region","geometry":{"part":"p003"},"render":{"style":"outline","color":"#ff866c","width_px":2,"opacity":0.95,"occlusion":"xray"},"label":"Attempt refused"}],"source":{"kind":"authored","name":"Visual guidance fixture","reviewed":false},"until":{"action":"busy-pick","phase":"after"}},"activation":{"anchor":{"action":"busy-pick"},"basis":"action_boundary","attempt_id":"attempt_000005","action_id":"busy-pick","origin":"reference","scenario":null,"reference_action_id":"busy-pick","engine_accepted":false,"engine_code":"HAND_BUSY","zero_motion_frames":true,"resolved_frame":56},"display_intervals":[],"status":"never_displayed","completion":{"status":"not_evaluated"},"target_ref":null,"termination":{"anchor":{"action":"busy-pick","phase":"after"},"basis":"action_boundary","attempt_id":"attempt_000005","action_id":"busy-pick","origin":"reference","scenario":null,"reference_action_id":"busy-pick","engine_accepted":false,"engine_code":"HAND_BUSY","zero_motion_frames":true,"resolved_frame":56},"lifecycle":"interval_ended","reason":"zero_frame_attempt","scheduled_intervals":[]},{"id":"explain-refusal","revision":0,"specification":{"id":"explain-refusal","purpose":"explain","at":{"action":"busy-pick","phase":"after"},"annotations":[{"primitive":"region","geometry":{"part":"p002"},"render":{"style":"outline","color":"#ffb95b","width_px":2,"opacity":0.95,"occlusion":"xray"},"label":"Right hand is occupied"}],"source":{"kind":"authored","name":"Visual guidance fixture","reviewed":false},"until":{"action":"show-refusal","phase":"after"}},"activation":{"anchor":{"action":"busy-pick","phase":"after"},"basis":"action_boundary","attempt_id":"attempt_000005","action_id":"busy-pick","origin":"reference","scenario":null,"reference_action_id":"busy-pick","engine_accepted":false,"engine_code":"HAND_BUSY","zero_motion_frames":true,"resolved_frame":56},"display_intervals":[{"start_frame":56,"end_frame_exclusive":64,"start_time_s":5.6,"end_time_s":6.4}],"status":"displayed","completion":{"status":"not_evaluated"},"target_ref":null,"termination":{"anchor":{"action":"show-refusal","phase":"after"},"basis":"action_boundary","attempt_id":"attempt_000006","action_id":"show-refusal","origin":"reference","scenario":null,"reference_action_id":"show-refusal","engine_accepted":true,"engine_code":"OK","zero_motion_frames":false,"resolved_frame":64},"lifecycle":"interval_ended","delivery":"measured_overlay_pixels","scheduled_intervals":[{"start_frame":56,"end_frame_exclusive":64,"start_time_s":5.6,"end_time_s":6.4}]},{"id":"placement-after-retry","revision":0,"specification":{"id":"placement-after-retry","purpose":"instruct","at":{"action":"a4"},"annotations":[{"primitive":"pose","geometry":{"part":"p002"},"render":{"style":"ghost_object","color":"#36dfcf","opacity":0.28,"occlusion":"xray"},"label":"Target"}],"source":{"kind":"authored","name":"Visual guidance fixture","reviewed":false},"until":{"predicate":"part_correct","part":"p002"},"target":{"source":"task","part":"p002","anchor":"p001","symmetry":true,"provenance":{"task_source":"authored fixture","official_manual_verified":false}}},"activation":{"anchor":{"action":"a4"},"basis":"action_boundary","attempt_id":"attempt_000007","action_id":"a4","origin":"reference","scenario":null,"reference_action_id":"a4","engine_accepted":true,"engine_code":"OK","zero_motion_frames":false,"resolved_frame":64},"display_intervals":[{"start_frame":64,"end_frame_exclusive":80,"start_time_s":6.4,"end_time_s":8.0}],"status":"displayed","completion":{"status":"satisfied","predicate":{"predicate":"part_correct","part":"p002"},"frame":79,"state_sha256":"ad117628194bcd53e4c60eccd342ab6228e0e6ed51b0b068354e1da74164f234","basis":"realized_engine_state_at_commit; contact validation separate"},"target_ref":"placement-after-retry@0","termination":{"basis":"predicate","resolved_frame":80},"lifecycle":"goal_satisfied","delivery":"measured_overlay_pixels","scheduled_intervals":[{"start_frame":64,"end_frame_exclusive":80,"start_time_s":6.4,"end_time_s":8.0}]}]},{"id":"press_support","frames":91,"fps":10,"poster_frame":44,"events":[{"id":"gap","revision":0,"specification":{"id":"gap","purpose":"explain","at":{"scenario":"seat","event":"outcome"},"annotations":[{"primitive":"relation","geometry":{"kind":"distance","from":{"part":"p002","connector":["bottom",0,0]},"to":{"part":"p001","connector":["top",0,0]}},"render":{"style":"distance","color":"#ffb95b","size_px":4,"opacity":0.95,"occlusion":"xray"},"label":"Not fully seated"}],"source":{"kind":"authored","name":"Visual guidance fixture","reviewed":false},"until":{"predicate":"part_correct","part":"p002"}},"activation":{"anchor":{"scenario":"seat","event":"outcome"},"basis":"recorded_semantic_boundary","marker":{"event":"outcome","scenario":"seat","attempt_boundary":4,"accepted_boundary":4},"resolved_frame":37},"display_intervals":[{"start_frame":37,"end_frame_exclusive":62,"start_time_s":3.7,"end_time_s":6.2}],"status":"displayed","completion":{"status":"satisfied","predicate":{"predicate":"part_correct","part":"p002"},"frame":61,"state_sha256":"18356c2ac1d9d4eb1988c97270cca3b9f4284f2deeda1de54c8a3ccce59990f2","basis":"realized_engine_state_at_commit; contact validation separate"},"target_ref":null,"termination":{"basis":"predicate","resolved_frame":62},"lifecycle":"goal_satisfied","delivery":"measured_overlay_pixels","scheduled_intervals":[{"start_frame":37,"end_frame_exclusive":62,"start_time_s":3.7,"end_time_s":6.2}]},{"id":"press","revision":0,"specification":{"id":"press","purpose":"recover","at":{"action":"seat/recovery/0001"},"annotations":[{"primitive":"motion","geometry":{"kind":"translation","from":{"part":"p002","local":[0,-38,0]},"to":{"part":"p002","local":[0,-2,0]}},"render":{"style":"arrow","color":"#f5d66b","opacity":0.95,"occlusion":"xray"},"label":"Press along the joint","meaning":"pressing"},{"primitive":"point","geometry":{"part":"p002","local":[0,-2,0]},"render":{"style":"ring","size_px":6,"color":"#26c6da","opacity":0.95,"occlusion":"xray"}}],"source":{"kind":"authored","name":"Visual guidance fixture","reviewed":false},"until":{"predicate":"part_correct","part":"p002"},"target":{"source":"recovery_action","action":"seat/recovery/0001"}},"activation":{"anchor":{"action":"seat/recovery/0001"},"basis":"action_boundary","attempt_id":"attempt_000005","action_id":"seat/recovery/0001","origin":"recovery","scenario":"seat","reference_action_id":"a4","engine_accepted":true,"engine_code":"OK","zero_motion_frames":false,"resolved_frame":43},"display_intervals":[{"start_frame":43,"end_frame_exclusive":62,"start_time_s":4.3,"end_time_s":6.2}],"status":"displayed","completion":{"status":"satisfied","predicate":{"predicate":"part_correct","part":"p002"},"frame":61,"state_sha256":"18356c2ac1d9d4eb1988c97270cca3b9f4284f2deeda1de54c8a3ccce59990f2","basis":"realized_engine_state_at_commit; contact validation separate"},"target_ref":"press@0","termination":{"basis":"predicate","resolved_frame":62},"lifecycle":"goal_satisfied","delivery":"measured_overlay_pixels","scheduled_intervals":[{"start_frame":43,"end_frame_exclusive":62,"start_time_s":4.3,"end_time_s":6.2}]},{"id":"support","revision":0,"specification":{"id":"support","purpose":"recover","at":{"action":"seat/recovery/0001"},"annotations":[{"primitive":"region","geometry":{"kind":"surface","points":[{"part":"p001","local":[-40,5,-20]},{"part":"p001","local":[-40,20,-20]},{"part":"p001","local":[-40,20,20]},{"part":"p001","local":[-40,5,20]}]},"render":{"style":"highlight","color":"#b5b8ff","opacity":0.28,"occlusion":"xray"},"label":"Support region"}],"source":{"kind":"authored","name":"Visual guidance fixture","reviewed":false},"until":{"predicate":"part_correct","part":"p002"}},"activation":{"anchor":{"action":"seat/recovery/0001"},"basis":"action_boundary","attempt_id":"attempt_000005","action_id":"seat/recovery/0001","origin":"recovery","scenario":"seat","reference_action_id":"a4","engine_accepted":true,"engine_code":"OK","zero_motion_frames":false,"resolved_frame":43},"display_intervals":[{"start_frame":43,"end_frame_exclusive":62,"start_time_s":4.3,"end_time_s":6.2}],"status":"displayed","completion":{"status":"satisfied","predicate":{"predicate":"part_correct","part":"p002"},"frame":61,"state_sha256":"18356c2ac1d9d4eb1988c97270cca3b9f4284f2deeda1de54c8a3ccce59990f2","basis":"realized_engine_state_at_commit; contact validation separate"},"target_ref":null,"termination":{"basis":"predicate","resolved_frame":62},"lifecycle":"goal_satisfied","delivery":"measured_overlay_pixels","scheduled_intervals":[{"start_frame":43,"end_frame_exclusive":62,"start_time_s":4.3,"end_time_s":6.2}]}]}]}</script>
+<script>
+(() => {
+  'use strict';
+  const data = JSON.parse(document.getElementById('evidence-data').textContent);
+  for (const item of data.cases) {
+    const card = document.querySelector(`[data-case="${item.id}"]`);
+    const raw = card.querySelector('video.raw'), guided = card.querySelector('video.guided');
+    const scrub = card.querySelector('.scrub'), output = card.querySelector('.position');
+    const toggle = card.querySelector('.toggle'), active = card.querySelector('.active-cues');
+    let synchronizing = false;
+    const frame = () => Math.min(item.frames - 1, Math.max(0, Math.floor(guided.currentTime * item.fps + 0.001)));
+    function update() {
+      const f = frame(); scrub.value = f;
+      output.textContent = `Frame ${f} · ${(f / item.fps).toFixed(2)} s`;
+      const cues = item.events.filter(event => event.display_intervals.some(span => f >= span.start_frame && f < span.end_frame_exclusive));
+      active.textContent = cues.length ? `Displayed: ${cues.map(event => event.id).join(' · ')}` : 'No guidance pixels on this frame.';
+      toggle.textContent = guided.paused ? 'Play both' : 'Pause both';
+    }
+    function seek(f) {
+      f = Math.max(0, Math.min(item.frames-1, Number(f)));
+      guided.pause(); raw.pause();
+      const t = (f + .05) / item.fps;
+      guided.currentTime = t; raw.currentTime = t; update();
+    }
+    guided.addEventListener('loadedmetadata', () => seek(item.poster_frame), {once:true});
+    raw.addEventListener('loadedmetadata', () => { raw.currentTime = (item.poster_frame+.05)/item.fps; }, {once:true});
+    guided.addEventListener('play', () => {raw.currentTime = guided.currentTime; raw.play().catch(() => {}); update();});
+    guided.addEventListener('pause', () => {raw.pause(); update();});
+    guided.addEventListener('seeking', () => {if(!synchronizing) {synchronizing = true; raw.currentTime=guided.currentTime; synchronizing=false;} update();});
+    guided.addEventListener('timeupdate', () => {if(!guided.paused && Math.abs(raw.currentTime-guided.currentTime)>.12) raw.currentTime=guided.currentTime; update();});
+    guided.addEventListener('ratechange', () => {raw.playbackRate = guided.playbackRate;});
+    toggle.addEventListener('click', () => guided.paused ? guided.play().catch(() => {}) : guided.pause());
+    card.querySelector('.previous').addEventListener('click', () => seek(frame()-1));
+    card.querySelector('.next').addEventListener('click', () => seek(frame()+1));
+    scrub.addEventListener('input', () => seek(scrub.value));
+    card.querySelector('.speed').addEventListener('change', event => {guided.playbackRate=Number(event.target.value); raw.playbackRate=guided.playbackRate;});
+    for (const button of card.querySelectorAll('.seek')) button.addEventListener('click', () => seek(button.dataset.frame));
+    update();
+  }
+  document.getElementById('coverage-search').addEventListener('input', event => {
+    const query = event.target.value.trim().toLowerCase();
+    for (const row of document.querySelectorAll('.coverage-table tbody tr')) row.hidden = !row.textContent.toLowerCase().includes(query);
+  });
+})();
+</script>
+</body>
+</html>
