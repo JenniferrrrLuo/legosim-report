@@ -1,0 +1,438 @@
+<!doctype html><html lang="en"><script>(() => {
+      const paths = new Map(Object.entries({}).map(([k,v]) => [new URL(k,document.baseURI).pathname,v]));
+      function rewrite(node) {
+        for (const key of ['href','src','poster']) {
+          const raw=node.getAttribute(key);
+          if (!raw || raw.startsWith('#')) continue;
+          let url;
+          try { url=new URL(raw,document.baseURI); } catch { continue; }
+          if (url.origin!==location.origin) continue;
+          const mapped=paths.get(url.pathname);
+          if (mapped && raw!==mapped) node.setAttribute(key,mapped);
+          else if (key==='href' && node.tagName==='A' && /\.(?:jsonl?|py|pyi|toml|npz|npy|csv|zip|ya?ml|md|sh|ps1|lock|log|txt)$/i.test(url.pathname))
+            node.removeAttribute(key);
+        }
+      }
+      function visit(node) {
+        if (node.nodeType!==1) return;
+        rewrite(node);
+        node.querySelectorAll('[href],[src],[poster]').forEach(rewrite);
+      }
+      new MutationObserver(changes => {
+        for (const change of changes) {
+          if (change.type==='attributes') rewrite(change.target);
+          else change.addedNodes.forEach(visit);
+        }
+      }).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['href','src','poster']});
+    })();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Single-builder recording evidence · LegoSim working draft</title><style>*{box-sizing:border-box}body{margin:0;background:#f5f8f7;color:#19343e;font:16px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}main{max-width:1160px;margin:auto;padding:28px 22px 70px}h1{font-size:clamp(27px,4vw,40px)}h2{margin-top:36px}a{color:#007a75}nav{display:flex;gap:16px;flex-wrap:wrap}article,section.panel{background:white;border:1px solid #d6e1e2;border-radius:10px;padding:18px;margin:18px 0}video,img{width:100%;max-width:800px}video{display:block;background:#10222d}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:10px;text-align:left;vertical-align:top;border-bottom:1px solid #d6e1e2}th{background:#e9f1ee}.table{overflow:auto}.note{background:#fff0d7;padding:14px 18px;border-left:4px solid #c48820}.muted{color:#516b72;font-size:14px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}.pair>*{min-width:0}summary{cursor:pointer;font-weight:600}pre{background:#edf3f1;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}input,select{font:inherit;padding:9px;max-width:100%;border:1px solid #adc4c7;border-radius:6px}details{margin:14px 0}.badge{display:inline-block;background:#e4f2ed;border-radius:12px;padding:3px 9px;font-size:13px}.filters{display:flex;flex-wrap:wrap;gap:12px}@media(max-width:700px){main{padding:20px 12px}.pair{grid-template-columns:1fr}td,th{padding:7px}h2{font-size:23px}}</style><main><nav><a href="index.html">Guidance gallery</a><a href="single-builder-audit.html">Scenario and video audit</a><a href="single-builder-evidence.html">Real-recording evidence</a><a href="api.html">API guide</a></nav><h1>Single-builder recording evidence</h1><p class="note">Unpublished working draft. v14 remains unpublished. Prepared publication snapshots and receipts require refresh.</p><p>Partial evidence from one shared-session LEGO set. Eligibility is interval-specific: the other person may be in the background, but partner manipulation and instruction are excluded. Own two-hand transfers and support remain in scope.</p><p><a>Complete evidence manifest and original annotations</a> · <a>Excerpt frame mappings, hashes and reproduction commands</a></p><p class="note">{&#x27;independent&#x27;: 8, &#x27;uncertain&#x27;: 1, &#x27;collaborative&#x27;: 1}. Counts refer to reviewed intervals, not unique verified mistakes or independent usability trials. Complete late-session sections and synchronized views remain reserved.</p><div class="filters"><select id="eligibility" aria-label="Evidence eligibility"><option value="">All reviewed intervals</option><option>independent</option><option>collaborative</option><option>uncertain</option></select></div><article class="interval" id="a-own-hand-acquisition" data-classification="independent"><span class="badge">independent</span><h2>a-own-hand-acquisition</h2><p>Reach into inventory, carry a plate, temporary table placement, hands meet and manipulate near the plate.</p><video controls playsinline preload="none" poster="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/6166e61ee771af90b9dd643ff09d5edaf91ead05924e51d48cb784ba5c8e3fe7.jpg" src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/17f349a84884262058a5e5b58044f931f120bc045286b3aec0ebdd40ec2d129d.mp4"></video><p>The wearer&#x27;s hands handle their own plate and brick; the other builder works separately in the background.</p><p class="muted">Actor A · Bag_2_20261113_152358 · original seconds [170, 182] · sampled_visual_review at 2 fps. Confidence: moderate.</p><details><summary>Mappings, support and limitations</summary><p>Own left and right hands; ownership exchange is partly hidden at the lower image edge. Support: Table and own hands</p><p>Candidate action mappings: pick, move_held, put_down, transfer, place. Candidate scenarios remain unverified: none asserted.</p><ul><li>Annotation says both occupied hands exchange parts; sampled RGB does not resolve every contact.</li><li>Current transfer requires a free receiver; temporary placement composes a feasible sequential alternative.</li></ul><pre>{
+  &quot;original_sensor_frame_interval&quot;: [
+    1701,
+    1821
+  ],
+  &quot;utc_interval_ns&quot;: [
+    1794612408598864518,
+    1794612420598864518
+  ],
+  &quot;annotation_refs&quot;: [
+    &quot;Bag_2_20261113_152358:0000&quot;,
+    &quot;Bag_2_20261113_152358:0001&quot;
+  ],
+  &quot;instruction_refs&quot;: [
+    &quot;s046&quot;
+  ],
+  &quot;original_clean_mapping&quot;: [
+    {
+      &quot;original_seconds&quot;: [
+        170,
+        182
+      ],
+      &quot;clean_seconds&quot;: [
+        141.2,
+        153.2
+      ],
+      &quot;original_edl_span&quot;: {
+        &quot;orig&quot;: [
+          28.8,
+          654.0
+        ],
+        &quot;clean&quot;: [
+          0.0,
+          625.2
+        ],
+        &quot;rgb_frames&quot;: [
+          289,
+          6540
+        ]
+      }
+    }
+  ],
+  &quot;source_sha256&quot;: &quot;011be4eb794c9749d3a00c9d452d91af89699c97ce5c7994e05e039c8ef73e79&quot;,
+  &quot;initial_state_scope&quot;: &quot;Only this interval is claimed independent; initial assemblies may include earlier external work.&quot;
+}</pre></details></article><article class="interval" id="a-held-receiver-axle" data-classification="independent"><span class="badge">independent</span><h2>a-held-receiver-axle</h2><p>Select, carry, approach, push/turn at a side connection, then recheck the region.</p><video controls playsinline preload="none" poster="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/ffea482fb76589cb752272b64b0de3465fb7a0c4f3f4d4aeb3aae60ea22d7fad.jpg" src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/f58a58b000da1a98e2f494f0ea910007bc49ec23e0f91db6b3c93d805a27aa13.mp4"></video><p>Left hand holds the trunk while the right selects and brings a small grey piece to its side; no partner contact.</p><p class="muted">Actor A · Bag_2_continue_20261113_153651 · original seconds [11, 24] · sampled_visual_review at 2 fps. Confidence: high_for_hand_roles.</p><details><summary>Mappings, support and limitations</summary><p>Left supports and reorients; right acquires and manipulates. Support: Own left hand</p><p>Candidate action mappings: pick, move_held, hold_model, mate, reorient_model, press, inspect. Candidate scenarios remain unverified: none asserted.</p><ul><li>Exact seating depth and contact force remain unknown; the boundary annotation itself is uncertain.</li></ul><pre>{
+  &quot;original_sensor_frame_interval&quot;: [
+    110,
+    240
+  ],
+  &quot;utc_interval_ns&quot;: [
+    1794613022566019012,
+    1794613035566019012
+  ],
+  &quot;annotation_refs&quot;: [
+    &quot;Bag_2_continue_20261113_153651:0000&quot;
+  ],
+  &quot;instruction_refs&quot;: [
+    &quot;s059&quot;
+  ],
+  &quot;original_clean_mapping&quot;: [
+    {
+      &quot;original_seconds&quot;: [
+        11,
+        24
+      ],
+      &quot;clean_seconds&quot;: [
+        11.0,
+        24.0
+      ],
+      &quot;original_edl_span&quot;: {
+        &quot;orig&quot;: [
+          0,
+          869.0
+        ],
+        &quot;clean&quot;: [
+          0.0,
+          869.0
+        ],
+        &quot;rgb_frames&quot;: [
+          0,
+          8690
+        ]
+      }
+    }
+  ],
+  &quot;source_sha256&quot;: &quot;bf783e9d62c70548803a7739453d5855314e1e97f8969e095edef0383e907ad0&quot;,
+  &quot;initial_state_scope&quot;: &quot;Only this interval is claimed independent; initial assemblies may include earlier external work.&quot;
+}</pre></details></article><article class="interval" id="a-separator-use" data-classification="independent"><span class="badge">independent</span><h2>a-separator-use</h2><p>Manipulates a small subassembly, obtains a separator, applies it to the held region, returns the tool and continues assembly.</p><video controls playsinline preload="none" poster="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/8764ac4a61b1a98312125b736bfc6b9bd409a441f12ef9b0530ef48c8f630bbe.jpg" src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/92c7ba26902fc309be21f5f382e87a98ed7ab16ecb32cba2382d9cde2a609d8d.mp4"></video><p>The wearer uses their own hands and picks up/returns a turquoise separator; the other person does not intervene.</p><p class="muted">Actor A · Bag_2_continue_20261113_153651 · original seconds [130, 154] · sampled_visual_review at 1 fps. Confidence: moderate.</p><details><summary>Mappings, support and limitations</summary><p>One hand supports while the other applies the tool. Support: Own hand</p><p>Candidate action mappings: pick_tool, pry, put_tool, remove, place. Candidate scenarios remain unverified: wrong_position, wrong_orientation, recovery_guidance.</p><ul><li>Reason for removal and precise engagement are obscured. Candidate mistake labels are not verified.</li><li>This real tool does not validate LegoSim&#x27;s separator proxy.</li></ul><pre>{
+  &quot;original_sensor_frame_interval&quot;: [
+    1301,
+    1541
+  ],
+  &quot;utc_interval_ns&quot;: [
+    1794613141566019012,
+    1794613165566019012
+  ],
+  &quot;annotation_refs&quot;: [
+    &quot;Bag_2_continue_20261113_153651:0006&quot;,
+    &quot;Bag_2_continue_20261113_153651:0007&quot;
+  ],
+  &quot;instruction_refs&quot;: [
+    &quot;s061&quot;
+  ],
+  &quot;original_clean_mapping&quot;: [
+    {
+      &quot;original_seconds&quot;: [
+        130,
+        154
+      ],
+      &quot;clean_seconds&quot;: [
+        130.0,
+        154.0
+      ],
+      &quot;original_edl_span&quot;: {
+        &quot;orig&quot;: [
+          0,
+          869.0
+        ],
+        &quot;clean&quot;: [
+          0.0,
+          869.0
+        ],
+        &quot;rgb_frames&quot;: [
+          0,
+          8690
+        ]
+      }
+    }
+  ],
+  &quot;source_sha256&quot;: &quot;bf783e9d62c70548803a7739453d5855314e1e97f8969e095edef0383e907ad0&quot;,
+  &quot;initial_state_scope&quot;: &quot;Only this interval is claimed independent; initial assemblies may include earlier external work.&quot;
+}</pre></details></article><article class="interval" id="a-remove-replace-rod" data-classification="independent"><span class="badge">independent</span><h2>a-remove-replace-rod</h2><p>A grey rod is separated and set on the table; a later small dark piece is brought to the held branch.</p><video controls playsinline preload="none" poster="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/b7209fbcabef9fa3541e34a8e8e620a87ef937546f06db46b313bf5251821b2f.jpg" src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/7400beb5a4e8c09fd3a93d63738c42a0eb698c13aa70ef5638e51f9805b73407.mp4"></video><p>The wearer removes and replaces a small piece on their own held model without partner manipulation.</p><p class="muted">Actor A · Bag_2_continue_20261113_153651 · original seconds [233, 253] · sampled_visual_review at 1 fps. Confidence: moderate.</p><details><summary>Mappings, support and limitations</summary><p>Left supports; right removes, parks, selects and inserts. Support: Own hand and table</p><p>Candidate action mappings: remove, put_down, pick, move_held, mate. Candidate scenarios remain unverified: wrong_part, recovery_guidance.</p><ul><li>Earlier wrong-part annotation and manual interpretation are separate from this visible replacement sequence.</li><li>No independent measurement of seating or assistance effectiveness.</li></ul><pre>{
+  &quot;original_sensor_frame_interval&quot;: [
+    2331,
+    2531
+  ],
+  &quot;utc_interval_ns&quot;: [
+    1794613244566019012,
+    1794613264566019012
+  ],
+  &quot;annotation_refs&quot;: [
+    &quot;Bag_2_continue_20261113_153651:0011&quot;,
+    &quot;Bag_2_continue_20261113_153651:0012&quot;
+  ],
+  &quot;instruction_refs&quot;: [
+    &quot;s060&quot;
+  ],
+  &quot;original_clean_mapping&quot;: [
+    {
+      &quot;original_seconds&quot;: [
+        233,
+        253
+      ],
+      &quot;clean_seconds&quot;: [
+        233.0,
+        253.0
+      ],
+      &quot;original_edl_span&quot;: {
+        &quot;orig&quot;: [
+          0,
+          869.0
+        ],
+        &quot;clean&quot;: [
+          0.0,
+          869.0
+        ],
+        &quot;rgb_frames&quot;: [
+          0,
+          8690
+        ]
+      }
+    }
+  ],
+  &quot;source_sha256&quot;: &quot;bf783e9d62c70548803a7739453d5855314e1e97f8969e095edef0383e907ad0&quot;,
+  &quot;initial_state_scope&quot;: &quot;Only this interval is claimed independent; initial assemblies may include earlier external work.&quot;
+}</pre></details></article><article class="interval" id="a-loss-not-inventory-absence" data-classification="independent"><span class="badge">independent</span><h2>a-loss-not-inventory-absence</h2><p>Small-part manipulation, hands separate, right hand reaches down, then manipulation resumes.</p><video controls playsinline preload="none" poster="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/3a10ddae0b1c6717604e182339a5d5c18b571db4223a568d228e701e1d7e7556.jpg" src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/dc361095827dac5716bb7e1e086735f43fb51291230e32f886c3cfe9d7b6ba80.mp4"></video><p>The wearer manipulates their own assembly and reaches below/near the table; no partner interaction in the sampled interval.</p><p class="muted">Actor A · Bag_2_continue_20261113_153651 · original seconds [400, 412] · sampled_visual_review at 2 fps. Confidence: moderate_actor_low_event_type.</p><details><summary>Mappings, support and limitations</summary><p>Left retains assembly; right manipulates and reaches down. Support: Own left hand</p><p>Candidate action mappings: pick, place, inspect. Candidate scenarios remain unverified: slip, drop, accidental_disassembly.</p><ul><li>The annotation named missing describes a possible loss after placement, not proven inventory absence.</li><li>Falling trajectory, accidental intent and exact tiny-part identity are not established by these samples.</li><li>Original related-part reference is stale/uncertain; do not silently remap it.</li></ul><pre>{
+  &quot;original_sensor_frame_interval&quot;: [
+    4001,
+    4121
+  ],
+  &quot;utc_interval_ns&quot;: [
+    1794613411566019012,
+    1794613423566019012
+  ],
+  &quot;annotation_refs&quot;: [
+    &quot;mistakes:u04:missing:t_error=405.5&quot;
+  ],
+  &quot;instruction_refs&quot;: [
+    &quot;s064&quot;
+  ],
+  &quot;original_clean_mapping&quot;: [
+    {
+      &quot;original_seconds&quot;: [
+        400,
+        412
+      ],
+      &quot;clean_seconds&quot;: [
+        400.0,
+        412.0
+      ],
+      &quot;original_edl_span&quot;: {
+        &quot;orig&quot;: [
+          0,
+          869.0
+        ],
+        &quot;clean&quot;: [
+          0.0,
+          869.0
+        ],
+        &quot;rgb_frames&quot;: [
+          0,
+          8690
+        ]
+      }
+    }
+  ],
+  &quot;source_sha256&quot;: &quot;bf783e9d62c70548803a7739453d5855314e1e97f8969e095edef0383e907ad0&quot;,
+  &quot;initial_state_scope&quot;: &quot;Only this interval is claimed independent; initial assemblies may include earlier external work.&quot;
+}</pre></details></article><article class="interval" id="a-turn-check-press" data-classification="independent"><span class="badge">independent</span><h2>a-turn-check-press</h2><p>Part acquisition, joining a held subassembly, turning to expose another face, and renewed manipulation/pressing.</p><video controls playsinline preload="none" poster="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/78932f48e77a1d5d7e796931f25cb8960b2cb4d88966a6d345f5df4270a86a39.jpg" src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/637201b267920751dca54e078f60a8b462e7cda61dcd8fd8df5d89028cf10f6d.mp4"></video><p>Both visible foreground hands belong to the wearer; the other builder remains separate.</p><p class="muted">Actor A · Bag_3_20261113_155344 · original seconds [63, 72] · sampled_visual_review at 2 fps. Confidence: moderate.</p><details><summary>Mappings, support and limitations</summary><p>Support and manipulation alternate between the wearer&#x27;s hands. Support: Own hands</p><p>Candidate action mappings: pick, mate, inspect, reorient_model, regrasp, press. Candidate scenarios remain unverified: none asserted.</p><ul><li>Inspection purpose is plausible, not inferred comprehension.</li><li>A click or a second press does not establish initial partial seating.</li></ul><pre>{
+  &quot;original_sensor_frame_interval&quot;: [
+    631,
+    721
+  ],
+  &quot;utc_interval_ns&quot;: [
+    1794614087543304940,
+    1794614096543304940
+  ],
+  &quot;annotation_refs&quot;: [
+    &quot;Bag_3_20261113_155344:0004&quot;
+  ],
+  &quot;instruction_refs&quot;: [
+    &quot;s069&quot;
+  ],
+  &quot;original_clean_mapping&quot;: [
+    {
+      &quot;original_seconds&quot;: [
+        63,
+        72
+      ],
+      &quot;clean_seconds&quot;: [
+        59.2,
+        68.2
+      ],
+      &quot;original_edl_span&quot;: {
+        &quot;orig&quot;: [
+          3.8,
+          433.0
+        ],
+        &quot;clean&quot;: [
+          0.0,
+          429.2
+        ],
+        &quot;rgb_frames&quot;: [
+          38,
+          4330
+        ]
+      }
+    }
+  ],
+  &quot;source_sha256&quot;: &quot;815703dffa6b253055be5ccb5b1510b6be22db173fb3dcf9af39933dedf49ef8&quot;,
+  &quot;initial_state_scope&quot;: &quot;Only this interval is claimed independent; initial assemblies may include earlier external work.&quot;
+}</pre></details></article><article class="interval" id="a-two-held-assemblies" data-classification="independent"><span class="badge">independent</span><h2>a-two-held-assemblies</h2><p>Both assemblies are held, brought together, reoriented and manipulated at their joining region before the left hand leaves.</p><video controls playsinline preload="none" poster="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/7e0314566480dbf81e7e87a92f64770f034f47973f3372873315600dc35eb9c8.jpg" src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/b01020b5bed5545291350c91c4c45c36271c4476cd69a555f4869db9693c9cc9.mp4"></video><p>The wearer holds the tree in the right hand and brings a leaf module with the left; the other builder does not touch either assembly.</p><p class="muted">Actor A · Bag_4_20261113_161045 · original seconds [232, 244] · sampled_visual_review at 2 fps. Confidence: high_for_hand_roles.</p><details><summary>Mappings, support and limitations</summary><p>Right supports and moves the receiver; left aligns and manipulates the module. Support: Own right hand</p><p>Candidate action mappings: hold_model, mate, attach, reorient_model, regrasp, press. Candidate scenarios remain unverified: none asserted.</p><ul><li>Useful qualitative evidence for a moving held receiver; it does not certify LegoSim&#x27;s arbitrary simultaneous two-hand motion.</li><li>The annotation interprets a repeat press as incomplete seating; clicks and these samples do not independently establish seating depth.</li></ul><pre>{
+  &quot;original_sensor_frame_interval&quot;: [
+    2321,
+    2441
+  ],
+  &quot;utc_interval_ns&quot;: [
+    1794615277655589913,
+    1794615289655589913
+  ],
+  &quot;annotation_refs&quot;: [
+    &quot;Bag_4_20261113_161045:0030&quot;
+  ],
+  &quot;instruction_refs&quot;: [
+    &quot;s078&quot;
+  ],
+  &quot;original_clean_mapping&quot;: [
+    {
+      &quot;original_seconds&quot;: [
+        232,
+        244
+      ],
+      &quot;clean_seconds&quot;: [
+        229.0,
+        241.0
+      ],
+      &quot;original_edl_span&quot;: {
+        &quot;orig&quot;: [
+          3.0,
+          303.6
+        ],
+        &quot;clean&quot;: [
+          0.0,
+          300.6
+        ],
+        &quot;rgb_frames&quot;: [
+          30,
+          3036
+        ]
+      }
+    }
+  ],
+  &quot;source_sha256&quot;: &quot;599d4dd431a637391a6179807df43062c6c3e66038560dbaef18b67ed5d88fd1&quot;,
+  &quot;initial_state_scope&quot;: &quot;Only this interval is claimed independent; initial assemblies may include earlier external work.&quot;
+}</pre></details></article><article class="interval" id="b-table-support-and-press" data-classification="independent"><span class="badge">independent</span><h2>b-table-support-and-press</h2><p>Acquisition and own-hand exchange near the table, placement of plates, repeated contact/press-like movement, then lifting the assembly.</p><video controls playsinline preload="none" poster="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/4668e8ce3d6ddbce23d7b32f328cfa85fcdb323e3f9f5d17a2b95c6c9b2f58c2.jpg" src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/826026e73a3d1614e3ddd17024d579e6f5a790eb6b36aabcf542e17ed97c9fad.mp4"></video><p>The wearer&#x27;s own hands acquire plates and manipulate the table-supported base; the other person works at a separate laptop.</p><p class="muted">Actor B · unknown_20261113_152404 · original seconds [600, 610] · sampled_visual_review at 2 fps. Confidence: moderate.</p><details><summary>Mappings, support and limitations</summary><p>Own hands distribute parts, stabilize the base and manipulate its top. Support: Table plus own hands; later lifted</p><p>Candidate action mappings: pick, transfer, place, brace_model, press, hold_model. Candidate scenarios remain unverified: none asserted.</p><ul><li>Some contacts occur at the lower image edge. Force, exact contact locations and final seating remain unmeasured.</li><li>Repeated pressing does not by itself prove a not_seated mistake.</li></ul><pre>{
+  &quot;original_sensor_frame_interval&quot;: [
+    6001,
+    6101
+  ],
+  &quot;utc_interval_ns&quot;: [
+    1794612844292526225,
+    1794612854292526225
+  ],
+  &quot;annotation_refs&quot;: [
+    &quot;unknown_20261113_152404:0039&quot;,
+    &quot;unknown_20261113_152404:0040&quot;
+  ],
+  &quot;instruction_refs&quot;: [
+    &quot;s007&quot;
+  ],
+  &quot;original_clean_mapping&quot;: [
+    {
+      &quot;original_seconds&quot;: [
+        600,
+        610
+      ],
+      &quot;clean_seconds&quot;: [
+        540.8,
+        550.8
+      ],
+      &quot;original_edl_span&quot;: {
+        &quot;orig&quot;: [
+          156.6,
+          664.0
+        ],
+        &quot;clean&quot;: [
+          97.4,
+          604.8
+        ],
+        &quot;rgb_frames&quot;: [
+          1567,
+          6640
+        ]
+      }
+    }
+  ],
+  &quot;source_sha256&quot;: &quot;b4930293181b70994b2dd1a6319564f5b3534936d7d82b6db30adaddc4c96bd8&quot;,
+  &quot;initial_state_scope&quot;: &quot;Only this interval is claimed independent; initial assemblies may include earlier external work.&quot;
+}</pre></details></article><article class="interval" id="uncertain-floor-search" data-classification="uncertain"><span class="badge">uncertain</span><h2>uncertain-floor-search</h2><p>Look down around the chairs, downward reach, return toward the table; another person is simultaneously nearby and reaching.</p><video controls playsinline preload="none" poster="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/cd5779a0a61ee22d6ed18212a91e8d8d0bd31f66b536bfa7ac8064a7d72a4267.jpg" src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/bdf4fed67bb4b6806a231b8454aaa4c7a2b635f35ebb1985bd8bc780f8f8da49.mp4"></video><p>Both people stand and look toward the floor/table. The wearer reaches downward, but the owner and origin of a possible lost piece are not established.</p><p class="muted">Actor A · Bag_3_20261113_155344 · original seconds [450, 464] · sampled_visual_review at 1 fps. Confidence: low_for_independence_and_event_identity.</p><details><summary>Mappings, support and limitations</summary><p>Wearer reaches down; partner involvement in the same task is uncertain. Support: Not established</p><p>Candidate action mappings: look_for, pick. Candidate scenarios remain unverified: none asserted.</p><ul><li>Excluded from independent positive evidence until ownership and partner participation are resolved.</li><li>This interval does not establish a preceding drop, missing inventory or an assistance request.</li></ul><pre>{
+  &quot;original_sensor_frame_interval&quot;: [
+    4501,
+    4641
+  ],
+  &quot;utc_interval_ns&quot;: [
+    1794614474543304940,
+    1794614488543304940
+  ],
+  &quot;annotation_refs&quot;: [
+    &quot;annotations:442-465:floor search&quot;
+  ],
+  &quot;instruction_refs&quot;: [],
+  &quot;original_clean_mapping&quot;: [],
+  &quot;source_sha256&quot;: &quot;815703dffa6b253055be5ccb5b1510b6be22db173fb3dcf9af39933dedf49ef8&quot;,
+  &quot;initial_state_scope&quot;: &quot;Only this interval is claimed independent; initial assemblies may include earlier external work.&quot;
+}</pre></details></article><article class="interval" id="excluded-partner-manual-help" data-classification="collaborative"><span class="badge">collaborative</span><h2>excluded-partner-manual-help</h2><p>Wearer reads/scrolls; another person&#x27;s hand subsequently operates the same laptop.</p><video controls playsinline preload="none" poster="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/611cbd4c84b54ef6e23cc21b8c37768d35c100e7b2fd315f9a06ec5eb8807849.jpg" src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/84f32edb8bd197c0c9cf38aec6edc9a9b7041337582b8243eb05435f603d4733.mp4"></video><p>The other builder visibly reaches across and operates the wearer&#x27;s laptop. Excluded interpersonal instruction assistance.</p><p class="muted">Actor A · Bag_2_20261113_152358 · original seconds [146, 154] · sampled_visual_review at 2 fps. Confidence: high.</p><details><summary>Mappings, support and limitations</summary><p>Wearer and partner both interact with the instruction device. Support: Not a manipulation example</p><p>Candidate action mappings: . Candidate scenarios remain unverified: none asserted.</p><ul><li>No speech transcript or comprehension is inferred.</li><li>Corroborating other-wearer view belongs to the same interaction, not an independent assistance example.</li></ul><pre>{
+  &quot;original_sensor_frame_interval&quot;: [
+    1461,
+    1541
+  ],
+  &quot;utc_interval_ns&quot;: [
+    1794612384598864518,
+    1794612392598864518
+  ],
+  &quot;annotation_refs&quot;: [
+    &quot;annotations:read_manual:98-152&quot;
+  ],
+  &quot;instruction_refs&quot;: [],
+  &quot;original_clean_mapping&quot;: [
+    {
+      &quot;original_seconds&quot;: [
+        146,
+        154
+      ],
+      &quot;clean_seconds&quot;: [
+        117.2,
+        125.2
+      ],
+      &quot;original_edl_span&quot;: {
+        &quot;orig&quot;: [
+          28.8,
+          654.0
+        ],
+        &quot;clean&quot;: [
+          0.0,
+          625.2
+        ],
+        &quot;rgb_frames&quot;: [
+          289,
+          6540
+        ]
+      }
+    }
+  ],
+  &quot;source_sha256&quot;: &quot;011be4eb794c9749d3a00c9d452d91af89699c97ce5c7994e05e039c8ef73e79&quot;,
+  &quot;initial_state_scope&quot;: &quot;Only this interval is claimed independent; initial assemblies may include earlier external work.&quot;
+}</pre></details></article><h2>What this evidence cannot establish</h2><p>Null boundaries, disagreements, corrections and stale references remain in the manifest. Clicks, tracking and depth do not establish exact force, seating, comprehension or precise object pose. Additional views corroborate one event; they do not create extra independent examples. Unassisted recordings do not establish software-assistance effectiveness.</p><pre>{
+  &quot;parts&quot;: 615,
+  &quot;support_segments&quot;: 1974,
+  &quot;turn_events&quot;: 281,
+  &quot;mistakes&quot;: 54,
+  &quot;step_corrections&quot;: 186
+}</pre><p>These are annotation-record counts. The reviewed subset is intentionally much smaller; annotation coverage and action/scenario completeness are different measures.</p><script>document.getElementById('eligibility').addEventListener('change',e=>{for(const row of document.querySelectorAll('.interval'))row.hidden=!!(e.target.value&&row.dataset.classification!==e.target.value);});</script></main></html>

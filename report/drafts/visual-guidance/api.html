@@ -1,0 +1,735 @@
+<!doctype html><html lang="en"><script>(() => {
+      const paths = new Map(Object.entries({}).map(([k,v]) => [new URL(k,document.baseURI).pathname,v]));
+      function rewrite(node) {
+        for (const key of ['href','src','poster']) {
+          const raw=node.getAttribute(key);
+          if (!raw || raw.startsWith('#')) continue;
+          let url;
+          try { url=new URL(raw,document.baseURI); } catch { continue; }
+          if (url.origin!==location.origin) continue;
+          const mapped=paths.get(url.pathname);
+          if (mapped && raw!==mapped) node.setAttribute(key,mapped);
+          else if (key==='href' && node.tagName==='A' && /\.(?:jsonl?|py|pyi|toml|npz|npy|csv|zip|ya?ml|md|sh|ps1|lock|log|txt)$/i.test(url.pathname))
+            node.removeAttribute(key);
+        }
+      }
+      function visit(node) {
+        if (node.nodeType!==1) return;
+        rewrite(node);
+        node.querySelectorAll('[href],[src],[poster]').forEach(rewrite);
+      }
+      new MutationObserver(changes => {
+        for (const change of changes) {
+          if (change.type==='attributes') rewrite(change.target);
+          else change.addedNodes.forEach(visit);
+        }
+      }).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['href','src','poster']});
+    })();</script><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LegoSim · Participant guidance API · Unpublished draft</title><style>body{font:16px/1.55 system-ui;color:#183540;background:#f5f8f7;margin:0}main{max-width:1100px;margin:auto;padding:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:white;padding:18px}.table{overflow:auto}td,th{padding:9px;border:1px solid #cad9dc;text-align:left}table{border-collapse:collapse}a{color:#007a75}</style></head><body><main><h1>Visual guidance API — unpublished working draft</h1><p><a href="index.html">Demonstration gallery</a> · <a href="methods.html">Original four-demo study</a> · <a href="single-builder-audit.html">Scenario and video audit</a> · <a href="single-builder-evidence.html">Partial recording evidence</a></p><p>v14 remains unpublished. Prepared publication snapshots and verification receipts must be refreshed after these participant changes.</p><h2>Identical-brick quantities</h2><p>Copy counts use the required design and color. A different-color brick is excluded; matching inventory, completed placements and remaining requirements are separate. Explicit equivalent modules compare constituent designs, colors and relative geometry. Original mixed-color group-count footage remains archived with its original producer. <a href="index.html#scenario--copy_count">Corrected count video</a> · <a>Exact JSON input</a> · <a>Python example</a> · <a>Contracts and compatibility guide</a></p><h2>What changed</h2><p>Previously a placement ghost could leave the source item unidentified. The public action composer now identifies actual sources, receivers, connectors, tools and bag origins separately from intended goals. Placement can span its preceding pickup; new attach recordings have explicit internal acquisition markers. Already-held objects retain their hand roles. Wrong selections keep a warning shape and a concise explanation, separately from required replacements. Missing items and unknown-location searches use labeled reference cards. Builder mode selects one primary instruction and essential cues at recorded stages. An axis-view inset replaces an ambiguous rotation arc; diagnostic mode retains all details. Explicit authored annotations are preserved unless selection is requested.</p><p><a>Machine-readable action/role audit</a> · <a>CSV matrix</a> · <a>Scenario coverage</a> · <a>Semantic audit of every action and scenario</a> · <a>Readability and stage audit</a> · <a href="index.html#presentation">Before/after presentation videos</a> · <a>Runnable Python example</a> · <a>Equivalent episode JSON</a></p><p>Automatic support is conditional on actual parameters and state. A passing overlay does not establish hand contact, continuous support, arbitrary simultaneous two-hand motion or successful recovery. No hand skeleton guidance is added.</p><div class="table"><table><thead><tr><th>Action / video</th><th>Contract audit and limitations</th><th>Composition test</th></tr></thead><tbody><tr><td><a href="index.html#action--pick">pick</a></td><td>Identify the exact loose item before approach; held ownership is the result. Sparse grasp region must be authored or validated separately.</td><td>passed</td></tr><tr><td><a href="index.html#action--attempt_grasp">attempt_grasp</a></td><td>Identify the attempted item; the deliberate empty pinch does not imply acquisition. Retry is a separate action.</td><td>passed</td></tr><tr><td><a href="index.html#action--attempt_direction">attempt_direction</a></td><td>Show the selected part and the attempted direction as such. Recipe geometry supplies a separate goal, never the wrong endpoint.</td><td>passed</td></tr><tr><td><a href="index.html#action--release_part">release_part</a></td><td>Identify the held part. A free release supplies no deterministic landing target; legacy authored T is not a physics prediction.</td><td>passed</td></tr><tr><td><a href="index.html#action--mate">mate</a></td><td>Source acquisition can span the preceding pick; already-held source, receiver, connector pair and independent target have separate bindings.</td><td>passed</td></tr><tr><td><a href="index.html#action--place">place</a></td><td>Identify source before the preceding acquisition; infer receiver only from intended connector geometry/current assembly or within. start=True can have no brick receiver.</td><td>passed</td></tr><tr><td><a href="index.html#action--press">press</a></td><td>Identify the unseated part and connected/supporting receiver. Recipe seating displacement supplies the gap and direction. A real upstream mesh patch supplies a suggested contact, with accessibility/support unverified; refusal or reorientation does not receive a pressing instruction.</td><td>passed</td></tr><tr><td><a href="index.html#action--remove">remove</a></td><td>Identify part, existing crossing connection and fixed host. A feasible withdrawal needs release-solver or authored direction, never an assumed up arrow.</td><td>passed</td></tr><tr><td><a href="index.html#action--put_down">put_down</a></td><td>Identify the held part; target requires intended reference or authored pose. No recipe assembly target is substituted for an arbitrary put-down.</td><td>passed</td></tr><tr><td><a href="index.html#action--attach">attach</a></td><td>Identify all moving pids before internal acquisition; preserve an existing held grasp. Use explicit acquisition and motion markers where recorded, with receiver-relative goals. A final-approach marker does not certify connector insertion.</td><td>passed</td></tr><tr><td><a href="index.html#action--detach">detach</a></td><td>Identify the exact moving section and crossing joints; retained internal connections remain intact. Withdrawal feasibility is distinct from the destination.</td><td>passed</td></tr><tr><td><a href="index.html#action--turn_build">turn_build</a></td><td>Identify the full assembly, show a moving orientation axis, readable remaining-angle arc and independently resolved turn ghost. Compound order and table plane are specified; stability, path and contacts remain separate.</td><td>passed</td></tr><tr><td><a href="index.html#action--transfer">transfer</a></td><td>Resolve the held part/model from from_hand. Label donor/receiver roles; acquire receiving contact before releasing donor, independently validated.</td><td>passed</td></tr><tr><td><a href="index.html#action--regrasp">regrasp</a></td><td>Identify full held object/group, original hand and temporary support. An explicit grip_point becomes a local contact marker.</td><td>passed</td></tr><tr><td><a href="index.html#action--hold_model">hold_model</a></td><td>Identify the connected model, ownership and optional world displacement. Already-held root adoption must not request another acquisition.</td><td>passed</td></tr><tr><td><a href="index.html#action--reorient_model">reorient_model</a></td><td>Track the complete held assembly and supplied reference displacement. Contact/reach validation is separate.</td><td>passed</td></tr><tr><td><a href="index.html#action--set_down_model">set_down_model</a></td><td>Resolve the held model even when pid is omitted. Without an explicit intended displacement the support-stable lowering target is not inferred.</td><td>passed</td></tr><tr><td><a href="index.html#action--rotate_in_hand">rotate_in_hand</a></td><td>Identify held part and requested world-axis rotation, not finger joints. Clearance lift prevents an automatic final-pose assertion.</td><td>passed</td></tr><tr><td><a href="index.html#action--brace_model">brace_model</a></td><td>Identify the model and requested hand; optional member-local grip_point is a support marker. No unsupported exact contact is invented.</td><td>passed</td></tr><tr><td><a href="index.html#action--release_brace">release_brace</a></td><td>Resolve brace ownership from the current hand token. Releasing support does not move the model or prove stability.</td><td>passed</td></tr><tr><td><a href="index.html#action--articulate_connection">articulate_connection</a></td><td>Identify moving branch, fixed host and existing joint. A checked recorded articulation proposal supplies pivot/axis; rigid/keyed/blocked connections remain refused.</td><td>passed</td></tr><tr><td><a href="index.html#action--open_bag">open_bag</a></td><td>Identify the numbered bag at its actual recorded pose, before its contents are poured. The bag-origin marker is not a cloth-contact solution.</td><td>passed</td></tr><tr><td><a href="index.html#action--pick_tool">pick_tool</a></td><td>Resolve an available tool to its recorded scene-object pose before acquisition. Distinguish a different explicitly required tool; unavailable replacements use a labeled identity reference without a world location. Separator proxy/real socket limitations remain.</td><td>passed</td></tr><tr><td><a href="index.html#action--pry">pry</a></td><td>Identify affected part, actual held tool and joint/support. Tool engagement and support region need authored/validated geometry.</td><td>passed</td></tr><tr><td><a href="index.html#action--put_tool">put_tool</a></td><td>Identify the held tool; an independent reference T supplies a return marker. The attempted endpoint and implicit home pose are not desired ground truth. No proxy engagement certification.</td><td>passed</td></tr><tr><td><a href="index.html#action--look_for">look_for</a></td><td>Identify what to find. locate=False uses a location-unknown reference without revealing recorded coordinates; recorded inventory absence uses a missing-item card. Off-screen/occluded is not missing.</td><td>passed</td></tr><tr><td><a href="index.html#action--inspect">inspect</a></td><td>Turn mode can acquire/manipulate a whole model; access mode approaches without moving it. Identity cue is automatic; detailed inspection path/contact remains authored.</td><td>passed</td></tr><tr><td><a href="index.html#action--point">point</a></td><td>Identify the requested actual part, not an intended pose or implied grasp.</td><td>passed</td></tr><tr><td><a href="index.html#action--look_up">look_up</a></td><td>No spatial object parameter; authored work/context can span the return boundary. Off-screen suppression is retained.</td><td>passed</td></tr><tr><td><a href="index.html#action--look_at">look_at</a></td><td>Explicit authored LDraw gaze location becomes a point cue. It does not drive gaze.</td><td>passed</td></tr><tr><td><a href="index.html#action--hesitate">hesitate</a></td><td>Identify the selected pid separately from comparison alternatives. Similar appearance never authorizes replacement.</td><td>passed</td></tr><tr><td><a href="index.html#action--pause">pause</a></td><td>No unique spatial target. Authored context is supported; automatic spatial guidance is not applicable.</td><td>passed</td></tr><tr><td><a href="index.html#action--notice">notice</a></td><td>Identify optional pid; absent pid has no automatic spatial target. This is attention, not proof of a diagnosis.</td><td>passed</td></tr><tr><td><a href="index.html#action--sweep_part">sweep_part</a></td><td>Identify the loose part and prescribed sweep direction/distance. Displaced neighbors and settled result remain observed physics.</td><td>passed</td></tr><tr><td><a href="index.html#action--open_hand">open_hand</a></td><td>Resolve the currently held object from the requested hand. No unconstrained landing pose is invented.</td><td>passed</td></tr><tr><td><a href="index.html#action--move_held">move_held</a></td><td>Identify the whole connected carried body; explicit intended target is distinct from actual motion and release velocity.</td><td>passed</td></tr><tr><td><a href="index.html#action--advance_time">advance_time</a></td><td>No unique spatial target. Timed gravity and engine acceptance do not prove recovery or assembly completion.</td><td>passed</td></tr></tbody></table></div><h2>Exact API guide</h2><p><a>Download Markdown</a> · <a>JSON Schema</a></p><pre># Visual guidance (unpublished working draft)
+
+The current [single-builder audit](single_builder_scenarios.md) adds useful
+scenario responses, accurate action excerpts and identical-brick quantities.
+`copy_count` matches a specified design **and color**, separating required,
+present, completed and remaining quantities. Different-colored bricks are not
+identical copies. Explicit equivalent-module counting remains a separate scope.
+See [scenario decisions and corrected videos](../../report/drafts/visual-guidance/single-builder-audit.html).
+
+Visual guidance adds **object, connector and contact-region overlays** to a
+recorded episode. The human builder keeps the original rendered hands. It does
+not choose physical actions, control fingers, repair mistakes, or change the
+camera. Full hand-pose guidance, dense skeletons, animated paths and pose
+sequences are outside this implementation.
+
+The implementation and expanded gallery are an
+[unpublished working draft](../../report/drafts/visual-guidance/index.html).
+Its JSON `schema_version` is a data-format version, not a report edition number.
+The [publication preview](../../report/visual-guidance/index.html) is also unpublished.
+The prepared v14 source snapshot and receipts predate the participant changes;
+they must be refreshed and verified before any later publication. Published
+editions and their navigation remain unchanged.
+
+## Builder presentation and diagnostic detail
+
+Automatic action guidance now defaults to the `builder` presentation. It shows
+one primary instruction in a fixed caption area and the cues needed for the
+current stage. Source identification precedes acquisition; recorded acquisition
+and alignment boundaries then select the independent target and a representative
+connector pair. A relation already includes its endpoint markers, so duplicate
+connector rings and local text labels are suppressed. Both held participants and
+explicit support regions remain available when they are necessary to act.
+
+Missing-item references, wrong selections and engine refusals take priority over
+ordinary movement instructions. The policy does not execute recovery or cancel
+lower-priority events. No stage is inferred from a caption or video percentage.
+Historical recordings without internal markers use an explicitly limited action
+context instead of an invented acquisition/insertion sequence.
+
+```python
+sim.add_action_guidance(&quot;join&quot;, id=&quot;help&quot;, presentation={&quot;profile&quot;: &quot;builder&quot;})
+sim.update_visual_guidance(&quot;help&quot;, at={&quot;action&quot;: &quot;join&quot;, &quot;stage&quot;: &quot;alignment&quot;},
+    presentation={&quot;profile&quot;: &quot;diagnostic&quot;})
+# Cancellation and lifecycle semantics are unchanged.
+sim.cancel_visual_guidance(&quot;help&quot;, at={&quot;action&quot;: &quot;join&quot;, &quot;phase&quot;: &quot;after&quot;})
+```
+
+Equivalent JSON fields and operations:
+
+```json
+{&quot;visual_guidance&quot;: {&quot;events&quot;: [{
+  &quot;id&quot;: &quot;help&quot;, &quot;at&quot;: {&quot;action&quot;: &quot;join&quot;},
+  &quot;action_guidance&quot;: {&quot;action&quot;: &quot;join&quot;},
+  &quot;presentation&quot;: {&quot;profile&quot;: &quot;builder&quot;}
+}], &quot;operations&quot;: [{
+  &quot;op&quot;: &quot;update&quot;, &quot;id&quot;: &quot;help&quot;, &quot;at&quot;: {&quot;action&quot;: &quot;join&quot;, &quot;stage&quot;: &quot;alignment&quot;},
+  &quot;changes&quot;: {&quot;presentation&quot;: {&quot;profile&quot;: &quot;diagnostic&quot;}}
+}, {&quot;op&quot;: &quot;cancel&quot;, &quot;id&quot;: &quot;help&quot;, &quot;at&quot;: {&quot;action&quot;: &quot;join&quot;, &quot;phase&quot;: &quot;after&quot;}}]}}
+```
+
+`diagnostic` keeps all annotations and technical labels. Explicitly authored
+annotations retain their existing presentation by default, including annotations
+added alongside automatic composition. To request builder selection for those
+annotations, set `presentation={&quot;profile&quot;:&quot;builder&quot;,&quot;select_authored&quot;:true}`.
+An optional `instruction` (1–120 characters) supplies the primary caption; its
+authored meaning is preserved. A profile update uses the existing revision and
+supersession API. Omit a profile on a fully authored event to retain its original
+rendering without a generated caption.
+
+The renderer records a decision for every active semantic annotation: selected,
+suppressed as redundant/not needed, or deferred to its stage or a higher-priority
+instruction. Geometry that was selected but cannot be drawn retains its separate
+visibility reason. `guidance_render.json` contains per-frame decisions, caption
+text, bounds and stage evidence. Events expose `presentation_delivery`, including
+instruction intervals in original source frames. These records do not modify
+target provenance, annotation geometry, lifecycle or completion predicates.
+
+A predicate-ended event can confirm completion on the realizing state frame,
+then clears. To hold a confirmation long enough to read, author a separate short
+event anchored to that same predicate (the gallery&#x27;s `completion_confirmation`
+example uses one second). This keeps confirmation delivery separate from the
+original event&#x27;s goal/cancellation lifecycle. An action-bound event without a
+goal predicate does not assert task success from animation completion.
+
+Actual objects use solid outlines. Goals use faint ghosts or dashed target
+outlines in builder mode. Missing/unknown items use separate identity cards;
+their world locations are not invented. An incorrect or blocked actual object
+also carries a warning triangle, distinguishing it from a replacement without
+relying only on color. Rotation uses either a readable projected
+arc or an explicitly labeled axis view when the projection is nearly edge-on or
+too small. The inset replaces the world arc and displays the angle once. An
+orientation match is described as such, independently of task/contact success.
+
+Captions wrap in readable type rather than shrinking. The original camera,
+image size and human-hand footage are retained. A fixed caption area cannot
+guarantee clearance for every possible camera/hand position; inspect new scenes.
+Builder presentation is a deterministic design policy, not a validated model of
+human comprehension. Layout checks and visual review are reported separately
+from any actual user study, and from engine, motion/contact and overlay checks.
+
+## Compose guidance for an action
+
+Use `add_action_guidance` when the action already identifies its participants.
+It composes cues without requiring duplicate part selection or pixel coordinates:
+
+```python
+# Register intended actions once, or use the episode runner&#x27;s recipe registry.
+sim.register_visual_guidance_references([
+    {&quot;id&quot;: &quot;join&quot;, &quot;action&quot;: &quot;mate&quot;, &quot;params&quot;: {
+        &quot;pid&quot;: &quot;upper&quot;, &quot;using&quot;: [&quot;bottom&quot;, 0, 0],
+        &quot;onto&quot;: &quot;base&quot;, &quot;at&quot;: [&quot;top&quot;, 0, 0]}}
+])
+sim.add_action_guidance(&quot;join&quot;, id=&quot;assembly-help&quot;)
+# Executing pick/mate is still a separate, explicit operation.
+```
+
+Equivalent episode JSON:
+
+```json
+{&quot;visual_guidance&quot;: {&quot;events&quot;: [{
+  &quot;id&quot;: &quot;assembly-help&quot;, &quot;at&quot;: {&quot;action&quot;: &quot;join&quot;},
+  &quot;until&quot;: {&quot;action&quot;: &quot;join&quot;, &quot;phase&quot;: &quot;after&quot;},
+  &quot;action_guidance&quot;: {&quot;action&quot;: &quot;join&quot;, &quot;include_acquisition&quot;: true}
+}]}}
+```
+
+The API resolves actual source objects, receiving parts and connectors from the
+action parameters and realized state. The intended configuration comes from a
+registered reference action or recipe geometry. Amber source outlines follow
+the real objects; blue receiver outlines follow the receiving objects; the
+turquoise ghost follows the independent intended pose. A ghost never substitutes
+for source identification. An entire moving module receives a group outline.
+
+`reference` optionally names a distinct intended action. An incorrect selected
+part and its required replacement then receive separate identity cues. Available
+replacements get actual-object outlines; unavailable replacements get reference cards.
+Mistaken selections retain their explanatory condition through acquisition
+stages; they never become a pickup instruction. Builder mode presents this in
+the primary caption; diagnostic mode retains “Selected instead” labels.
+Engine-refusal explanations also survive scheduling.
+Similar geometry, color or `hesitate.alternatives` does not make parts interchangeable.
+An explicit `target` takes precedence, including an intentionally incorrect
+prediction. Recovery targets use checked recovery attempts from the corresponding
+state; final task goals are not substituted for the next removal/put-down action.
+
+`roles` optionally selects `source`, `receiver`, `connector`, `contact`, `support`,
+`tool`, `motion`, `goal`, `context` or `replacement`. These are participant meanings,
+independent of target provenance (`actual`, `task`, `reference_action`,
+`recovery_action`, `authored`, `predicted`). Authored `annotations` can accompany
+generated annotations, and may also carry a `role`. Existing authored events
+retain their behavior. `update_visual_guidance` also accepts `action_guidance`;
+updates and cancellation preserve all earlier revisions and predictions.
+
+The default action anchor can extend backward to a recorded preceding pickup
+while ownership remains continuous. Set `include_acquisition=False` for a cue
+that begins with an already-held object. Explicit step, scenario, attempt or
+frame anchors take precedence over automatic extension. Retries sharing an
+action ID require an attempt/occurrence anchor. Omitted actions can use their
+registered reference at a step/scenario presentation boundary.
+
+New `pick`, supported-group and illustrative acquisition trajectories record
+`acquisition_start` and `acquisition_complete`. Connector-based attach paths
+also record transport, alignment, insertion and release from motion control
+flow. The illustrative path records transport and `final_approach`; that
+approach does not establish connector insertion. Source wording changes at the
+explicit completion marker, or at the realized pickup commit for older footage.
+Historical footage without internal acquisition markers retains its source outline
+through the action and explicitly reports the missing transition. Captions and
+video percentages never define these stages. Cues do not automatically detect
+when a builder needs help.
+
+The public [action-role audit](../../report/drafts/visual-guidance/data/gallery/action_guidance_audit.json)
+enumerates the live catalog and distinguishes conditional automatic support,
+authored support, not applicable, unsupported and unverified cases. Run
+`python -m legosim.cli.guidance audit` to inspect the implementation&#x27;s policies.
+Execution tests and rendered evidence are separate columns. Important limits:
+
+- `transfer`, `release_brace`, `open_hand` and optional `set_down_model.pid` resolve
+  participants from current hand ownership. This is role labeling, not hand-pose guidance.
+- `open_bag` and tool actions track recorded `bag_&lt;number&gt;` / `tool_&lt;name&gt;` origins.
+  These scene objects support explicit local point geometry without a LEGO mesh.
+- `brace_model` and `regrasp` turn an explicit `grip_point` into a local region
+  marker. Without one, exact grasp/support/tool-contact locations remain authored.
+- Removal arrows require a recorded checked release direction. Refusals do not
+  gain an invented withdrawal vector. Valid checked articulation is allowed;
+  direct repositioning through a rigid connection is suppressed.
+- Pressing uses the intended seating displacement and a suggested point on an
+  actual upstream mesh face. The object origin is not assumed to be a contact
+  surface. Refused presses and targets requiring reorientation keep an explanatory
+  seating comparison without a pressing instruction. Hand accessibility and
+  support still need separate validation; unsuitable geometry needs an authored region.
+- A free release has no exact landing target. A default tool return or model
+  lowering may lack a public target solution; identity cues still work.
+- `inspect(mode=&quot;turn&quot;)` identifies the manipulated model; access mode identifies
+  the inspected region without a new pickup instruction.
+- Pauses, time advancement and looking up have no unique automatic spatial target.
+  Optional authored context and its provenance remain explicit.
+
+Resolved annotations and role limitations appear under each delivery event&#x27;s
+`composition`. Goal transforms remain in evaluator/reference exports. Raw
+observations and original producer hashes are preserved. A missing or invalid
+goal does not silently become the actual endpoint. Completion still uses explicit
+realized-state predicates; identity delivery, engine acceptance and animation end
+are separate facts.
+
+## Missing items, search and reference cards
+
+Use the public `item_reference` annotation factory when the builder needs to know
+what an item looks like without claiming a world location:
+
+```python
+from legosim.guidance import item_reference
+
+sim.add_visual_guidance(
+    id=&quot;missing-brick&quot;,
+    at={&quot;scenario&quot;: &quot;missing_part&quot;, &quot;event&quot;: &quot;onset&quot;},
+    until={&quot;duration_s&quot;: 4},
+    purpose=&quot;explain&quot;,
+    annotations=[item_reference(part=&quot;p002&quot;, condition=&quot;missing&quot;)],
+)
+# A tool uses tool=&quot;separator&quot;, role=&quot;tool&quot;. An unsuccessful search uses
+# condition=&quot;location_unknown&quot;, not &quot;missing&quot;.
+```
+
+Equivalent JSON annotation (the surrounding event/anchors are the same):
+
+```json
+{
+  &quot;primitive&quot;: &quot;pose&quot;,
+  &quot;role&quot;: &quot;source&quot;,
+  &quot;condition&quot;: &quot;missing&quot;,
+  &quot;geometry&quot;: {&quot;kind&quot;: &quot;item_reference&quot;, &quot;part&quot;: &quot;p002&quot;, &quot;quantity&quot;: 1},
+  &quot;render&quot;: {&quot;style&quot;: &quot;reference_card&quot;, &quot;occlusion&quot;: &quot;xray&quot;}
+}
+```
+
+`part` and `tool` are mutually exclusive. The card uses known task/catalog
+geometry, color and identity in an independent orthographic view. It contains
+no world coordinates or observed pose. The renderer records the mesh and palette
+hashes, the explicit condition, and whether a missing claim agrees with inventory.
+Authored claims are preserved for evaluation, including incorrect claims.
+
+`condition` is separate from role and provenance. Its values are `missing`,
+`unavailable`, `location_unknown`, `required`, `selected`, `incorrect`, and
+`blocked`. A required-item card need not describe a missing item. A replacement
+card uses `role=&quot;replacement&quot;`. Quantity is explicitly authored; the illustration
+does not count observed copies. Unknown tool geometry gets a labeled text fallback.
+The separator illustration uses the catalog 96874 design; it does not certify
+the legacy proxy footage or real separator socket engagement.
+
+Automatic action composition uses a missing-item card for known unavailable
+sources and absent named tools. `look_for(locate=False)` uses a location-unknown
+reference for a present item, without publishing its recorded position. A scan
+does not establish absence. Known off-screen/occluded items retain their identity
+and rendering suppression reasons; they are not relabeled missing.
+
+An explicit intended tool can differ from the actual selection. Register its
+`pick_tool` reference, then use
+`sim.add_action_guidance(&quot;selected-tool&quot;, reference=&quot;required-tool&quot;)`, or JSON
+`&quot;action_guidance&quot;: {&quot;action&quot;:&quot;selected-tool&quot;, &quot;reference&quot;:&quot;required-tool&quot;}`.
+The selected tool keeps its actual scene binding; the replacement gets its own
+actual marker or missing-item reference. No substitution is inferred. A refused
+`pry` can also distinguish a currently held tool from the required tool without
+executing a tool switch. `put_tool` uses an independent reference `T` for a return
+target; the attempted endpoint alone does not establish the intended destination.
+
+The offline composer consumes recorded state and intended references. It is not
+an image-based inventory detector. Keep these outputs within the existing
+assistant/reference export boundaries; do not feed privileged positions into
+model observations. For uncertain assistant knowledge, author a reference card
+instead of a world marker. Cards do not spawn or acquire items. Unavailable-source
+composition omits an automatic placement ghost so the identity explanation can
+remain visible; an independently authored destination must remain a distinct cue.
+
+## Rotation direction and orientation
+
+In builder mode, `turn_build` combines the actual assembly outline and a faint
+target ghost with one direction explanation. A readable projected arc uses one
+remaining-angle caption. An edge-on or tiny arc instead uses an independent
+**rotation axis view** with the current silhouette, target outline and angle;
+the world arc is suppressed. Diagnostic mode retains the explicit axis and full
+annotations. The inset preserves the recorded camera, hands and execution.
+
+Builder translation arrows indicate direction, not distance. A short projected
+arrow keeps its endpoint and direction while its tail extends to 36 pixels;
+the original projection and displayed length are recorded separately. A nearly
+view-aligned direction is reported as unclear instead of inventing a direction.
+
+The reference resolver applies the documented yaw/pitch/roll/flip order and
+full-mesh table plane to the independently registered intended action. It does
+not run `World.turn_build`, use the erroneous attempt endpoint, or certify a
+support-stable pose. Remaining angle comes from actual per-frame orientation
+and the target using the motion interpolator&#x27;s shortest-rotation convention.
+The arc stops within 0.5 degrees; this rendering cutoff is not a completion predicate.
+Compound orientation is not a prescribed axis-by-axis motion path.
+
+An assembly-center axis can translate with a carried model; it is not a fixed
+joint pivot. Checked articulation uses its recorded joint pivot/axis. Ordinary
+attached-brick correction still requires removal where the connection demands it.
+`rotate_in_hand` shows its requested signed angle and world axis; clearance/lift
+does not yield an automatic final-position claim. `reorient_model` can use its
+explicit intended displacement and the same remaining-orientation view.
+
+For authored rotation annotations, `geometry.show_axis` enables the pivot/axis,
+`geometry.remaining_to_target` requires a part plus actual and target poses,
+and `render.rotation_inset` enables the independent axis view when target geometry
+is available. Short arc segments no longer suppress the arrowhead. Behind-camera,
+off-screen, tiny/edge-on and unavailable-inset cases retain explicit evidence.
+
+The [semantic audit](../../report/drafts/visual-guidance/data/gallery/semantic_guidance_audit.json)
+joins every live action and scenario to its builder question, required state,
+correction, support level and demonstration. Scenario context remains authored;
+automatic mistake recognition and human comprehension are not claimed.
+
+## Python API
+
+```python
+from legosim import Sim
+
+# Use your existing task, scene and explicitly chosen action sequence.
+sim = Sim(plan, state_mode=&quot;coherent&quot;, physics_version=&quot;bullet_v1&quot;)
+sim.register_visual_guidance_references([
+    {&quot;id&quot;: &quot;correct-placement&quot;, &quot;action&quot;: &quot;place&quot;,
+     &quot;params&quot;: {&quot;pid&quot;: &quot;upper&quot;, &quot;T&quot;: desired_pose.tolist(), &quot;within&quot;: [&quot;base&quot;]}}
+])
+sim.add_visual_guidance(
+    id=&quot;place-upper&quot;,
+    at={&quot;action&quot;: &quot;place-upper&quot;},
+    until={&quot;predicate&quot;: &quot;part_correct&quot;, &quot;part&quot;: &quot;upper&quot;},
+    target={&quot;source&quot;: &quot;reference_action&quot;, &quot;action&quot;: &quot;correct-placement&quot;, &quot;anchor&quot;: &quot;base&quot;},
+    annotations=[
+        {&quot;primitive&quot;: &quot;pose&quot;, &quot;meaning&quot;: &quot;desired_configuration&quot;,
+         &quot;geometry&quot;: {&quot;part&quot;: &quot;upper&quot;},
+         &quot;render&quot;: {&quot;style&quot;: &quot;ghost_object&quot;, &quot;opacity&quot;: 0.28, &quot;occlusion&quot;: &quot;xray&quot;}},
+        {&quot;primitive&quot;: &quot;point&quot;, &quot;meaning&quot;: &quot;receiving_connector&quot;,
+         &quot;geometry&quot;: {&quot;part&quot;: &quot;base&quot;, &quot;connector&quot;: [&quot;top&quot;, 0, 0]},
+         &quot;render&quot;: {&quot;style&quot;: &quot;ring&quot;}}
+    ])
+
+# A revision changes future delivery; the previous specification stays recorded.
+sim.update_visual_guidance(&quot;place-upper&quot;, {
+    &quot;annotations&quot;: [{&quot;primitive&quot;: &quot;pose&quot;, &quot;geometry&quot;: {&quot;part&quot;: &quot;upper&quot;},
+                     &quot;render&quot;: {&quot;style&quot;: &quot;target_outline&quot;}}]
+}, at={&quot;action&quot;: &quot;place-upper&quot;, &quot;stage&quot;: &quot;alignment&quot;})
+
+# These are still explicit physical actions, independent of the overlays.
+sim.execute({&quot;id&quot;: &quot;pick-upper&quot;, &quot;action&quot;: &quot;pick&quot;, &quot;params&quot;: {&quot;pid&quot;: &quot;upper&quot;}})
+sim.execute({&quot;id&quot;: &quot;place-upper&quot;, &quot;action&quot;: &quot;place&quot;,
+             &quot;params&quot;: {&quot;pid&quot;: &quot;upper&quot;, &quot;T&quot;: desired_pose.tolist(), &quot;within&quot;: [&quot;base&quot;]}})
+sim.cancel_visual_guidance(&quot;place-upper&quot;, reason=&quot;caller dismissed&quot;)
+sim.save(&quot;out/my-guided-episode&quot;)
+```
+
+The complete runnable [Python example](../../examples/visual_guidance/placement/api_example.py)
+initializes the task and base. `add_visual_guidance` accepts one event dictionary
+or keyword fields. `update_visual_guidance` accepts a changes dictionary or
+keyword fields. Supported changes are `annotations`, `target`, `until`,
+`purpose`, `source`, `description` and `action_guidance`; identity and initial activation stay fixed.
+`cancel_visual_guidance(id, at=..., reason=...)` records cancellation. Reusing a
+cancelled ID is rejected; add a new event instead.
+
+Omitting `at` on a Python add/update/cancel uses the current attempted-action
+boundary. An omitted `until` spans an action/attempt when activation is its
+`before` boundary; other activations default to 1.5 seconds. Explicit goal
+predicates are preferable when the cue spans several actions.
+
+`sim.visual_guidance()` returns the copied authoring history, not a claim of
+rendered delivery. `sim.resolve_visual_guidance_target(specification)` resolves
+geometry without editing the active world. A registered `recovery_action`
+request is previewed in an isolated, verified replay; accepted engine geometry
+still needs motion/contact validation. `sim.export_visual_guidance(output)`
+binds the history to `output/timeline.json` when present. Without a timeline,
+events remain recorded with `no_generated_timeline`.
+
+## Equivalent episode JSON
+
+Both episode input versions accept a `visual_guidance` block and action `id`
+fields. An omitted action ID becomes `action_000000`, etc. The runner registers
+the unmodified reference recipe before executing scenario substitutions.
+
+```json
+{
+  &quot;visual_guidance&quot;: {
+    &quot;schema_version&quot;: 1,
+    &quot;events&quot;: [{
+      &quot;id&quot;: &quot;placement&quot;,
+      &quot;purpose&quot;: &quot;instruct&quot;,
+      &quot;at&quot;: {&quot;action&quot;: &quot;place-yellow&quot;},
+      &quot;until&quot;: {&quot;predicate&quot;: &quot;part_correct&quot;, &quot;part&quot;: &quot;p002&quot;},
+      &quot;target&quot;: {&quot;source&quot;: &quot;task&quot;, &quot;part&quot;: &quot;p002&quot;, &quot;anchor&quot;: &quot;p001&quot;},
+      &quot;annotations&quot;: [{
+        &quot;primitive&quot;: &quot;pose&quot;,
+        &quot;meaning&quot;: &quot;desired_configuration&quot;,
+        &quot;geometry&quot;: {&quot;part&quot;: &quot;p002&quot;},
+        &quot;render&quot;: {&quot;style&quot;: &quot;ghost_object&quot;, &quot;opacity&quot;: 0.28, &quot;occlusion&quot;: &quot;xray&quot;}
+      }]
+    }],
+    &quot;operations&quot;: [{
+      &quot;op&quot;: &quot;update&quot;, &quot;id&quot;: &quot;placement&quot;,
+      &quot;at&quot;: {&quot;action&quot;: &quot;place-yellow&quot;, &quot;stage&quot;: &quot;alignment&quot;},
+      &quot;changes&quot;: {&quot;annotations&quot;: [{
+        &quot;primitive&quot;: &quot;pose&quot;, &quot;geometry&quot;: {&quot;part&quot;: &quot;p002&quot;},
+        &quot;render&quot;: {&quot;style&quot;: &quot;target_outline&quot;}
+      }]}
+    }, {
+      &quot;op&quot;: &quot;cancel&quot;, &quot;id&quot;: &quot;placement&quot;,
+      &quot;at&quot;: {&quot;action&quot;: &quot;place-yellow&quot;, &quot;phase&quot;: &quot;after&quot;},
+      &quot;reason&quot;: &quot;end of authored demonstration&quot;
+    }]
+  }
+}
+```
+
+`events` is a shorthand for initial additions; `operations` also supports
+`{&quot;op&quot;:&quot;add&quot;,&quot;event&quot;:{...}}`. Additional intended or recovery actions can be
+registered in `references` as `{id, action, params, provenance?}`. Reference
+poses must already be numeric; the runner resolves normal episode `goal_pose`
+values before registering its recipe. IDs are immutable within the reference
+registry. The [JSON Schema](../../schemas/visual_guidance.schema.json) describes
+structure; runtime validation also checks finite coordinates, rigid transforms,
+action parameters, lifecycle ordering and reference-image hashes.
+
+## Meaning, geometry and appearance
+
+`purpose` is `instruct`, `explain` or `recover`. Each annotation has a primitive,
+an optional semantic `meaning`, geometry, and an independent `render` style.
+One event can contain up to 32 annotations; use a few at once for readability.
+
+| Primitive | Geometry | Rendering |
+|---|---|---|
+| `point` | Part centre, connector address, part-local point, world `xyz`, image `xy` | `ring`, `target`, `crosshair` |
+| `region` | `part`, part-local `surface` polygon, image `polygon`, `mask_ref` | `outline`, `highlight` |
+| `relation` | `correspondence`, `alignment`, `distance`; explicit `from`/`to` or resolved connector pair | Matching markers and connecting/alignment lines |
+| `motion` | `translation` with endpoints, `rotation` with centre/axis/angle | `arrow`, `rotation_arc` |
+| `pose` | Object `pose3d`, planar `pose2d`, named `target_keypoints`, non-world `item_reference` | `ghost_object`, `target_outline`, `pose_axes`, `keypoint_targets`, `reference_card` |
+
+For a native 3D point use `{&quot;part&quot;:&quot;p002&quot;,&quot;connector&quot;:[&quot;top&quot;,0,0]}` or
+`{&quot;part&quot;:&quot;p002&quot;,&quot;local&quot;:[0,-2,0],&quot;units&quot;:&quot;LDU&quot;}`. `pose:&quot;target&quot;`
+selects the resolved desired pose; default point/region geometry follows the
+actual object. A pose primitive defaults to the target. Object references need
+no screen-coordinate calculation. Surfaces are explicit sparse contact regions;
+they do not prescribe individual finger joints.
+
+`target_keypoints` is a named mapping of these point descriptors, either in
+`geometry.points` or `target.keypoints`. Examples include a tool tip, two studs,
+or corners of a subassembly. They are object landmarks, not a hand skeleton.
+
+`pose2d` requires `xy`, `theta_degrees`, `size` and `image`. It is a planar
+rectangle/orientation cue. It cannot represent a perspective 3D brick or an
+unordered landmark array. Perspective ghosts use a 4×4 `pose3d` and the actual
+per-frame camera. Pose axes describe **render-local x/y/z**, in metres.
+
+3D geometry uses native LDraw axes (`-y` up, 0.0004 metres/LDU) by default.
+Explicit metre coordinates use render axes (`z` up). A metre `local` vector is
+in the part&#x27;s render-local axes. `pose3d` requires `units` and
+`frame:&quot;world&quot;|&quot;part&quot;`; part-relative transforms require `anchor`.
+Native/render conversion reuses `geometry.transforms`, and projection reuses
+`annotations.visibility.project` (top-left image pixels).
+
+Image geometry must identify `{frame, resolution, image_sha256, policy}`.
+`reference_only` draws on exactly that raw frame. `screen_fixed` keeps the
+same pixel coordinates as the view changes. A changed reference hash or image
+resolution suppresses the annotation with a recorded reason. Image masks must
+reside inside the episode folder. They have no measured 3D depth.
+
+## Targets and correctness
+
+| Target source | Interpretation |
+|---|---|
+| `actual` | Track the observed object&#x27;s per-frame pose; never a success oracle |
+| `task` | Desired authored task geometry, optionally relative to the current receiving part |
+| `reference_action` | Immutable intended recipe action and connector geometry |
+| `predicted` | Supplied assistant pose/keypoints, preserved even when wrong |
+| `authored` | Explicit caller geometry; not relabelled as ground truth |
+| `recovery_action` | Accepted intermediate endpoint checked from the same current engine state; a refused/stale recovery has no feasible target |
+
+The current receiving assembly is re-read each rendered frame. A wrong
+scenario action cannot replace its intended reference. Recovery removal has
+its own intermediate target, separate from final intended placement. Geometry
+resolution does not execute the recovery in the original world.
+
+Every resolved target records source, provenance, coordinate frame, units,
+tolerances and symmetry policy. Defaults are 0.6 LDU translation and 1°
+rotation tolerance; optional symmetries must preserve mesh vertices and physical
+connectors. Printed decoration and instruction semantics require author review.
+Task targets establish correctness against the supplied model/recipe; the
+demonstration fixture is not a verified official LEGO manual.
+
+`part_correct` uses realized task progress. `connected_and_seated` also checks
+assembly membership and an optional receiving `anchor`. `held` and `released`
+use physical ownership. `target_satisfied` compares the resolved pose and
+connection state: it currently requires an assembled, seated subject and does
+not establish success for arbitrary keypoint-only or free-hand targets. Use
+explicit state predicates or interval endings for those actions. Animation
+completion, engine acceptance and projected pixel overlap are insufficient.
+
+## Action coverage and timing
+
+All registered public actions accept authored guidance, including refusals,
+retries and actions producing no frames. Query the live catalog with
+`Sim.visual_guidance_capabilities()` or
+`python -m legosim.cli.guidance capabilities`; no second action list determines
+eligibility. Automatic geometry is narrower: connector mates, explicit poses,
+subassembly transforms, rotation intent, gaze points or subject highlighting.
+A subject-only resolver does **not** supply a unique destination. Supply
+authored geometry when no spatial subject/destination is defined.
+
+`Sim.execute` returns an `attempt` reference for accepted and refused engine
+attempts (`null` for invalid API parameters, which are not engine attempts).
+Journal attempts have `attempt_000000` IDs, action IDs, `action_origin`,
+`step_id`, `scenario_id` and `reference_action_id`. Generated scenario/recovery
+actions use `&lt;scenario&gt;/&lt;origin&gt;/&lt;ordinal&gt;` IDs, scoped to the episode.
+Repeated action IDs require an explicit `occurrence` or unique `attempt`
+anchor. A retried attempt does not overwrite the earlier failure.
+
+Activation/endings can bind to `action`, `attempt`, `step`, a
+`scenario` plus `event`, an attempted-action `boundary`, `frame` or `time_s`.
+Action phases are `before`, `after` and `commit`. State activation can wait for
+`held`, `released`, `part_correct` or `connected_and_seated`. Endings also
+accept `duration_s` and `target_satisfied`. An `offset_s` shifts an explicit
+boundary; time values round up to the first eligible frame.
+
+Connector-based placement records explicit `transport`, `alignment`, `insertion`
+and `release` markers in motion control flow. Illustrative placement uses
+`final_approach` without claiming validated insertion. `at:{action,stage:&quot;alignment&quot;}` uses the
+markers. Unsupported stages remain undelivered; caption text and caption-derived
+phases never become authoritative triggers. Start a placement cue at the action
+boundary to show it while held, before alignment/insertion. This is an authored
+policy, not automatic detection of help need or optimal timing.
+
+Intervals are `[start_frame, end_frame_exclusive)` at the bound timeline FPS.
+Goal completion becomes effective at realized commit frames; the completing
+frame is retained. Update and cancellation cut future delivery while preserving
+prior revisions. Step/scenario anchors provide reachable boundaries for omitted
+goals and spans across multiple actions. A refusal has no animation of its own:
+an action-sized cue has zero display frames; an explicitly authored duration at
+that boundary can use subsequent footage. The refusal demonstration shows both.
+
+Compilation records scheduled intervals. Rendering replaces `display_intervals`
+with measured frames containing overlay pixels, retaining `scheduled_intervals`.
+Reasons include omitted/unreached action, ambiguous reference, unavailable target,
+missing stage, preparation outside the render checkpoint, cancellation, zero-frame
+attempt, missing scene depth, changed reference image, occlusion and off-screen
+geometry. Later recovery cannot retroactively make an earlier frame successful.
+
+## Mistakes and feasible recovery
+
+| Situation | Useful authored annotations | Recovery constraint |
+|---|---|---|
+| Wrong part | Highlight selected part and required replacement as separate actual objects | Remove the wrong part if attached, then acquire replacement |
+| Wrong position/orientation | Actual error outline plus intended ghost/connector pair | Remove before repositioning a connected brick |
+| Not seated | Connector gap and a sparse pressing/contact marker | Press along a checked joint axis; no lateral/angular repair implied |
+| Missed grasp/drop | Highlight actual current part location | Reacquire only when accessible; location follows realized state |
+| Refusal/obstruction | Highlight obstruction, occupied part or unmet prerequisite | Explain refusal; no accepted motion or successful task implied |
+| Skipped step | Show the omitted goal using step/scenario boundary | Do not bind to an omitted action&#x27;s nonexistent frames |
+| Failed recovery | Preserve the recovery attempt, error and unsatisfied predicate | New recovery needs a new state/feasibility check |
+
+Automatic recovery translation is suppressed for attached subjects unless it
+is a checked feasible intermediate. Rotation of an attached brick is also
+suppressed. Authored/predicted specifications remain in the evaluation record
+with suppression reasons; they are never silently corrected to the desired
+target. Motion/contact validity remains a separate check even for an accepted
+engine recovery.
+
+## Rendering, exports and reproduction
+
+```bash
+source env.local.sh
+.venv/bin/python tools/diagnostics/visual_guidance_demo.py prepare
+.venv/bin/python tools/diagnostics/visual_guidance_demo.py run --case placement --out-root out/visual_guidance/reproduction
+```
+
+Use a fresh output root. `BPY_PYTHON` must identify the installed Blender Python
+environment; character, LDraw and shadow assets remain external. See the
+[demonstration inputs](../../examples/visual_guidance/placement/README.md). To render an
+already compiled episode&#x27;s overlays:
+
+```bash
+.venv/bin/python -m legosim.cli.guidance compile out/my-episode
+.venv/bin/python -m legosim.cli.guidance render out/my-episode --encode
+```
+
+For fixed-video annotation, `compile --guidance annotations.json` accepts the
+same standalone block and saves a separate `guidance_authoring_record.json`.
+It does not overwrite the original physical journal. Existing footage must
+include actual object/camera observations. `scene_depth` requires a depth pass;
+old footage lacking it can use explicit `xray` cues.
+
+| Artifact | Boundary |
+|---|---|
+| `frames/`, `raw_video.mp4`, original observations | Raw model observation/media; unchanged by compositing |
+| `assistant_visual_guidance.json` | Caller-authored/predicted output specifications and delivery; no evaluator state |
+| `visual_guidance.json` | Full lifecycle, attempted actions, binding and evaluator completion records |
+| `visual_guidance_reference.json` | Evaluator-only targets and realized states |
+| `guided_frames/`, `guided_video.mp4` | Separate composited presentation; excluded from causal raw training inputs |
+| `guidance_render.json` | Per-frame projected coordinates, visibility, pixel counts, input/code hashes and limitations |
+
+Re-exporting guidance can replace the guided presentation after a revision or
+cancellation. Encoding finishes a new video before replacing the previous
+guided video. Its metadata explicitly marks `annotations_included` and
+`visual_guidance_included` as true, even when external caption bars are disabled.
+Raw media and its metadata remain separate. Raw-render and compositor source
+inventories bind their respective passes independently.
+
+Ghosts and outlines come from actual target triangles, not boxes. Points, lines
+and axes are lightweight overlays. `xray` draws through occluders at the selected
+opacity; `scene_depth` tests against an optional rendered scene Z buffer, including
+the human hands. Off-screen and behind-camera targets do not paint pixels. Tiny
+connections get a minimum marker size, not enlarged physical geometry. Single-
+sample silhouette/depth edges are approximate; translucent material occlusion,
+subpixel connections and non-planar image warps are not certified.
+
+The training bundle retains raw video as sample input, packages sanitized
+guidance as outputs, guided video as presentation, and detailed target/completion
+records under `evidence/`. No guidance action invokes builder gestures.
+
+Run the feature checks with:
+
+```bash
+source env.local.sh
+.venv/bin/python -m pytest -q tests/unit/test_visual_guidance.py tests/unit/test_guidance_rotation.py tests/integration/test_visual_guidance.py tests/integration/test_action_guidance.py tests/integration/test_guidance_semantics.py
+```
+
+The coverage matrix distinguishes authored attachment, automatic targets, actual
+engine checks and rendered human evidence. Universal attachment tests are not
+complete success-path or rendering coverage across the action catalog.
+
+## Expanded demonstration gallery
+
+The [unpublished gallery](../../report/drafts/visual-guidance/index.html)
+has an item inventory, independently playable raw/guided/comparison clips,
+filters and a complete coverage matrix. Its machine-readable
+[inventory](../../report/drafts/visual-guidance/data/gallery/inventory.json)
+separates inventory items, executed source episodes, clip files and validation
+status. A raw/guided pair counts once. Several clips may deliberately share a
+physical execution while demonstrating different annotations or lifecycle cases.
+The original four-demonstration study remains under `methods.html`, labelled
+historical and excluded from the expanded gallery&#x27;s counts.
+
+```bash
+source env.local.sh
+.venv/bin/python tools/diagnostics/visual_guidance_gallery.py inventory
+.venv/bin/python tools/diagnostics/visual_guidance_gallery.py prepare
+.venv/bin/python tools/diagnostics/visual_guidance_gallery.py run-new
+.venv/bin/python tools/diagnostics/visual_guidance_gallery.py render --workers 2
+.venv/bin/python -m tools.diagnostics.guidance_gallery.contact_review
+.venv/bin/python tools/diagnostics/visual_guidance_gallery.py verify
+.venv/bin/python -m tools.diagnostics.guidance_gallery.inspection
+.venv/bin/python tools/diagnostics/visual_guidance_gallery.py build
+node tools/diagnostics/visual_guidance_gallery_browser.cjs
+```
+
+Use `render --item action--pick --force` for one clip. The work directory
+defaults to `out/visual_guidance/expanded`; set `LEGOSIM_GUIDANCE_GALLERY_OUT`
+before invoking the process to use a fresh directory. `run-new --case
+scenario_drop` reproduces one new human execution. The report&#x27;s existing
+historical sources are read-only: the importer verifies engine replay, preserves
+original renderer/input hashes and copies evidence into the work directory.
+Legacy action IDs are imported only from matching recorded actions/scenario
+events. A legacy `notice` trace&#x27;s `-` placeholder is explicitly recorded when
+its matching verified journal says `OK`; other result mismatches are rejected.
+
+Every item includes its exact guidance block, original execution input,
+Python entry point, source evidence, target provenance and actual intervals.
+The source bundle keeps `source_interaction_record.json` separate from the
+journal with imported identity metadata. `guidance_authoring_record.json`
+adds authoring history without changing physical requests, results or state
+hashes. Assistant output and evaluator/reference targets remain separate files.
+Recomposition does not re-execute actions in the recorded world.
+
+The gallery compositor uses the production `Overlay` implementation on just
+the selected source interval. It retains source frame numbers and cameras;
+`clip_frame = source_frame - start_frame`, without interpolation or retiming.
+`guidance_render.json` marks all frames outside that excerpt unrendered, and
+guided-observation metadata declares partial source coverage. Measured display
+intervals cover only the excerpt; `scheduled_intervals` retain the original
+authoring schedule. A zero-frame attempt retains its undelivered event even
+when a separate explanation is displayed at the following reachable boundary.
+
+Each source&#x27;s motion and human review remain independent of overlay checks.
+Some scenarios are intentionally unresolved or blocked. Unsupported support
+and manipulation scenarios have explanatory human context footage, not invented
+physical success. Parameterless `set_down_model` needs authored targets, and
+the separator example uses a legacy proxy: automatic tool tracking and real
+96874 socket-removal motion are not established by those clips.
+
+Verification decodes every media frame, checks source/clip interval mappings,
+compares the physical journals, and verifies all raw-input hashes. The excerpt
+adapter is compared with complete production exports on real point/ghost
+observations. Independent Blender projection probes check selected target
+silhouettes and landmarks. Desktop/mobile checks play and seek every available
+raw, guided and comparison video. None of these checks certifies hand contact,
+arbitrary primitive combinations or automatic detection of when help is needed.
+
+Repeated verification can reuse a file&#x27;s complete decode measurement only when
+both its video-byte hash and decoder hash match. The receipt reports reuse
+separately; changed media is decoded again. Sample sheets contain three encoded
+frames per clip, and the visual-review receipt binds the reviewed video hashes.
+Those samples do not constitute continuous-motion inspection. The browser
+checker requires Playwright and Chromium; `--smoke` checks only a preview subset
+and must not replace the complete desktop/mobile pass.
+
+The contact-fitting trial compares original and accurate diagnostic fitting on
+the same authored placement, preserving engine and per-frame object evidence.
+Its extrema, failed/unevaluated checks and exact inputs remain available even
+when the fitting change does not establish valid contact. Interrupted raw
+render attempts are archived before a full rerender; they are not promoted to
+complete source observations.
+</pre></main></body></html>
