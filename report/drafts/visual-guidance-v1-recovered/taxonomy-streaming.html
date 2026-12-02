@@ -138,8 +138,27 @@ video { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; backgrou
 .primary-link { display: inline-block; border: 0; background: #14594f; color: white; border-radius: .35rem; font-weight: 610; padding: .55rem .95rem; text-decoration: none; }
 .primary-link:hover { background: #10483f; color: white; }
 .viewer-invite .primary-link { margin-top: .7rem; }
+.training-guide { border-top: 2px solid #30665c; padding-block: 2.65rem 3rem; }
+.training-guide h3 { margin: 1.8rem 0 .55rem; scroll-margin-top: 1rem; }
+.training-guide p, .training-outputs dd { max-width: 82ch; }
+.training-question { margin-top: .7rem; font-size: 1.08rem; color: var(--secondary); }
+.training-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: clamp(1.4rem, 3vw, 2.8rem); margin-block: 1.25rem; }
+.training-inputs table { width: 100%; border-collapse: collapse; text-align: left; font-size: .94rem; }
+.training-inputs caption { text-align: left; font-weight: 670; font-size: 1.08rem; padding-bottom: .4rem; }
+.training-inputs th, .training-inputs td { padding: .5rem .65rem; vertical-align: top; border-bottom: 1px solid var(--line); }
+.training-inputs thead { background: var(--tint); }
+.training-inputs tbody th { width: 32%; font-weight: 600; }
+.training-outputs { margin-block: 1.3rem .8rem; }
+.training-outputs dt { margin-top: .8rem; font-weight: 670; }
+.training-outputs dd { margin: .2rem 0 0; }
+.training-code { max-width: 82ch; margin-top: .9rem; }
+.training-code summary { width: fit-content; font-weight: 620; color: var(--accent); }
+.training-code p { margin-top: .45rem; }
+.training-code pre { overflow-x: auto; padding: .75rem 1rem; background: var(--white); border: 1px solid var(--line); border-radius: .35rem; font-size: .88rem; }
+.training-links { display: flex; flex-wrap: wrap; gap: .2rem 1rem; margin-top: .65rem; font-size: .9rem; }
+.training-links a:not([href]) { display: none; }
 .viewer-check { display: none; padding-block: 2rem; }
-.review-mode .intro, .review-mode .gallery, .review-mode .demo, .review-mode .topbar nav { display: none; }
+.review-mode .intro, .review-mode .gallery, .review-mode .demo, .review-mode .training-guide, .review-mode .topbar nav { display: none; }
 .review-mode .viewer-check { display: block; }
 .viewer-check h1 { margin: 1rem 0 .6rem; }
 .viewer-check > p { color: var(--secondary); max-width: 62ch; }
@@ -153,11 +172,12 @@ footer { justify-content: flex-start; flex-wrap: wrap; border-top: 1px solid var
   .gallery { grid-template-columns: minmax(11rem,.63fr) minmax(0,1.5fr); gap: 1.1rem; }
   .demo-grid { grid-template-columns: 1.4fr 1fr; gap: .8rem; }
   .decision-panel { padding: 1rem; }
+  .training-inputs { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
   .wrap { width: calc(100% - 2rem); }
   .topbar { min-height: 3.6rem; flex-wrap: wrap; gap: .15rem .8rem; padding-block: .55rem; }
-  .topbar nav { gap: .8rem; }
+  .topbar nav { flex-wrap: wrap; gap: .25rem .8rem; }
   .topbar a { font-size: .86rem; }
   .gallery, .demo-grid, .method, .review-layout { grid-template-columns: 1fr; }
   .gallery { gap: 1rem; padding-block: 1.2rem 1.8rem; }
@@ -174,7 +194,7 @@ footer { justify-content: flex-start; flex-wrap: wrap; border-top: 1px solid var
   .instruction-strip { grid-template-columns: 4.8rem 1fr; gap: .5rem; min-height: 4.35rem; }
   .instruction-strip span { font-size: 1rem; }
   .frame-bar { padding-inline: .65rem; }
-  .demo { padding-block: 1.65rem 2rem; }
+  .demo, .training-guide { padding-block: 1.65rem 2rem; }
   .demo-heading { grid-template-columns: 1fr; gap: .6rem; }
   .method, .review-layout { gap: 1.35rem; }
 }
@@ -184,7 +204,7 @@ footer { justify-content: flex-start; flex-wrap: wrap; border-top: 1px solid var
 <body>
   <header class="site-header">
     <div class="wrap topbar"><a class="brand" href="index.html">LegoSim <span>/</span> Visual guidance</a>
-      <nav aria-label="Report navigation"><a href="taxonomy-videos.html">Original taxonomy</a><a href="#bonsai">Bonsai demo</a></nav>
+      <nav aria-label="Report navigation"><a href="taxonomy-videos.html">Original taxonomy</a><a href="#bonsai">Bonsai demo</a><a href="#model-training">Model training</a></nav>
     </div>
   </header>
   <main class="wrap">
@@ -381,7 +401,7 @@ footer { justify-content: flex-start; flex-wrap: wrap; border-top: 1px solid var
       </span></div>
       <p class="film-desc">Follow the trajectory from yellow to red. The outlines along the route show how the brick turns before it lowers onto the target. As the brick advances, only the remaining route is drawn.</p>
       <div class="film-links"><a href="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/e8a5c2427f41e74b7a662956045d3e8520ce083cbea25e2d278bb7e97b795be5.mp4#t=0.8,3.3">Placement source</a>
-      <a data-local-log>Frame log</a></div>
+      <a data-local-log>Frame log</a><a href="#trajectory-example">How the trajectory is calculated</a></div>
     </article>
 
     <article class="film" id="ghost-brick" data-first="0" data-last="34" data-fps="10" data-poster-frame="0" aria-labelledby="ghost-brick-title">
@@ -478,6 +498,65 @@ footer { justify-content: flex-start; flex-wrap: wrap; border-top: 1px solid var
         <div class="viewer-invite"><h3>Compare with a viewer</h3><p>Each viewer sees the same early frames with one randomly assigned guide. The clips use spatial marks alone so viewers can identify the piece and destination from the footage.</p>
           <a class="primary-link" href="?review=1#viewer-check">Open the blind viewer check</a></div>
       </div>
+    </section>
+    <section id="model-training" class="training-guide" aria-labelledby="training-title">
+      <h2 id="training-title">Training a streaming guidance model</h2>
+      <p class="training-question">For each visual guidance cue, what do we provide once, what must be observed by frame <var>t</var>, what should the trained model predict, and what does our existing code compute and draw? Can it produce that output with the video stopped at frame <var>t</var>?</p>
+
+      <h3 id="trajectory-example">How the yellow brick’s trajectory is calculated</h3>
+      <p>In “Move and turn along the route,” the assembly step specifies where yellow should sit on red. The current poses locate the two bricks. A rule chosen for this open placement tells the program how to get from one pose to the other.</p>
+      <div class="training-inputs">
+        <table>
+          <caption>Given once</caption>
+          <thead><tr><th scope="col">Trajectory input</th><th scope="col">Source at deployment</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Brick geometry</th><td>Use the named part’s CAD geometry. The gallery encodes the footprint and long axis of an unprinted 2×4 brick.</td></tr>
+            <tr><th scope="row">Intended seat</th><td>The assembly instruction specifies yellow’s final position and orientation in red’s local coordinates.</td></tr>
+            <tr><th scope="row">Approach rule</th><td>The task author selects the clearance and maneuver. Here yellow lifts to at least 18 mm above its seated height, travels across while turning, then lowers along the studs.</td></tr>
+            <tr><th scope="row">Camera calibration</th><td>The calibrated camera supplies its intrinsics. The video stream supplies its image dimensions. Both can be reused while fixed.</td></tr>
+          </tbody>
+        </table>
+        <table>
+          <caption>Observed each frame</caption>
+          <thead><tr><th scope="col">Scene input</th><th scope="col">Source at deployment</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Brick poses</th><td>An object tracker estimates the moving brick and receiver in a common coordinate system.</td></tr>
+            <tr><th scope="row">Camera pose</th><td>A camera tracker supplies the pose at exposure time for a moving camera. A fixed mount can use a single calibrated pose.</td></tr>
+            <tr><th scope="row">RGB image</th><td>The camera supplies the image on which the program draws the guidance.</td></tr>
+            <tr><th scope="row">Visibility</th><td>Depth aligned to the image, or a visibility mask, indicates which studs and surfaces are covered.</td></tr>
+            <tr><th scope="row">Grip and contact</th><td>A hand–object tracker or contact sensor supplies evidence of pickup and release.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>LegoSim supplies exact brick poses and grip and contact measurements for these recordings. For each training input, ask “Where will this come from at deployment?” Simulator measurements available only during training can serve as supervision for a tracker or model.</p>
+
+      <dl class="training-outputs">
+        <dt>Predicted by the model</dt>
+        <dd>A cue-selection model would decide whether to show guidance, which cue to use, and which part or feature to mark when the task leaves that choice open.</dd>
+        <dt>Computed by the program</dt>
+        <dd>At each frame the program combines red’s observed pose with the stored seat to obtain yellow’s target pose in world coordinates. For an active trajectory cue, <code>decision()</code> returns the remaining waypoints in metres and the brick outlines projected into the current image. <code>paint()</code> draws the result on the RGB frame.</dd>
+      </dl>
+      <p>When the input ended at frame 8, the program reproduced the recorded waypoints, outlines, and overlay pixels. At that frame, the seated height of 19.2 mm plus the specified 18 mm clearance gives a carry height of 37.2 mm.</p>
+      <details class="training-code">
+        <summary>Run the frame 8 example in Python</summary>
+        <p>Run from the repository root with the gallery data available. For a continuous stream, keep the same <code>memory</code> dictionary across calls for this cue.</p>
+        <pre tabindex="0" aria-label="Python trajectory example"><code>from tools.diagnostics.streaming_guidance.taxonomy import (
+    CameraStream, DEPTH, decision, paint,
+)
+
+(frame,) = CameraStream("placement", DEPTH).prefix(8, 8)
+memory = {}
+cue = decision("motion-pose-sequence-2d", frame, memory)
+if cue["active"]:
+    waypoints_m = cue["geometry"]["path_world_m"]
+    footprints = cue["geometry"]["footprints"]
+guided_rgb = paint("motion-pose-sequence-2d", frame, cue)</code></pre>
+      </details>
+      <p class="training-links"><a>Cue function</a><a>Trajectory calculation</a><a data-local-log>Trajectory frame log</a></p>
+
+      <h3>What the recordings supervise</h3>
+      <p>Each of the 18 gallery cards starts with a preselected cue type. Its log records when that cue activates, its instruction, and the geometry it draws. In the Bonsai demo, a rule-based selector chooses a cue at each frame. Its log records that choice, including <code>none</code>. To train a model to choose guidance as a video unfolds, collect that choice across assembly tasks and pair it with the task and observations available by the decision frame.</p>
+      <p class="training-links"><a href="#bonsai">Inspect the Bonsai selector</a><a>Bonsai decision log</a></p>
     </section>
     <section id="viewer-check" class="viewer-check" aria-labelledby="viewer-title">
       <a href="taxonomy-streaming.html#bonsai">Back to the gallery</a>
