@@ -176,7 +176,7 @@ video { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; backgrou
 .training-question { margin-top: .7rem; font-size: 1.08rem; color: var(--secondary); }
 .training-lead { margin-top: .55rem; }
 .training-jumps, .example-jumps { display: flex; flex-wrap: wrap; gap: .35rem 1.25rem; margin-block: .85rem 1rem; font-size: .95rem; }
-.featured-examples, .example-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.featured-examples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 .featured-example { display: flex; flex-direction: column; background: var(--white); border: 1px solid var(--line); border-radius: .6rem; overflow: hidden; color: var(--ink); text-decoration: none; }
 .featured-example:hover { border-color: var(--accent); }
 .featured-example img, .cue-example img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; }
@@ -188,20 +188,33 @@ video { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; backgrou
 .shared-inputs dl, .example-content dl { margin: .75rem 0; }
 .shared-inputs dt, .example-content dt { font-weight: 660; }
 .shared-inputs dd, .example-content dd { margin: 0 0 .62rem; }
-.example-jumps { display: none; }
-.example-groups { align-items: start; margin-top: 1.15rem; }
+.example-groups { display: grid; gap: 1rem; margin-top: 1.15rem; }
 .example-group { min-width: 0; background: var(--white); border: 1px solid var(--line); border-radius: .55rem; padding: .85rem 1rem .35rem; scroll-margin-top: .8rem; }
 .example-group h4 { margin: 0 0 .8rem; font-size: 1.05rem; line-height: 1.3; }
 .example-group h4 span { display: block; font-size: .85rem; font-weight: 550; color: var(--secondary); margin-bottom: .2rem; }
 .cue-example { border-top: 1px solid var(--line); scroll-margin-top: .85rem; }
 .cue-example > summary { padding: .58rem 0; color: var(--accent); font-weight: 610; }
+.cue-example > summary code { color: var(--ink); overflow-wrap: anywhere; }
+.cue-example > summary span { display: inline-block; padding-inline-start: .55rem; font-weight: 460; }
 .cue-example[open] > summary { color: var(--ink); }
-.example-content { padding-bottom: .8rem; font-size: .94rem; }
-.example-content figure { margin: 0; }
+.example-content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: clamp(1.1rem, 3vw, 2.5rem); padding: .35rem 0 1.4rem; }
+.api-spec, .api-worked { min-width: 0; }
+.example-content h5 { margin: 1.1rem 0 .35rem; font-size: 1.04rem; }
+.example-content h5:first-child { margin-top: 0; }
+.example-content h5 small { color: var(--secondary); font-size: .86rem; margin-inline-start: .3rem; font-weight: 500; }
+.example-content p { margin: .4rem 0 .65rem; }
+.example-content .code-label { margin: .55rem 0 .24rem; font-weight: 600; }
+.api-signature, .request-json { padding: .68rem .8rem; margin: .35rem 0; border: 1px solid var(--line); border-radius: .35rem; background: var(--tint); font-size: .86rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.argument-requirements { color: var(--secondary); font-size: .91rem; }
+.output-spec > summary { padding-block: .25rem; font-weight: 610; color: var(--accent); }
+.geometry-fields > div, .sample-values > div { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.4fr); gap: .65rem; align-items: baseline; padding: .36rem 0; border-top: 1px solid var(--line); }
+.example-content .geometry-fields dd, .example-content .sample-values dd { margin: 0; }
+.geometry-fields, .sample-values { font-size: .9rem; overflow-wrap: anywhere; }
+.inactive-rule strong, .rendered-overlay strong { display: block; }
+.example-content figure { margin: .75rem 0; max-width: 25rem; }
 .example-content figcaption { font-size: .86rem; margin-top: .3rem; color: var(--secondary); }
 .example-content .training-code pre { font-size: .79rem; }
 .frame-output pre { max-height: 18rem; overflow: auto; }
-.reuse-note { margin-top: 1.15rem; }
 .label-frames { margin-block: .7rem; padding-left: 1.3rem; }
 .label-frames li + li { margin-top: .2rem; }
 .training-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: clamp(1.4rem, 3vw, 2.8rem); margin-block: 1.25rem; }
@@ -235,7 +248,7 @@ footer { justify-content: flex-start; flex-wrap: wrap; border-top: 1px solid var
   .demo-grid { grid-template-columns: 1.4fr 1fr; gap: .8rem; }
   .decision-panel { padding: 1rem; }
   .training-inputs { grid-template-columns: 1fr; }
-  .example-groups { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .example-content { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {
   .wrap { width: calc(100% - 2rem); }
@@ -260,7 +273,8 @@ footer { justify-content: flex-start; flex-wrap: wrap; border-top: 1px solid var
   .demo, .training-guide { padding-block: 1.65rem 2rem; }
   .demo-heading { grid-template-columns: 1fr; gap: .6rem; }
   .method, .review-layout { gap: 1.35rem; }
-  .featured-examples, .example-groups { grid-template-columns: 1fr; gap: .65rem; }
+  .featured-examples { grid-template-columns: 1fr; gap: .65rem; }
+  .example-groups { gap: .65rem; }
   .featured-example { display: grid; grid-template-columns: minmax(5.3rem, 31%) 1fr; align-items: start; }
   .featured-example img { align-self: center; }
   .preview-copy { padding: .68rem .68rem .68rem .75rem; gap: .25rem; }
@@ -700,29 +714,66 @@ footer { justify-content: flex-start; flex-wrap: wrap; border-top: 1px solid var
           <span>The target pose and the approach clearance define a path with a 90° turn.</span><span class="preview-link">See frame 8 and its inputs <span aria-hidden="true">→</span></span></span></a></div>
 
       <h3 id="training-examples">Frame-level inputs and outputs for all 18 cues</h3>
-      <p>The 18 examples reuse four simulated assembly recordings. Each example passes a preset cue ID (<code>slug</code>) to <code>decision(slug, frame, memory)</code>. The function uses the current frame and state retained from earlier frames to return <code>active</code>, an instruction or status message in <code>reason</code>, and <code>geometry</code>. <code>paint(slug, frame, cue)</code> draws the overlay on the source RGB image.</p>
-      <p>Each card shows one active source frame. A record with <code>"active": false</code> means this particular cue is hidden. In the Bonsai demo, a rule-based selector chooses among all 18 cues and <code>none</code> at each frame. <a href="#recording-labels">Bonsai cue-selection labels</a></p>
-      <details class="shared-inputs"><summary>Input sources, units and coordinate frames</summary>
-        <dl><dt>Task specification</dt><dd>In these four recordings, the yellow 2×4 (<code>p002</code>) is the moving brick and the red 2×4 (<code>p001</code>) is the receiver. The step defines the target pose relative to red. CAD geometry supplies meshes and landmarks. The route examples also use an authored approach and clearance.</dd>
-        <dt>Camera calibration</dt><dd>LegoSim records the camera-to-world transform and projection matrix at each exposure. Image coordinates are (x, y) in the original 640 × 480 frame, measured in pixels from the top-left corner. The card images are enlarged crops.</dd>
-        <dt>Brick poses</dt><dd>Each frame supplies the current 3D pose of each brick. Composing red’s world pose with the stored target transform gives yellow’s intended world pose. The frame logs express world positions in metres.</dd>
-        <dt>Visibility and manipulation</dt><dd>Image-aligned scene depth identifies occluded features. Grip and contact records provide evidence of grasp, release and bracing. On a live camera these quantities would require a tracker or sensor. Simulator measurements can supervise training.</dd></dl>
+      <p>In the <strong>proposed model interface</strong>, the selector sends two fields at a source frame. <code>cue</code> identifies one of the 18 visual cues and <code>args</code> binds it to parts, features or a plan from the current step. The runtime attaches the source frame and timestamp. To clear the spatial overlay, send <code>{"cue":"none","args":{}}</code>.</p>
+      <p>The four recordings below demonstrate preset cue IDs. Each card pairs an example command with the existing function’s verified output for that frame. The Bonsai recording shows a rule-based selector choosing among the cues. <a href="#recording-labels">Bonsai selection labels</a></p>
+      <details class="shared-inputs" id="cue-frame-context"><summary>Shared frame context and command types</summary>
+        <dl>
+          <dt>Assembly instruction and CAD assets</dt><dd>The yellow 2×4 (<code>p002</code>) moves onto the red receiver (<code>p001</code>). <code>frame.instruction.relative</code> stores yellow’s seated pose relative to red. CAD supplies meshes and local features. The approach and recovery examples also have an authored plan available before playback.</dd>
+          <dt>Camera and tracking at frame <var>t</var></dt><dd><code>frame.index</code> identifies the exposure at 10 fps. <code>frame.rgb</code> is the unmarked camera image. <code>frame.camera</code> and <code>frame.projection</code> are its camera-to-world and projection matrices. <code>frame.scene_depth</code> gives image-aligned camera depth in metres. <code>frame.red</code> and <code>frame.yellow</code> are the current world-from-brick transforms. The gallery computes <code>frame.target = frame.red @ frame.instruction.relative</code>.</dd>
+          <dt>Hand observations and history</dt><dd><code>frame.row["grip"]</code> and <code>frame.row["contacts"]</code> provide per-hand grip, contact weight and contacted instance. The gallery considers yellow held when right-hand contact identifies <code>p002</code> with weight above 0.65. The <code>memory</code> dictionary carries evidence such as earlier closure or release through the current exposure. Live geometry requires calibration, tracking or sensing. A camera-only selector can train on the raw video prefix and step while the simulator supplies geometry for supervision.</dd>
+          <dt>References in the proposed command</dt><dd><code>PartId</code> is a tracked instance ID. A <code>PointRef</code>, <code>StudRef</code>, <code>AxisRef</code> or <code>SurfaceRef</code> is a string naming an instance or step feature. For example, <code>p001.stud.A</code> resolves to a stud center in red’s CAD frame and <code>p002.long_axis</code> resolves to the moving brick’s local +x direction. A <code>PoseRef</code> such as <code>step.seat</code> resolves to a target transform. <code>step.seat.origin</code> and <code>step.seat.long_axis</code> use that transform. <code>step.seat_footprint</code> is a <code>FootprintRef</code> on red. A <code>PlanRef</code> names an authored approach or recovery rule. The cards give each reference’s binding. In signatures, <code>[]</code> denotes an array and <code>?</code> marks an optional field.</dd>
+          <dt>Coordinates and units</dt><dd><code>Px2</code> is an (x, y) pair in the original 640 × 480 image, with the origin at the top left. The stills are crops. <code>Vec3</code> contains three numbers in the coordinate frame named for that field. <code>Pose4</code> is a 4 × 4 rigid transform with translation in metres. Angles are in degrees.</dd>
+          <dt>Mapping to the existing Python functions</dt><dd>Use <code>command["cue"]</code> as <code>slug</code> in <code>result = decision(slug, frame, memory)</code>. The gallery’s helpers already bind the example’s parts and features to this fixture. A general implementation must resolve the proposed <code>args</code> against its step and tracker. <code>paint(slug, frame, result)</code> returns the RGB image. The selector handles <code>none</code> by clearing the overlay before dispatch.</dd>
+          <dt>Activation and completion</dt><dd>A selected function returns <code>active</code> (boolean), <code>reason</code> (instruction or status string) and <code>geometry</code> (object). An inactive result has empty geometry and leaves the source image unmarked. All 18 functions clear the cue when the moving and target +z axes have a dot product above 0.999, lateral error is below 0.45 mm, absolute axial gap is below 0.16 mm and yaw error is below 1°. Each card lists its additional activation conditions.</dd>
+        </dl>
+      </details>
+      <details class="shared-inputs" id="plan-geometry-types"><summary>Nested types for paths, footprints and animated ghosts</summary>
+        <p><code>step.approach</code> binds to <code>TEACHING_PLAN</code> and <code>step.recovery</code> to <code>RECOVERY_PLAN</code>. The gallery’s <code>decision()</code> dispatch supplies these defaults. To map an omitted <code>plan</code> to a goal-only preview, call <code>planned_cue(slug, frame, memory, instruction=None)</code> explicitly and pass its result to <code>paint()</code>. A supplied plan can be passed through the same keyword.</p>
+        <dl>
+          <dt><code>ApproachPlan</code></dt><dd><code>clearance_m</code> (0.018 m above the seat), <code>horizontal_step_m</code> (0.042 m), <code>downward_step_m</code> (0.020 m) and <code>turn_step_deg</code> (42°) are numbers. <code>ghost_preview_frames</code> is an integer (6). <code>remove_incorrect_seat</code> is a boolean that is true for the recovery plan.</dd>
+          <dt><code>Leg</code></dt><dd><code>kind</code> is lift, carry or lower. <code>start_world_m</code> and <code>end_world_m</code> are Vec3 positions in world metres. <code>start_xy</code> and <code>end_xy</code> are their Px2 projections.</dd>
+          <dt><code>Footprint</code> and <code>IntermediateFootprint</code></dt><dd>A footprint contains <code>pose_world_m</code> (Pose4), <code>center_xy</code> (Px2), <code>polygon_xy</code> (four Px2 corners) and <code>long_axis_xy</code> (two Px2 endpoints). Each intermediate footprint adds <code>fraction_of_remaining_carry</code> (number from 0 to 1) and <code>signed_turn_from_observed_deg</code> (degrees).</dd>
+          <dt><code>TurnArc</code></dt><dd><code>signed_degrees</code> and <code>direction_in_view</code> give the signed rotation and its CW or CCW direction on screen. <code>symmetric_long_end</code> is +1 or −1. <code>pivot_world_m</code> (Vec3) and <code>radius_m</code> (number) locate the arc in world metres. <code>arc_world_m</code> and <code>arc_xy</code> contain 23 world points and their Px2 projections.</dd>
+          <dt><code>DirectionGlyph</code></dt><dd><code>verb</code> and <code>arrow_scale</code> are display strings. <code>leader_xy</code> has two Px2 endpoints, <code>tag_xy</code> is a Px2 label anchor, and <code>arrow_xy</code> contains two Px2 endpoints when the projection is legible or an empty array otherwise.</dd>
+        </dl>
       </details>
       <nav class="example-jumps" aria-label="Cue families"><a href="#examples-point">Point</a><a href="#examples-region">Region</a><a href="#examples-relation">Relation</a><a href="#examples-motion">Motion</a><a href="#examples-pose">Pose</a></nav>
       <div class="example-groups"><section class="example-group" id="examples-point">
         <h4><span>Point · 4 cues</span>Image location of a receiving stud</h4>
         
-          <details class="cue-example" id="example-point-ring" data-slug="point-ring" data-frame="8">
-            <summary>Ring on a stud</summary>
-            <div class="example-content"><figure>
-              <img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/27610134c46398af804683b78ddaf48e023507ccd9ebea57c3cee96983d5b2c4.jpg" width="400" height="250" loading="lazy" alt="Ring on a stud drawn on the builder’s camera image">
-              <figcaption>Placement · <a href="#point-ring-frame-8">Open frame 8 in the video</a></figcaption>
-            </figure>
-            <dl><dt>Task specification</dt><dd>The front-left stud center is at [-0.012, -0.004, 0.0016] m in the red brick’s local coordinates.</dd>
-            <dt>Observations through frame 8</dt><dd>The frame supplies the red brick pose, camera pose and scene depth. The stud center passes the depth test.</dd>
-            <dt>Preset cue and target</dt><dd><code>point-ring</code> · Front-left receiving stud on the red brick.</dd>
-            <dt>Computed geometry</dt><dd>Project the stud center into the source image. Its (x, y) coordinates are (108.1, 259.2) px.</dd>
-            <dt>Rendered overlay</dt><dd>Draw an open ring centered on that pixel position and label it “Front stud”.</dd></dl>
+      <details class="cue-example" id="example-point-ring" data-slug="point-ring" data-frame="8">
+        <summary><code>point-ring</code> <span>Ring on a stud</span></summary>
+        <div class="example-content">
+          <section class="api-spec" aria-label="Interface for point-ring">
+            <h5>Model command <small>Proposed</small></h5>
+            <p>Front-left receiving stud on the red brick.</p>
+            <pre class="api-signature" tabindex="0" aria-label="Typed command for point-ring"><code>{ cue: &quot;point-ring&quot;, args: { stud: StudRef } }</code></pre>
+            <p class="argument-requirements">All arguments are required.</p>
+            <p class="code-label">Command for frame 8 (JSON)</p>
+            <pre class="request-json" tabindex="0" aria-label="Model command for point-ring"><code>{
+  &quot;cue&quot;: &quot;point-ring&quot;,
+  &quot;args&quot;: {
+    &quot;stud&quot;: &quot;p001.stud.A&quot;
+  }
+}</code></pre>
+            <h5>Runtime inputs</h5>
+            <p>The front-left stud center is at [-0.012, -0.004, 0.0016] m in the red brick’s local coordinates.</p><p>Resolve A to the front-left stud on red. Transform its local center in metres with the receiver pose, project it with the exposure camera, and depth-test it against the scene.</p>
+            <h5>Function output</h5>
+            <p><code>decision()</code> calls <code>point()</code> to return <code>active</code>,
+            <code>reason</code> and <code>geometry</code>. <code>paint()</code> returns the guided RGB image.</p>
+            <details class="output-spec" open><summary>Geometry fields, types and units</summary><dl class="geometry-fields"><div><dt><code>part</code></dt><dd>string · receiver instance ID</dd></div><div><dt><code>stud_local_m</code></dt><dd>Vec3 · stud center in the receiver’s local frame, metres</dd></div><div><dt><code>center_px</code></dt><dd>Px2 · projected center in the source image</dd></div></dl></details>
+            <p class="inactive-rule"><strong>Inactive conditions</strong> The projected center falls outside the image, is behind the camera, or fails the 0.6 mm depth tolerance.
+              <a href="#cue-frame-context">Shared seat-completion test</a></p>
+          </section>
+          <section class="api-worked" aria-label="Worked example for point-ring">
+            <h5>Worked example · source frame 8</h5>
+            <figure><img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/27610134c46398af804683b78ddaf48e023507ccd9ebea57c3cee96983d5b2c4.jpg" width="400" height="250" loading="lazy" alt="Ring on a stud in the builder’s camera image">
+              <figcaption>Placement · 0.8 s ·
+                <a href="#point-ring-frame-8">Open frame 8 in the video</a></figcaption></figure>
+            <p>The frame supplies the red brick pose, camera pose and scene depth. The stud center passes the depth test.</p>
+            <dl class="sample-values" aria-label="Recorded geometry values"><div><dt><code>center_px</code></dt><dd><code>[108.125, 259.231]</code></dd></div></dl>
+            <p class="measurement">Project the stud center into the source image. Its (x, y) coordinates are (108.1, 259.2) px.</p>
+            <p class="rendered-overlay"><strong>Builder view</strong> The builder sees an open ring centered on the stud with the label “Front stud”.</p>
             <details class="training-code frame-output"><summary>Decision output (JSON)</summary>
               <pre tabindex="0" aria-label="Decision JSON for Ring on a stud"><code>{
   &quot;active&quot;: true,
@@ -741,14 +792,14 @@ footer { justify-content: flex-start; flex-wrap: wrap; border-top: 1px solid var
   }
 }</code></pre></details>
             <details class="training-code"><summary>Run this frame in Python</summary>
-    <p>Replay source frames 0–8 in a LegoSim checkout with the recorded inputs.
-    <code>decision()</code> evaluates this cue with <code>point()</code>.
-    The same <code>memory</code> dictionary carries state across frames. <code>paint()</code> returns the guided RGB image.</p>
+    <p>Replay source frames 0–8 with the recorded inputs. The gallery binds this
+    example’s references inside <code>point()</code>. Keep its memory across successive exposures.</p>
     <pre tabindex="0" aria-label="Python example for Ring on a stud"><code>from tools.diagnostics.streaming_guidance.taxonomy import (
     CameraStream, DEPTH, decision, paint,
 )
 
-slug = &quot;point-ring&quot;
+command = {&#x27;cue&#x27;: &#x27;point-ring&#x27;, &#x27;args&#x27;: {&#x27;stud&#x27;: &#x27;p001.stud.A&#x27;}}
+slug = command[&quot;cue&quot;]
 memory = {}
 stream = CameraStream(&quot;placement&quot;, DEPTH)
 for frame in stream.prefix(0, 8):
@@ -756,19 +807,43 @@ for frame in stream.prefix(0, 8):
 
 if cue[&quot;active&quot;]:
     center_px = cue[&quot;geometry&quot;][&quot;center_px&quot;]
-guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
-          </details>
-          <details class="cue-example" id="example-point-dot" data-slug="point-dot" data-frame="8">
-            <summary>Dot on the same stud</summary>
-            <div class="example-content"><figure>
-              <img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/296e4b0cc3fd6f4f715ac01ba9547d257118c5f510879d69d7638285a73755fc.jpg" width="400" height="250" loading="lazy" alt="Dot on the same stud drawn on the builder’s camera image">
-              <figcaption>Placement · <a href="#point-dot-frame-8">Open frame 8 in the video</a></figcaption>
-            </figure>
-            <dl><dt>Task specification</dt><dd>The front-left stud center is at [-0.012, -0.004, 0.0016] m in the red brick’s local coordinates.</dd>
-            <dt>Observations through frame 8</dt><dd>The frame supplies the red brick pose, camera pose and scene depth. The stud center passes the depth test.</dd>
-            <dt>Preset cue and target</dt><dd><code>point-dot</code> · Front-left receiving stud on the red brick.</dd>
-            <dt>Computed geometry</dt><dd>Project the stud center into the source image. Its (x, y) coordinates are (108.1, 259.2) px.</dd>
-            <dt>Rendered overlay</dt><dd>Draw a filled dot centered on that pixel position and label it “Front stud”.</dd></dl>
+guided_rgb = paint(slug, frame, cue)</code></pre></details>
+          </section>
+        </div>
+      </details>
+      <details class="cue-example" id="example-point-dot" data-slug="point-dot" data-frame="8">
+        <summary><code>point-dot</code> <span>Dot on the same stud</span></summary>
+        <div class="example-content">
+          <section class="api-spec" aria-label="Interface for point-dot">
+            <h5>Model command <small>Proposed</small></h5>
+            <p>Front-left receiving stud on the red brick.</p>
+            <pre class="api-signature" tabindex="0" aria-label="Typed command for point-dot"><code>{ cue: &quot;point-dot&quot;, args: { stud: StudRef } }</code></pre>
+            <p class="argument-requirements">All arguments are required.</p>
+            <p class="code-label">Command for frame 8 (JSON)</p>
+            <pre class="request-json" tabindex="0" aria-label="Model command for point-dot"><code>{
+  &quot;cue&quot;: &quot;point-dot&quot;,
+  &quot;args&quot;: {
+    &quot;stud&quot;: &quot;p001.stud.A&quot;
+  }
+}</code></pre>
+            <h5>Runtime inputs</h5>
+            <p>The front-left stud center is at [-0.012, -0.004, 0.0016] m in the red brick’s local coordinates.</p><p>Resolve A to the front-left stud on red. Transform its local center in metres with the receiver pose, project it with the exposure camera, and depth-test it against the scene.</p>
+            <h5>Function output</h5>
+            <p><code>decision()</code> calls <code>point()</code> to return <code>active</code>,
+            <code>reason</code> and <code>geometry</code>. <code>paint()</code> returns the guided RGB image.</p>
+            <details class="output-spec" open><summary>Geometry fields, types and units</summary><dl class="geometry-fields"><div><dt><code>part</code></dt><dd>string · receiver instance ID</dd></div><div><dt><code>stud_local_m</code></dt><dd>Vec3 · stud center in the receiver’s local frame, metres</dd></div><div><dt><code>center_px</code></dt><dd>Px2 · projected center in the source image</dd></div></dl></details>
+            <p class="inactive-rule"><strong>Inactive conditions</strong> The projected center falls outside the image, is behind the camera, or fails the 0.6 mm depth tolerance.
+              <a href="#cue-frame-context">Shared seat-completion test</a></p>
+          </section>
+          <section class="api-worked" aria-label="Worked example for point-dot">
+            <h5>Worked example · source frame 8</h5>
+            <figure><img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/296e4b0cc3fd6f4f715ac01ba9547d257118c5f510879d69d7638285a73755fc.jpg" width="400" height="250" loading="lazy" alt="Dot on the same stud in the builder’s camera image">
+              <figcaption>Placement · 0.8 s ·
+                <a href="#point-dot-frame-8">Open frame 8 in the video</a></figcaption></figure>
+            <p>The frame supplies the red brick pose, camera pose and scene depth. The stud center passes the depth test.</p>
+            <dl class="sample-values" aria-label="Recorded geometry values"><div><dt><code>center_px</code></dt><dd><code>[108.125, 259.231]</code></dd></div></dl>
+            <p class="measurement">Project the stud center into the source image. Its (x, y) coordinates are (108.1, 259.2) px.</p>
+            <p class="rendered-overlay"><strong>Builder view</strong> The builder sees a filled dot centered on the stud with the label “Front stud”.</p>
             <details class="training-code frame-output"><summary>Decision output (JSON)</summary>
               <pre tabindex="0" aria-label="Decision JSON for Dot on the same stud"><code>{
   &quot;active&quot;: true,
@@ -787,14 +862,14 @@ guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
   }
 }</code></pre></details>
             <details class="training-code"><summary>Run this frame in Python</summary>
-    <p>Replay source frames 0–8 in a LegoSim checkout with the recorded inputs.
-    <code>decision()</code> evaluates this cue with <code>point()</code>.
-    The same <code>memory</code> dictionary carries state across frames. <code>paint()</code> returns the guided RGB image.</p>
+    <p>Replay source frames 0–8 with the recorded inputs. The gallery binds this
+    example’s references inside <code>point()</code>. Keep its memory across successive exposures.</p>
     <pre tabindex="0" aria-label="Python example for Dot on the same stud"><code>from tools.diagnostics.streaming_guidance.taxonomy import (
     CameraStream, DEPTH, decision, paint,
 )
 
-slug = &quot;point-dot&quot;
+command = {&#x27;cue&#x27;: &#x27;point-dot&#x27;, &#x27;args&#x27;: {&#x27;stud&#x27;: &#x27;p001.stud.A&#x27;}}
+slug = command[&quot;cue&quot;]
 memory = {}
 stream = CameraStream(&quot;placement&quot;, DEPTH)
 for frame in stream.prefix(0, 8):
@@ -802,19 +877,43 @@ for frame in stream.prefix(0, 8):
 
 if cue[&quot;active&quot;]:
     center_px = cue[&quot;geometry&quot;][&quot;center_px&quot;]
-guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
-          </details>
-          <details class="cue-example" id="example-point-crosshair" data-slug="point-crosshair" data-frame="8">
-            <summary>Crosshair on the same stud</summary>
-            <div class="example-content"><figure>
-              <img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/5b1ac95549c132e213a260c4ae46cb56f62035fe10f3b183bb8c63210683c9e6.jpg" width="400" height="250" loading="lazy" alt="Crosshair on the same stud drawn on the builder’s camera image">
-              <figcaption>Placement · <a href="#point-crosshair-frame-8">Open frame 8 in the video</a></figcaption>
-            </figure>
-            <dl><dt>Task specification</dt><dd>The front-left stud center is at [-0.012, -0.004, 0.0016] m in the red brick’s local coordinates.</dd>
-            <dt>Observations through frame 8</dt><dd>The frame supplies the red brick pose, camera pose and scene depth. The stud center passes the depth test.</dd>
-            <dt>Preset cue and target</dt><dd><code>point-crosshair</code> · Front-left receiving stud on the red brick.</dd>
-            <dt>Computed geometry</dt><dd>Project the stud center into the source image. Its (x, y) coordinates are (108.1, 259.2) px.</dd>
-            <dt>Rendered overlay</dt><dd>Draw four inward-facing strokes centered on that pixel position and label it “Front stud”.</dd></dl>
+guided_rgb = paint(slug, frame, cue)</code></pre></details>
+          </section>
+        </div>
+      </details>
+      <details class="cue-example" id="example-point-crosshair" data-slug="point-crosshair" data-frame="8">
+        <summary><code>point-crosshair</code> <span>Crosshair on the same stud</span></summary>
+        <div class="example-content">
+          <section class="api-spec" aria-label="Interface for point-crosshair">
+            <h5>Model command <small>Proposed</small></h5>
+            <p>Front-left receiving stud on the red brick.</p>
+            <pre class="api-signature" tabindex="0" aria-label="Typed command for point-crosshair"><code>{ cue: &quot;point-crosshair&quot;, args: { stud: StudRef } }</code></pre>
+            <p class="argument-requirements">All arguments are required.</p>
+            <p class="code-label">Command for frame 8 (JSON)</p>
+            <pre class="request-json" tabindex="0" aria-label="Model command for point-crosshair"><code>{
+  &quot;cue&quot;: &quot;point-crosshair&quot;,
+  &quot;args&quot;: {
+    &quot;stud&quot;: &quot;p001.stud.A&quot;
+  }
+}</code></pre>
+            <h5>Runtime inputs</h5>
+            <p>The front-left stud center is at [-0.012, -0.004, 0.0016] m in the red brick’s local coordinates.</p><p>Resolve A to the front-left stud on red. Transform its local center in metres with the receiver pose, project it with the exposure camera, and depth-test it against the scene.</p>
+            <h5>Function output</h5>
+            <p><code>decision()</code> calls <code>point()</code> to return <code>active</code>,
+            <code>reason</code> and <code>geometry</code>. <code>paint()</code> returns the guided RGB image.</p>
+            <details class="output-spec" open><summary>Geometry fields, types and units</summary><dl class="geometry-fields"><div><dt><code>part</code></dt><dd>string · receiver instance ID</dd></div><div><dt><code>stud_local_m</code></dt><dd>Vec3 · stud center in the receiver’s local frame, metres</dd></div><div><dt><code>center_px</code></dt><dd>Px2 · projected center in the source image</dd></div></dl></details>
+            <p class="inactive-rule"><strong>Inactive conditions</strong> The projected center falls outside the image, is behind the camera, or fails the 0.6 mm depth tolerance.
+              <a href="#cue-frame-context">Shared seat-completion test</a></p>
+          </section>
+          <section class="api-worked" aria-label="Worked example for point-crosshair">
+            <h5>Worked example · source frame 8</h5>
+            <figure><img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/5b1ac95549c132e213a260c4ae46cb56f62035fe10f3b183bb8c63210683c9e6.jpg" width="400" height="250" loading="lazy" alt="Crosshair on the same stud in the builder’s camera image">
+              <figcaption>Placement · 0.8 s ·
+                <a href="#point-crosshair-frame-8">Open frame 8 in the video</a></figcaption></figure>
+            <p>The frame supplies the red brick pose, camera pose and scene depth. The stud center passes the depth test.</p>
+            <dl class="sample-values" aria-label="Recorded geometry values"><div><dt><code>center_px</code></dt><dd><code>[108.125, 259.231]</code></dd></div></dl>
+            <p class="measurement">Project the stud center into the source image. Its (x, y) coordinates are (108.1, 259.2) px.</p>
+            <p class="rendered-overlay"><strong>Builder view</strong> The builder sees four inward-facing strokes centered on the stud with the label “Front stud”.</p>
             <details class="training-code frame-output"><summary>Decision output (JSON)</summary>
               <pre tabindex="0" aria-label="Decision JSON for Crosshair on the same stud"><code>{
   &quot;active&quot;: true,
@@ -833,14 +932,14 @@ guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
   }
 }</code></pre></details>
             <details class="training-code"><summary>Run this frame in Python</summary>
-    <p>Replay source frames 0–8 in a LegoSim checkout with the recorded inputs.
-    <code>decision()</code> evaluates this cue with <code>point()</code>.
-    The same <code>memory</code> dictionary carries state across frames. <code>paint()</code> returns the guided RGB image.</p>
+    <p>Replay source frames 0–8 with the recorded inputs. The gallery binds this
+    example’s references inside <code>point()</code>. Keep its memory across successive exposures.</p>
     <pre tabindex="0" aria-label="Python example for Crosshair on the same stud"><code>from tools.diagnostics.streaming_guidance.taxonomy import (
     CameraStream, DEPTH, decision, paint,
 )
 
-slug = &quot;point-crosshair&quot;
+command = {&#x27;cue&#x27;: &#x27;point-crosshair&#x27;, &#x27;args&#x27;: {&#x27;stud&#x27;: &#x27;p001.stud.A&#x27;}}
+slug = command[&quot;cue&quot;]
 memory = {}
 stream = CameraStream(&quot;placement&quot;, DEPTH)
 for frame in stream.prefix(0, 8):
@@ -848,19 +947,43 @@ for frame in stream.prefix(0, 8):
 
 if cue[&quot;active&quot;]:
     center_px = cue[&quot;geometry&quot;][&quot;center_px&quot;]
-guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
-          </details>
-          <details class="cue-example" id="example-point-target-marker" data-slug="point-target-marker" data-frame="8">
-            <summary>Target marker on the same stud</summary>
-            <div class="example-content"><figure>
-              <img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/9e3b30c813b11f879a7af8c629b431b9c3abf1b8cca7e69b7e158fda265cea2f.jpg" width="400" height="250" loading="lazy" alt="Target marker on the same stud drawn on the builder’s camera image">
-              <figcaption>Placement · <a href="#point-target-marker-frame-8">Open frame 8 in the video</a></figcaption>
-            </figure>
-            <dl><dt>Task specification</dt><dd>The front-left stud center is at [-0.012, -0.004, 0.0016] m in the red brick’s local coordinates.</dd>
-            <dt>Observations through frame 8</dt><dd>The frame supplies the red brick pose, camera pose and scene depth. The stud center passes the depth test.</dd>
-            <dt>Preset cue and target</dt><dd><code>point-target-marker</code> · Front-left receiving stud on the red brick.</dd>
-            <dt>Computed geometry</dt><dd>Project the stud center into the source image. Its (x, y) coordinates are (108.1, 259.2) px.</dd>
-            <dt>Rendered overlay</dt><dd>Draw a ring with a center dot and four outer ticks centered on that pixel position and label it “Front stud”.</dd></dl>
+guided_rgb = paint(slug, frame, cue)</code></pre></details>
+          </section>
+        </div>
+      </details>
+      <details class="cue-example" id="example-point-target-marker" data-slug="point-target-marker" data-frame="8">
+        <summary><code>point-target-marker</code> <span>Target marker on the same stud</span></summary>
+        <div class="example-content">
+          <section class="api-spec" aria-label="Interface for point-target-marker">
+            <h5>Model command <small>Proposed</small></h5>
+            <p>Front-left receiving stud on the red brick.</p>
+            <pre class="api-signature" tabindex="0" aria-label="Typed command for point-target-marker"><code>{ cue: &quot;point-target-marker&quot;, args: { stud: StudRef } }</code></pre>
+            <p class="argument-requirements">All arguments are required.</p>
+            <p class="code-label">Command for frame 8 (JSON)</p>
+            <pre class="request-json" tabindex="0" aria-label="Model command for point-target-marker"><code>{
+  &quot;cue&quot;: &quot;point-target-marker&quot;,
+  &quot;args&quot;: {
+    &quot;stud&quot;: &quot;p001.stud.A&quot;
+  }
+}</code></pre>
+            <h5>Runtime inputs</h5>
+            <p>The front-left stud center is at [-0.012, -0.004, 0.0016] m in the red brick’s local coordinates.</p><p>Resolve A to the front-left stud on red. Transform its local center in metres with the receiver pose, project it with the exposure camera, and depth-test it against the scene.</p>
+            <h5>Function output</h5>
+            <p><code>decision()</code> calls <code>point()</code> to return <code>active</code>,
+            <code>reason</code> and <code>geometry</code>. <code>paint()</code> returns the guided RGB image.</p>
+            <details class="output-spec" open><summary>Geometry fields, types and units</summary><dl class="geometry-fields"><div><dt><code>part</code></dt><dd>string · receiver instance ID</dd></div><div><dt><code>stud_local_m</code></dt><dd>Vec3 · stud center in the receiver’s local frame, metres</dd></div><div><dt><code>center_px</code></dt><dd>Px2 · projected center in the source image</dd></div></dl></details>
+            <p class="inactive-rule"><strong>Inactive conditions</strong> The projected center falls outside the image, is behind the camera, or fails the 0.6 mm depth tolerance.
+              <a href="#cue-frame-context">Shared seat-completion test</a></p>
+          </section>
+          <section class="api-worked" aria-label="Worked example for point-target-marker">
+            <h5>Worked example · source frame 8</h5>
+            <figure><img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/9e3b30c813b11f879a7af8c629b431b9c3abf1b8cca7e69b7e158fda265cea2f.jpg" width="400" height="250" loading="lazy" alt="Target marker on the same stud in the builder’s camera image">
+              <figcaption>Placement · 0.8 s ·
+                <a href="#point-target-marker-frame-8">Open frame 8 in the video</a></figcaption></figure>
+            <p>The frame supplies the red brick pose, camera pose and scene depth. The stud center passes the depth test.</p>
+            <dl class="sample-values" aria-label="Recorded geometry values"><div><dt><code>center_px</code></dt><dd><code>[108.125, 259.231]</code></dd></div></dl>
+            <p class="measurement">Project the stud center into the source image. Its (x, y) coordinates are (108.1, 259.2) px.</p>
+            <p class="rendered-overlay"><strong>Builder view</strong> The builder sees a ring with a center dot and four outer ticks centered on the stud with the label “Front stud”.</p>
             <details class="training-code frame-output"><summary>Decision output (JSON)</summary>
               <pre tabindex="0" aria-label="Decision JSON for Target marker on the same stud"><code>{
   &quot;active&quot;: true,
@@ -879,14 +1002,14 @@ guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
   }
 }</code></pre></details>
             <details class="training-code"><summary>Run this frame in Python</summary>
-    <p>Replay source frames 0–8 in a LegoSim checkout with the recorded inputs.
-    <code>decision()</code> evaluates this cue with <code>point()</code>.
-    The same <code>memory</code> dictionary carries state across frames. <code>paint()</code> returns the guided RGB image.</p>
+    <p>Replay source frames 0–8 with the recorded inputs. The gallery binds this
+    example’s references inside <code>point()</code>. Keep its memory across successive exposures.</p>
     <pre tabindex="0" aria-label="Python example for Target marker on the same stud"><code>from tools.diagnostics.streaming_guidance.taxonomy import (
     CameraStream, DEPTH, decision, paint,
 )
 
-slug = &quot;point-target-marker&quot;
+command = {&#x27;cue&#x27;: &#x27;point-target-marker&#x27;, &#x27;args&#x27;: {&#x27;stud&#x27;: &#x27;p001.stud.A&#x27;}}
+slug = command[&quot;cue&quot;]
 memory = {}
 stream = CameraStream(&quot;placement&quot;, DEPTH)
 for frame in stream.prefix(0, 8):
@@ -894,22 +1017,46 @@ for frame in stream.prefix(0, 8):
 
 if cue[&quot;active&quot;]:
     center_px = cue[&quot;geometry&quot;][&quot;center_px&quot;]
-guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
-          </details></section>
+guided_rgb = paint(slug, frame, cue)</code></pre></details>
+          </section>
+        </div>
+      </details></section>
 <section class="example-group" id="examples-region">
         <h4><span>Region · 3 cues</span>Pickup and support regions</h4>
         
-          <details class="cue-example" id="example-region-box" data-slug="region-box" data-frame="8">
-            <summary>Box around the pickup</summary>
-            <div class="example-content"><figure>
-              <img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/5acc7fb3f1ae307ad2bfdbf323b4e32add1d146985eff854dae5a15978b1dd21.jpg" width="400" height="250" loading="lazy" alt="Box around the pickup drawn on the builder’s camera image">
-              <figcaption>Missed grasp and retry · <a href="#region-box-frame-8">Open frame 8 in the video</a></figcaption>
-            </figure>
-            <dl><dt>Task specification</dt><dd>The step identifies the yellow 2×4 as the pickup target. Its CAD mesh and material color are known.</dd>
-            <dt>Observations through frame 8</dt><dd>Yellow rests on the table. Its pose, the RGB image and scene depth locate its visible surface.</dd>
-            <dt>Preset cue and target</dt><dd><code>region-box</code> · Visible extent of the yellow pickup brick.</dd>
-            <dt>Computed geometry</dt><dd>The depth-tested mesh and color mask retain 1,955 pixels. Their bounding box is [392, 322, 460, 363] px in left, top, right, bottom order, with exclusive right and bottom bounds.</dd>
-            <dt>Rendered overlay</dt><dd>Outline the bounding box in gold and label it “Pick up”.</dd></dl>
+      <details class="cue-example" id="example-region-box" data-slug="region-box" data-frame="8">
+        <summary><code>region-box</code> <span>Box around the pickup</span></summary>
+        <div class="example-content">
+          <section class="api-spec" aria-label="Interface for region-box">
+            <h5>Model command <small>Proposed</small></h5>
+            <p>Visible extent of the yellow pickup brick.</p>
+            <pre class="api-signature" tabindex="0" aria-label="Typed command for region-box"><code>{ cue: &quot;region-box&quot;, args: { part: PartId } }</code></pre>
+            <p class="argument-requirements">All arguments are required.</p>
+            <p class="code-label">Command for frame 8 (JSON)</p>
+            <pre class="request-json" tabindex="0" aria-label="Model command for region-box"><code>{
+  &quot;cue&quot;: &quot;region-box&quot;,
+  &quot;args&quot;: {
+    &quot;part&quot;: &quot;p002&quot;
+  }
+}</code></pre>
+            <h5>Runtime inputs</h5>
+            <p>The step identifies the yellow 2×4 as the pickup target. Its CAD mesh and material color are known.</p><p>The part ID selects the moving brick’s visible mask at this exposure. The gallery constructs it from the tracked CAD mesh, scene depth and a yellow RGB threshold. Right-hand grip, contact history and brick height determine acquisition and retry timing.</p>
+            <h5>Function output</h5>
+            <p><code>decision()</code> calls <code>pickup_region()</code> to return <code>active</code>,
+            <code>reason</code> and <code>geometry</code>. <code>paint()</code> returns the guided RGB image.</p>
+            <details class="output-spec" open><summary>Geometry fields, types and units</summary><dl class="geometry-fields"><div><dt><code>part</code></dt><dd>string · moving part instance ID</dd></div><div><dt><code>bounds_ltrb_exclusive</code></dt><dd>integer[4] · left, top, right, bottom in source pixels, with right and bottom exclusive</dd></div><div><dt><code>visible_pixels</code></dt><dd>integer · foreground pixel count in the visible part mask</dd></div><div><dt><code>retry</code></dt><dd>boolean · an earlier grip closure was followed by reopening without acquisition</dd></div></dl></details>
+            <p class="inactive-rule"><strong>Inactive conditions</strong> A grasp was observed, yellow is more than 2 mm above red in world z, right-hand grip is above 0.28, or the visible mask contains fewer than 12 pixels. A closure at or above 0.45 followed by reopening enables the retry prompt.
+              <a href="#cue-frame-context">Shared seat-completion test</a></p>
+          </section>
+          <section class="api-worked" aria-label="Worked example for region-box">
+            <h5>Worked example · source frame 8</h5>
+            <figure><img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/5acc7fb3f1ae307ad2bfdbf323b4e32add1d146985eff854dae5a15978b1dd21.jpg" width="400" height="250" loading="lazy" alt="Box around the pickup in the builder’s camera image">
+              <figcaption>Missed grasp and retry · 0.8 s ·
+                <a href="#region-box-frame-8">Open frame 8 in the video</a></figcaption></figure>
+            <p>Yellow rests on the table. Its pose, the RGB image and scene depth locate its visible surface.</p>
+            <dl class="sample-values" aria-label="Recorded geometry values"><div><dt><code>bounds_ltrb_exclusive</code></dt><dd><code>[392, 322, 460, 363]</code></dd></div><div><dt><code>visible_pixels</code></dt><dd><code>1955</code></dd></div></dl>
+            <p class="measurement">The depth-tested mesh and color mask retain 1,955 pixels. Their bounding box is [392, 322, 460, 363] px in left, top, right, bottom order, with exclusive right and bottom bounds.</p>
+            <p class="rendered-overlay"><strong>Builder view</strong> A gold box around the visible yellow brick carries the label “Pick up”.</p>
             <details class="training-code frame-output"><summary>Decision output (JSON)</summary>
               <pre tabindex="0" aria-label="Decision JSON for Box around the pickup"><code>{
   &quot;active&quot;: true,
@@ -927,14 +1074,14 @@ guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
   }
 }</code></pre></details>
             <details class="training-code"><summary>Run this frame in Python</summary>
-    <p>Replay source frames 5–8 in a LegoSim checkout with the recorded inputs.
-    <code>decision()</code> evaluates this cue with <code>pickup_region()</code>.
-    The same <code>memory</code> dictionary carries state across frames. <code>paint()</code> returns the guided RGB image.</p>
+    <p>Replay source frames 5–8 with the recorded inputs. The gallery binds this
+    example’s references inside <code>pickup_region()</code>. Keep its memory across successive exposures.</p>
     <pre tabindex="0" aria-label="Python example for Box around the pickup"><code>from tools.diagnostics.streaming_guidance.taxonomy import (
     CameraStream, DEPTH, decision, paint,
 )
 
-slug = &quot;region-box&quot;
+command = {&#x27;cue&#x27;: &#x27;region-box&#x27;, &#x27;args&#x27;: {&#x27;part&#x27;: &#x27;p002&#x27;}}
+slug = command[&quot;cue&quot;]
 memory = {}
 stream = CameraStream(&quot;missed_grasp_refusal&quot;, DEPTH)
 for frame in stream.prefix(5, 8):
@@ -943,19 +1090,43 @@ for frame in stream.prefix(5, 8):
 if cue[&quot;active&quot;]:
     bounds_ltrb_exclusive = cue[&quot;geometry&quot;][&quot;bounds_ltrb_exclusive&quot;]
     visible_pixels = cue[&quot;geometry&quot;][&quot;visible_pixels&quot;]
-guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
-          </details>
-          <details class="cue-example" id="example-region-polygon" data-slug="region-polygon" data-frame="57">
-            <summary>Outline the support end</summary>
-            <div class="example-content"><figure>
-              <img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/3af279064a4fb2686a65eecda7e3ae47cfc50fe978db83160130cad43ed2fc2e.jpg" width="400" height="250" loading="lazy" alt="Outline the support end drawn on the builder’s camera image">
-              <figcaption>Press and support · <a href="#region-polygon-frame-57">Open frame 57 in the video</a></figcaption>
-            </figure>
-            <dl><dt>Task specification</dt><dd>Four vertices in the red brick’s local coordinates define where the left hand should brace it during the press.</dd>
-            <dt>Observations through frame 57</dt><dd>Yellow is partially seated. The left-hand contact record identifies red, and scene depth indicates both sampled support studs are covered.</dd>
-            <dt>Preset cue and target</dt><dd><code>region-polygon</code> · Left-hand support patch on the red receiver.</dd>
-            <dt>Computed geometry</dt><dd>Project the four support vertices into the image. The contact test marks the patch as braced and the two depth samples mark it as covered.</dd>
-            <dt>Rendered overlay</dt><dd>Draw a dashed quadrilateral over the support patch and label it “Hold red”.</dd></dl>
+guided_rgb = paint(slug, frame, cue)</code></pre></details>
+          </section>
+        </div>
+      </details>
+      <details class="cue-example" id="example-region-polygon" data-slug="region-polygon" data-frame="57">
+        <summary><code>region-polygon</code> <span>Outline the support end</span></summary>
+        <div class="example-content">
+          <section class="api-spec" aria-label="Interface for region-polygon">
+            <h5>Model command <small>Proposed</small></h5>
+            <p>Left-hand support patch on the red receiver.</p>
+            <pre class="api-signature" tabindex="0" aria-label="Typed command for region-polygon"><code>{ cue: &quot;region-polygon&quot;, args: { surface: SurfaceRef } }</code></pre>
+            <p class="argument-requirements">All arguments are required.</p>
+            <p class="code-label">Command for frame 57 (JSON)</p>
+            <pre class="request-json" tabindex="0" aria-label="Model command for region-polygon"><code>{
+  &quot;cue&quot;: &quot;region-polygon&quot;,
+  &quot;args&quot;: {
+    &quot;surface&quot;: &quot;p001.support_patch&quot;
+  }
+}</code></pre>
+            <h5>Runtime inputs</h5>
+            <p>Four vertices in the red brick’s local coordinates define where the left hand should brace it during the press.</p><p>The named patch contains four vertices in red’s local frame. The receiver pose and camera project its corners. Depth at two support studs determines coverage. Left-hand contact with red at weight above 0.65 marks it as braced. A partial seat is recorded when the right hand has no held contact on yellow and yellow has lateral error below 0.75 mm, yaw error below 2°, and an axial gap strictly between 0.16 and 2 mm. Retain that observation in memory.</p>
+            <h5>Function output</h5>
+            <p><code>decision()</code> calls <code>press_cue()</code> to return <code>active</code>,
+            <code>reason</code> and <code>geometry</code>. <code>paint()</code> returns the guided RGB image.</p>
+            <details class="output-spec" open><summary>Geometry fields, types and units</summary><dl class="geometry-fields"><div><dt><code>part</code></dt><dd>string · receiver instance ID</dd></div><div><dt><code>support_local_m</code></dt><dd>Vec3[4] · local patch vertices on red, metres</dd></div><div><dt><code>polygon_px</code></dt><dd>Px2[4] · projected corners in perimeter order</dd></div><div><dt><code>covered</code></dt><dd>boolean · both sampled support studs are covered</dd></div><div><dt><code>braced</code></dt><dd>boolean · left hand is bracing red</dd></div></dl></details>
+            <p class="inactive-rule"><strong>Inactive conditions</strong> A partial seat has yet to be observed, the current gap is at most 0.16 mm, the lateral error is at least 0.75 mm, or the receiving brick has no visible surface sample. Covered support studs produce a dashed outline while red remains visible.
+              <a href="#cue-frame-context">Shared seat-completion test</a></p>
+          </section>
+          <section class="api-worked" aria-label="Worked example for region-polygon">
+            <h5>Worked example · source frame 57</h5>
+            <figure><img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/3af279064a4fb2686a65eecda7e3ae47cfc50fe978db83160130cad43ed2fc2e.jpg" width="400" height="250" loading="lazy" alt="Outline the support end in the builder’s camera image">
+              <figcaption>Press and support · 5.7 s ·
+                <a href="#region-polygon-frame-57">Open frame 57 in the video</a></figcaption></figure>
+            <p>Yellow is partially seated. The left-hand contact record identifies red, and scene depth indicates both sampled support studs are covered.</p>
+            <dl class="sample-values" aria-label="Recorded geometry values"><div><dt><code>polygon_px</code></dt><dd><code>[[274.325, 282.158], [289.179, 282.032], [288.865, 310.814], [273.639, 310.962]]</code></dd></div><div><dt><code>braced</code></dt><dd><code>true</code></dd></div><div><dt><code>covered</code></dt><dd><code>true</code></dd></div></dl>
+            <p class="measurement">Project the four support vertices into the image. The contact test marks the patch as braced and the two depth samples mark it as covered.</p>
+            <p class="rendered-overlay"><strong>Builder view</strong> A dashed quadrilateral marks the covered support patch with the label “Hold red”.</p>
             <details class="training-code frame-output"><summary>Decision output (JSON)</summary>
               <pre tabindex="0" aria-label="Decision JSON for Outline the support end"><code>{
   &quot;active&quot;: true,
@@ -1007,14 +1178,15 @@ guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
   }
 }</code></pre></details>
             <details class="training-code"><summary>Run this frame in Python</summary>
-    <p>Replay source frames 28–57 in a LegoSim checkout with the recorded inputs.
-    <code>decision()</code> evaluates this cue with <code>press_cue()</code>.
-    The same <code>memory</code> dictionary carries state across frames. <code>paint()</code> returns the guided RGB image.</p>
+    <p>Replay source frames 28–57 with the recorded inputs. The gallery binds this
+    example’s references inside <code>press_cue()</code>. Keep its memory across successive exposures.</p>
     <pre tabindex="0" aria-label="Python example for Outline the support end"><code>from tools.diagnostics.streaming_guidance.taxonomy import (
     CameraStream, DEPTH, decision, paint,
 )
 
-slug = &quot;region-polygon&quot;
+command = {&#x27;cue&#x27;: &#x27;region-polygon&#x27;,
+ &#x27;args&#x27;: {&#x27;surface&#x27;: &#x27;p001.support_patch&#x27;}}
+slug = command[&quot;cue&quot;]
 memory = {}
 stream = CameraStream(&quot;press_support&quot;, DEPTH)
 for frame in stream.prefix(28, 57):
@@ -1023,19 +1195,44 @@ for frame in stream.prefix(28, 57):
 if cue[&quot;active&quot;]:
     polygon_px = cue[&quot;geometry&quot;][&quot;polygon_px&quot;]
     braced = cue[&quot;geometry&quot;][&quot;braced&quot;]
-guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
-          </details>
-          <details class="cue-example" id="example-region-mask-spotlight" data-slug="region-mask-spotlight" data-frame="29">
-            <summary>Spotlight on the yellow brick</summary>
-            <div class="example-content"><figure>
-              <img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/7eb8427a9916d96548c10e6694b603bcbb7eda81ff9568f65ed86c726ecfbfc6.jpg" width="400" height="250" loading="lazy" alt="Spotlight on the yellow brick drawn on the builder’s camera image">
-              <figcaption>Missed grasp and retry · <a href="#region-mask-spotlight-frame-29">Open frame 29 in the video</a></figcaption>
-            </figure>
-            <dl><dt>Task specification</dt><dd>The step identifies the yellow 2×4 as the pickup target. Its CAD mesh and material color are known.</dd>
-            <dt>Observations through frame 29</dt><dd>The right-hand grip closed and reopened while yellow remained on the table. Part of its surface is still visible.</dd>
-            <dt>Preset cue and target</dt><dd><code>region-mask-spotlight</code> · Visible surface of the yellow brick during a pickup retry.</dd>
-            <dt>Computed geometry</dt><dd>Intersect the projected mesh, scene depth and yellow color mask. The binary mask contains 1,900 foreground pixels.</dd>
-            <dt>Rendered overlay</dt><dd>Preserve the RGB values inside the mask and dim the rest of the frame to 38% brightness. The instruction prompts a second pickup.</dd></dl>
+    covered = cue[&quot;geometry&quot;][&quot;covered&quot;]
+guided_rgb = paint(slug, frame, cue)</code></pre></details>
+          </section>
+        </div>
+      </details>
+      <details class="cue-example" id="example-region-mask-spotlight" data-slug="region-mask-spotlight" data-frame="29">
+        <summary><code>region-mask-spotlight</code> <span>Spotlight on the yellow brick</span></summary>
+        <div class="example-content">
+          <section class="api-spec" aria-label="Interface for region-mask-spotlight">
+            <h5>Model command <small>Proposed</small></h5>
+            <p>Visible surface of the yellow brick during a pickup retry.</p>
+            <pre class="api-signature" tabindex="0" aria-label="Typed command for region-mask-spotlight"><code>{ cue: &quot;region-mask-spotlight&quot;, args: { part: PartId } }</code></pre>
+            <p class="argument-requirements">All arguments are required.</p>
+            <p class="code-label">Command for frame 29 (JSON)</p>
+            <pre class="request-json" tabindex="0" aria-label="Model command for region-mask-spotlight"><code>{
+  &quot;cue&quot;: &quot;region-mask-spotlight&quot;,
+  &quot;args&quot;: {
+    &quot;part&quot;: &quot;p002&quot;
+  }
+}</code></pre>
+            <h5>Runtime inputs</h5>
+            <p>The step identifies the yellow 2×4 as the pickup target. Its CAD mesh and material color are known.</p><p>The part ID selects the moving brick’s visible mask at this exposure. The gallery constructs it from the tracked CAD mesh, scene depth and a yellow RGB threshold. Right-hand grip, contact history and brick height determine acquisition and retry timing.</p>
+            <h5>Function output</h5>
+            <p><code>decision()</code> calls <code>pickup_region()</code> to return <code>active</code>,
+            <code>reason</code> and <code>geometry</code>. <code>paint()</code> returns the guided RGB image.</p>
+            <details class="output-spec" open><summary>Geometry fields, types and units</summary><dl class="geometry-fields"><div><dt><code>part</code></dt><dd>string · moving part instance ID</dd></div><div><dt><code>bounds_ltrb_exclusive</code></dt><dd>integer[4] · left, top, right, bottom in source pixels, with right and bottom exclusive</dd></div><div><dt><code>visible_pixels</code></dt><dd>integer · foreground pixel count in the visible part mask</dd></div><div><dt><code>retry</code></dt><dd>boolean · an earlier grip closure was followed by reopening without acquisition</dd></div><div><dt><code>mask_msb_base64</code></dt><dd>string · base64-encoded, row-major binary mask cropped to the bounding box, most significant bit first, with trailing pad bits in the last byte</dd></div></dl></details>
+            <p class="inactive-rule"><strong>Inactive conditions</strong> A grasp was observed, yellow is more than 2 mm above red in world z, right-hand grip is above 0.28, or the visible mask contains fewer than 12 pixels. A closure at or above 0.45 followed by reopening enables the retry prompt.
+              <a href="#cue-frame-context">Shared seat-completion test</a></p>
+          </section>
+          <section class="api-worked" aria-label="Worked example for region-mask-spotlight">
+            <h5>Worked example · source frame 29</h5>
+            <figure><img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/7eb8427a9916d96548c10e6694b603bcbb7eda81ff9568f65ed86c726ecfbfc6.jpg" width="400" height="250" loading="lazy" alt="Spotlight on the yellow brick in the builder’s camera image">
+              <figcaption>Missed grasp and retry · 2.9 s ·
+                <a href="#region-mask-spotlight-frame-29">Open frame 29 in the video</a></figcaption></figure>
+            <p>The right-hand grip closed and reopened while yellow remained on the table. Part of its surface is still visible.</p>
+            <dl class="sample-values" aria-label="Recorded geometry values"><div><dt><code>visible_pixels</code></dt><dd><code>1900</code></dd></div><div><dt><code>bounds_ltrb_exclusive</code></dt><dd><code>[337, 308, 404, 351]</code></dd></div><div><dt><code>retry</code></dt><dd><code>true</code></dd></div></dl>
+            <p class="measurement">Intersect the projected mesh, scene depth and yellow color mask. The binary mask contains 1,900 foreground pixels.</p>
+            <p class="rendered-overlay"><strong>Builder view</strong> Yellow stays at full brightness against a background dimmed to 38% while the instruction prompts a second pickup.</p>
             <details class="training-code frame-output"><summary>Decision output (JSON)</summary>
               <pre tabindex="0" aria-label="Decision JSON for Spotlight on the yellow brick"><code>{
   &quot;active&quot;: true,
@@ -1054,14 +1251,14 @@ guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
   }
 }</code></pre></details>
             <details class="training-code"><summary>Run this frame in Python</summary>
-    <p>Replay source frames 5–29 in a LegoSim checkout with the recorded inputs.
-    <code>decision()</code> evaluates this cue with <code>pickup_region()</code>.
-    The same <code>memory</code> dictionary carries state across frames. <code>paint()</code> returns the guided RGB image.</p>
+    <p>Replay source frames 5–29 with the recorded inputs. The gallery binds this
+    example’s references inside <code>pickup_region()</code>. Keep its memory across successive exposures.</p>
     <pre tabindex="0" aria-label="Python example for Spotlight on the yellow brick"><code>from tools.diagnostics.streaming_guidance.taxonomy import (
     CameraStream, DEPTH, decision, paint,
 )
 
-slug = &quot;region-mask-spotlight&quot;
+command = {&#x27;cue&#x27;: &#x27;region-mask-spotlight&#x27;, &#x27;args&#x27;: {&#x27;part&#x27;: &#x27;p002&#x27;}}
+slug = command[&quot;cue&quot;]
 memory = {}
 stream = CameraStream(&quot;missed_grasp_refusal&quot;, DEPTH)
 for frame in stream.prefix(5, 29):
@@ -1069,24 +1266,57 @@ for frame in stream.prefix(5, 29):
 
 if cue[&quot;active&quot;]:
     visible_pixels = cue[&quot;geometry&quot;][&quot;visible_pixels&quot;]
-    mask_msb_base64 = cue[&quot;geometry&quot;][&quot;mask_msb_base64&quot;]
+    bounds_ltrb_exclusive = cue[&quot;geometry&quot;][&quot;bounds_ltrb_exclusive&quot;]
     retry = cue[&quot;geometry&quot;][&quot;retry&quot;]
-guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
-          </details></section>
+guided_rgb = paint(slug, frame, cue)</code></pre></details>
+          </section>
+        </div>
+      </details></section>
 <section class="example-group" id="examples-relation">
         <h4><span>Relation · 3 cues</span>Landmark pairs, heading error and seating gap</h4>
         
-          <details class="cue-example" id="example-relation-correspondence" data-slug="relation-correspondence" data-frame="20">
-            <summary>Match the two short ends</summary>
-            <div class="example-content"><figure>
-              <img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/1ba8d6fd2efbafd30a3d318bd329279e97bc18015b89bbf4b88b11e0970ede79.jpg" width="400" height="250" loading="lazy" alt="Match the two short ends drawn on the builder’s camera image">
-              <figcaption>Placement · <a href="#relation-correspondence-frame-20">Open frame 20 in the video</a></figcaption>
-            </figure>
-            <dl><dt>Task specification</dt><dd>Pair a landmark on each short end of yellow with the corresponding landmark on red. Each landmark has a position in its brick’s local frame.</dd>
-            <dt>Observations through frame 20</dt><dd>Both brick poses are available. All four landmark positions pass the depth test.</dd>
-            <dt>Preset cue and target</dt><dd><code>relation-correspondence</code> · Left-to-left and right-to-right landmark pairs on yellow and red.</dd>
-            <dt>Computed geometry</dt><dd>Project both endpoints of each pair. For the left pair, yellow projects to (321, 299) px and red to (261, 306) px.</dd>
-            <dt>Rendered overlay</dt><dd>Draw a gold dot on each yellow landmark, an open teal ring on its red counterpart, and an arrow from dot to ring.</dd></dl>
+      <details class="cue-example" id="example-relation-correspondence" data-slug="relation-correspondence" data-frame="20">
+        <summary><code>relation-correspondence</code> <span>Match the two short ends</span></summary>
+        <div class="example-content">
+          <section class="api-spec" aria-label="Interface for relation-correspondence">
+            <h5>Model command <small>Proposed</small></h5>
+            <p>Left-to-left and right-to-right landmark pairs on yellow and red.</p>
+            <pre class="api-signature" tabindex="0" aria-label="Typed command for relation-correspondence"><code>{ cue: &quot;relation-correspondence&quot;, args: { pairs: [PointRef, PointRef][] } }</code></pre>
+            <p class="argument-requirements">All arguments are required.</p>
+            <p class="code-label">Command for frame 20 (JSON)</p>
+            <pre class="request-json" tabindex="0" aria-label="Model command for relation-correspondence"><code>{
+  &quot;cue&quot;: &quot;relation-correspondence&quot;,
+  &quot;args&quot;: {
+    &quot;pairs&quot;: [
+      [
+        &quot;p002.end.left&quot;,
+        &quot;p001.end.left&quot;
+      ],
+      [
+        &quot;p002.end.right&quot;,
+        &quot;p001.end.right&quot;
+      ]
+    ]
+  }
+}</code></pre>
+            <h5>Runtime inputs</h5>
+            <p>Pair a landmark on each short end of yellow with the corresponding landmark on red. Each landmark has a position in its brick’s local frame.</p><p>Each pair lists the moving landmark first and the receiving landmark second. For both bricks, left and right are at local x = −15.7 and +15.7 mm, y = −8 mm, z = −4.8 mm. The two part poses, camera and depth resolve each endpoint.</p>
+            <h5>Function output</h5>
+            <p><code>decision()</code> calls <code>links()</code> to return <code>active</code>,
+            <code>reason</code> and <code>geometry</code>. <code>paint()</code> returns the guided RGB image.</p>
+            <details class="output-spec" open><summary>Geometry fields, types and units</summary><dl class="geometry-fields"><div><dt><code>source_part</code></dt><dd>string · moving instance ID</dd></div><div><dt><code>receiving_part</code></dt><dd>string · receiver instance ID</dd></div><div><dt><code>pairs</code></dt><dd>object[] · each visible pair has end (left or right) and endpoints_px (Px2[2], moving then receiving)</dd></div></dl></details>
+            <p class="inactive-rule"><strong>Inactive conditions</strong> The lateral error exceeds 45 mm, the yaw error exceeds 28°, or every pair has at least one hidden endpoint.
+              <a href="#cue-frame-context">Shared seat-completion test</a></p>
+          </section>
+          <section class="api-worked" aria-label="Worked example for relation-correspondence">
+            <h5>Worked example · source frame 20</h5>
+            <figure><img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/1ba8d6fd2efbafd30a3d318bd329279e97bc18015b89bbf4b88b11e0970ede79.jpg" width="400" height="250" loading="lazy" alt="Match the two short ends in the builder’s camera image">
+              <figcaption>Placement · 2 s ·
+                <a href="#relation-correspondence-frame-20">Open frame 20 in the video</a></figcaption></figure>
+            <p>Both brick poses are available. All four landmark positions pass the depth test.</p>
+            <dl class="sample-values" aria-label="Recorded geometry values"><div><dt><code>pairs</code></dt><dd><code>[{&quot;end&quot;: &quot;left&quot;, &quot;endpoints_px&quot;: [[321.067, 299.007], [260.844, 305.824]]}, {&quot;end&quot;: &quot;right&quot;, &quot;endpoints_px&quot;: [[388.382, 318.563], [320.933, 304.736]]}]</code></dd></div></dl>
+            <p class="measurement">Project both endpoints of each pair. For the left pair, yellow projects to (321, 299) px and red to (261, 306) px.</p>
+            <p class="rendered-overlay"><strong>Builder view</strong> Arrows connect the gold dots on yellow to the open teal rings on the matching ends of red.</p>
             <details class="training-code frame-output"><summary>Decision output (JSON)</summary>
               <pre tabindex="0" aria-label="Decision JSON for Match the two short ends"><code>{
   &quot;active&quot;: true,
@@ -1125,14 +1355,16 @@ guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
   }
 }</code></pre></details>
             <details class="training-code"><summary>Run this frame in Python</summary>
-    <p>Replay source frames 14–20 in a LegoSim checkout with the recorded inputs.
-    <code>decision()</code> evaluates this cue with <code>links()</code>.
-    The same <code>memory</code> dictionary carries state across frames. <code>paint()</code> returns the guided RGB image.</p>
+    <p>Replay source frames 14–20 with the recorded inputs. The gallery binds this
+    example’s references inside <code>links()</code>. Keep its memory across successive exposures.</p>
     <pre tabindex="0" aria-label="Python example for Match the two short ends"><code>from tools.diagnostics.streaming_guidance.taxonomy import (
     CameraStream, DEPTH, decision, paint,
 )
 
-slug = &quot;relation-correspondence&quot;
+command = {&#x27;cue&#x27;: &#x27;relation-correspondence&#x27;,
+ &#x27;args&#x27;: {&#x27;pairs&#x27;: [[&#x27;p002.end.left&#x27;, &#x27;p001.end.left&#x27;],
+                    [&#x27;p002.end.right&#x27;, &#x27;p001.end.right&#x27;]]}}
+slug = command[&quot;cue&quot;]
 memory = {}
 stream = CameraStream(&quot;placement&quot;, DEPTH)
 for frame in stream.prefix(14, 20):
@@ -1140,19 +1372,45 @@ for frame in stream.prefix(14, 20):
 
 if cue[&quot;active&quot;]:
     pairs = cue[&quot;geometry&quot;][&quot;pairs&quot;]
-guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
-          </details>
-          <details class="cue-example" id="example-relation-angle" data-slug="relation-angle" data-frame="58">
-            <summary>Compare the two long axes</summary>
-            <div class="example-content"><figure>
-              <img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/e9bfb2ce692619ca2382ffdaf2b02dffd1b7aacd916bab0b83c0891d4797d31a.jpg" width="400" height="250" loading="lazy" alt="Compare the two long axes drawn on the builder’s camera image">
-              <figcaption>Wrong placement and recovery · <a href="#relation-angle-frame-58">Open frame 58 in the video</a></figcaption>
-            </figure>
-            <dl><dt>Task specification</dt><dd>Align the yellow 2×4’s long axis with red’s local x-axis. Target headings of 0° and 180° about the stud axis are equivalent for this unprinted brick.</dd>
-            <dt>Observations through frame 58</dt><dd>The right hand holds yellow clear of the studs. Its tracked long-axis heading is −80.64° in red’s local xy plane. Both bricks have visible surface samples.</dd>
-            <dt>Preset cue and target</dt><dd><code>relation-angle</code> · Angular alignment of yellow’s current long axis with its target heading on red.</dd>
-            <dt>Computed geometry</dt><dd>In red’s top plane, compute the shortest rotation from the current heading to the target heading modulo 180°. The rotation is 80.6° about red’s stud axis, counterclockwise in this view.</dd>
-            <dt>Rendered overlay</dt><dd>Draw the current heading as a solid gold ray and the target heading as a dashed teal ray. A curved violet arrow is labeled “Turn 81°”.</dd></dl>
+guided_rgb = paint(slug, frame, cue)</code></pre></details>
+          </section>
+        </div>
+      </details>
+      <details class="cue-example" id="example-relation-angle" data-slug="relation-angle" data-frame="58">
+        <summary><code>relation-angle</code> <span>Compare the two long axes</span></summary>
+        <div class="example-content">
+          <section class="api-spec" aria-label="Interface for relation-angle">
+            <h5>Model command <small>Proposed</small></h5>
+            <p>Angular alignment of yellow’s current long axis with its target heading on red.</p>
+            <pre class="api-signature" tabindex="0" aria-label="Typed command for relation-angle"><code>{ cue: &quot;relation-angle&quot;, args: { from: AxisRef, to: AxisRef, axis: AxisRef } }</code></pre>
+            <p class="argument-requirements">All arguments are required.</p>
+            <p class="code-label">Command for frame 58 (JSON)</p>
+            <pre class="request-json" tabindex="0" aria-label="Model command for relation-angle"><code>{
+  &quot;cue&quot;: &quot;relation-angle&quot;,
+  &quot;args&quot;: {
+    &quot;from&quot;: &quot;p002.long_axis&quot;,
+    &quot;to&quot;: &quot;step.seat.long_axis&quot;,
+    &quot;axis&quot;: &quot;p001.stud_axis&quot;
+  }
+}</code></pre>
+            <h5>Runtime inputs</h5>
+            <p>Align the yellow 2×4’s long axis with red’s local x-axis. Target headings of 0° and 180° about the stud axis are equivalent for this unprinted brick.</p><p>Use the moving brick’s tracked local +x direction, the same +x direction at its instructed pose, and the receiver’s local +z stud axis. The two poses, camera projection and scene depth locate visible surfaces and the projected turn.</p>
+            <h5>Function output</h5>
+            <p><code>decision()</code> calls <code>heading_cue()</code> to return <code>active</code>,
+            <code>reason</code> and <code>geometry</code>. <code>paint()</code> returns the guided RGB image.</p>
+            <details class="output-spec" open><summary>Geometry fields, types and units</summary><dl class="geometry-fields"><div><dt><code>remaining_degrees</code></dt><dd>number · magnitude of the symmetry-adjusted 3D yaw error in degrees</dd></div><div><dt><code>turn_in_view</code></dt><dd>string · clockwise or counterclockwise in the current image</dd></div><div><dt><code>rays_px</code></dt><dd>Px2[3] · current-axis endpoint, common pivot, target-axis endpoint</dd></div><div><dt><code>arc_px</code></dt><dd>Px2[18] · ordered image samples of the turn from the current to target heading</dd></div><div><dt><code>lift_first</code></dt><dd>boolean · the brick is still on the table or crosswise at stud height</dd></div></dl></details>
+            <p class="inactive-rule"><strong>Inactive conditions</strong> The yaw error is below 1.5°, or either brick has no visible surface sample. A crosswise attachment sets lift_first and changes the prompt before the turn.
+              <a href="#cue-frame-context">Shared seat-completion test</a></p>
+          </section>
+          <section class="api-worked" aria-label="Worked example for relation-angle">
+            <h5>Worked example · source frame 58</h5>
+            <figure><img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/e9bfb2ce692619ca2382ffdaf2b02dffd1b7aacd916bab0b83c0891d4797d31a.jpg" width="400" height="250" loading="lazy" alt="Compare the two long axes in the builder’s camera image">
+              <figcaption>Wrong placement and recovery · 5.8 s ·
+                <a href="#relation-angle-frame-58">Open frame 58 in the video</a></figcaption></figure>
+            <p>The right hand holds yellow clear of the studs. Its tracked long-axis heading is −80.64° in red’s local xy plane. Both bricks have visible surface samples.</p>
+            <dl class="sample-values" aria-label="Recorded geometry values"><div><dt><code>remaining_degrees</code></dt><dd><code>80.6</code></dd></div><div><dt><code>turn_in_view</code></dt><dd><code>&quot;counterclockwise&quot;</code></dd></div><div><dt><code>lift_first</code></dt><dd><code>false</code></dd></div></dl>
+            <p class="measurement">In red’s top plane, compute the shortest rotation from the current heading to the target heading modulo 180°. The rotation is 80.6° about red’s stud axis, counterclockwise in this view.</p>
+            <p class="rendered-overlay"><strong>Builder view</strong> A curved violet arrow labeled “Turn 81°” connects the solid gold current heading to the dashed teal target heading.</p>
             <details class="training-code frame-output"><summary>Decision output (JSON)</summary>
               <pre tabindex="0" aria-label="Decision JSON for Compare the two long axes"><code>{
   &quot;active&quot;: true,
@@ -1252,14 +1510,17 @@ guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
   }
 }</code></pre></details>
             <details class="training-code"><summary>Run this frame in Python</summary>
-    <p>Replay source frames 33–58 in a LegoSim checkout with the recorded inputs.
-    <code>decision()</code> evaluates this cue with <code>heading_cue()</code>.
-    The same <code>memory</code> dictionary carries state across frames. <code>paint()</code> returns the guided RGB image.</p>
+    <p>Replay source frames 33–58 with the recorded inputs. The gallery binds this
+    example’s references inside <code>heading_cue()</code>. Keep its memory across successive exposures.</p>
     <pre tabindex="0" aria-label="Python example for Compare the two long axes"><code>from tools.diagnostics.streaming_guidance.taxonomy import (
     CameraStream, DEPTH, decision, paint,
 )
 
-slug = &quot;relation-angle&quot;
+command = {&#x27;cue&#x27;: &#x27;relation-angle&#x27;,
+ &#x27;args&#x27;: {&#x27;from&#x27;: &#x27;p002.long_axis&#x27;,
+          &#x27;to&#x27;: &#x27;step.seat.long_axis&#x27;,
+          &#x27;axis&#x27;: &#x27;p001.stud_axis&#x27;}}
+slug = command[&quot;cue&quot;]
 memory = {}
 stream = CameraStream(&quot;mistake_recovery&quot;, DEPTH)
 for frame in stream.prefix(33, 58):
@@ -1268,20 +1529,46 @@ for frame in stream.prefix(33, 58):
 if cue[&quot;active&quot;]:
     remaining_degrees = cue[&quot;geometry&quot;][&quot;remaining_degrees&quot;]
     turn_in_view = cue[&quot;geometry&quot;][&quot;turn_in_view&quot;]
-    rays_px = cue[&quot;geometry&quot;][&quot;rays_px&quot;]
-guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
-          </details>
-          <details class="cue-example" id="example-relation-distance" data-slug="relation-distance" data-frame="30">
-            <summary>Measure the seating gap</summary>
-            <div class="example-content"><figure>
-              <img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/c5133933eb64c5421ef9e7c78a9cce694b7a55c92a91410cedf68d5495deadb4.jpg" width="400" height="250" loading="lazy" alt="Measure the seating gap drawn on the builder’s camera image">
-              <figcaption>Press and support · <a href="#relation-distance-frame-30">Open frame 30 in the video</a></figcaption>
-            </figure>
-            <dl><dt>Task specification</dt><dd>The assembly step specifies the fully seated pose of the yellow 2×4 in the red brick’s coordinate frame.</dd>
-            <dt>Observations through frame 30</dt><dd>Yellow has been released at the target lateral position and heading. Its tracked origin is at a world height of 20.0 mm and its seated target is at 19.2 mm. The seam is visible.</dd>
-            <dt>Preset cue and target</dt><dd><code>relation-distance</code> · Axial seating gap between the yellow brick and its fully seated position on red.</dd>
-            <dt>Computed geometry</dt><dd>Project the 3D offset from the target position to yellow’s current position onto red’s stud axis. The gap is 0.80 mm. The two seam points project only 0.44 px apart in this image.</dd>
-            <dt>Rendered overlay</dt><dd>Mark the visible seam with a ring and label the pose-derived measurement “Gap 0.80 mm”.</dd></dl>
+    lift_first = cue[&quot;geometry&quot;][&quot;lift_first&quot;]
+guided_rgb = paint(slug, frame, cue)</code></pre></details>
+          </section>
+        </div>
+      </details>
+      <details class="cue-example" id="example-relation-distance" data-slug="relation-distance" data-frame="30">
+        <summary><code>relation-distance</code> <span>Measure the seating gap</span></summary>
+        <div class="example-content">
+          <section class="api-spec" aria-label="Interface for relation-distance">
+            <h5>Model command <small>Proposed</small></h5>
+            <p>Axial seating gap between the yellow brick and its fully seated position on red.</p>
+            <pre class="api-signature" tabindex="0" aria-label="Typed command for relation-distance"><code>{ cue: &quot;relation-distance&quot;, args: { point: PointRef, target: PointRef, axis: AxisRef } }</code></pre>
+            <p class="argument-requirements">All arguments are required.</p>
+            <p class="code-label">Command for frame 30 (JSON)</p>
+            <pre class="request-json" tabindex="0" aria-label="Model command for relation-distance"><code>{
+  &quot;cue&quot;: &quot;relation-distance&quot;,
+  &quot;args&quot;: {
+    &quot;point&quot;: &quot;p002.origin&quot;,
+    &quot;target&quot;: &quot;step.seat.origin&quot;,
+    &quot;axis&quot;: &quot;p001.stud_axis&quot;
+  }
+}</code></pre>
+            <h5>Runtime inputs</h5>
+            <p>The assembly step specifies the fully seated pose of the yellow 2×4 in the red brick’s coordinate frame.</p><p>Measure dot(current origin − seated origin, red’s unit +z axis) from the calibrated part poses. Camera projection and scene depth select a visible seam or an exposed surface for the label. A partial seat is recorded when the right hand has no held contact on yellow and yellow has lateral error below 0.75 mm, yaw error below 2°, and an axial gap strictly between 0.16 and 2 mm. Retain that observation in memory.</p>
+            <h5>Function output</h5>
+            <p><code>decision()</code> calls <code>press_cue()</code> to return <code>active</code>,
+            <code>reason</code> and <code>geometry</code>. <code>paint()</code> returns the guided RGB image.</p>
+            <details class="output-spec" open><summary>Geometry fields, types and units</summary><dl class="geometry-fields"><div><dt><code>calibrated_gap_mm</code></dt><dd>number · axial residual from the 3D poses in millimetres</dd></div><div><dt><code>projected_gap_px</code></dt><dd>number · image-plane distance between the two seam samples, pixels</dd></div><div><dt><code>witness_px</code></dt><dd>Px2[2] · corresponding points on red and yellow, in that order</dd></div><div><dt><code>witness_visible</code></dt><dd>boolean · both seam samples pass the depth test</dd></div><div><dt><code>label_anchor_px</code></dt><dd>Px2 · visible seam point or exposed yellow surface that anchors the label</dd></div></dl></details>
+            <p class="inactive-rule"><strong>Inactive conditions</strong> A partial seat has yet to be observed, the current gap is at most 0.16 mm, the lateral error is at least 0.75 mm, or the receiving brick has no visible surface sample. A fully covered yellow surface also suppresses the cue. A hidden seam can still carry a pose-derived label on a visible surface.
+              <a href="#cue-frame-context">Shared seat-completion test</a></p>
+          </section>
+          <section class="api-worked" aria-label="Worked example for relation-distance">
+            <h5>Worked example · source frame 30</h5>
+            <figure><img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/c5133933eb64c5421ef9e7c78a9cce694b7a55c92a91410cedf68d5495deadb4.jpg" width="400" height="250" loading="lazy" alt="Measure the seating gap in the builder’s camera image">
+              <figcaption>Press and support · 3 s ·
+                <a href="#relation-distance-frame-30">Open frame 30 in the video</a></figcaption></figure>
+            <p>Yellow has been released at the target lateral position and heading. Its tracked origin is at a world height of 20.0 mm and its seated target is at 19.2 mm. The seam is visible.</p>
+            <dl class="sample-values" aria-label="Recorded geometry values"><div><dt><code>calibrated_gap_mm</code></dt><dd><code>0.8</code></dd></div><div><dt><code>projected_gap_px</code></dt><dd><code>0.44</code></dd></div><div><dt><code>witness_visible</code></dt><dd><code>true</code></dd></div></dl>
+            <p class="measurement">Project the 3D offset from the target position to yellow’s current position onto red’s stud axis. The gap is 0.80 mm. The two seam points project only 0.44 px apart in this image.</p>
+            <p class="rendered-overlay"><strong>Builder view</strong> A ring marks the visible seam beside the pose-derived measurement “Gap 0.80 mm”.</p>
             <details class="training-code frame-output"><summary>Decision output (JSON)</summary>
               <pre tabindex="0" aria-label="Decision JSON for Measure the seating gap"><code>{
   &quot;active&quot;: true,
@@ -1307,14 +1594,17 @@ guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
   }
 }</code></pre></details>
             <details class="training-code"><summary>Run this frame in Python</summary>
-    <p>Replay source frames 28–30 in a LegoSim checkout with the recorded inputs.
-    <code>decision()</code> evaluates this cue with <code>press_cue()</code>.
-    The same <code>memory</code> dictionary carries state across frames. <code>paint()</code> returns the guided RGB image.</p>
+    <p>Replay source frames 28–30 with the recorded inputs. The gallery binds this
+    example’s references inside <code>press_cue()</code>. Keep its memory across successive exposures.</p>
     <pre tabindex="0" aria-label="Python example for Measure the seating gap"><code>from tools.diagnostics.streaming_guidance.taxonomy import (
     CameraStream, DEPTH, decision, paint,
 )
 
-slug = &quot;relation-distance&quot;
+command = {&#x27;cue&#x27;: &#x27;relation-distance&#x27;,
+ &#x27;args&#x27;: {&#x27;point&#x27;: &#x27;p002.origin&#x27;,
+          &#x27;target&#x27;: &#x27;step.seat.origin&#x27;,
+          &#x27;axis&#x27;: &#x27;p001.stud_axis&#x27;}}
+slug = command[&quot;cue&quot;]
 memory = {}
 stream = CameraStream(&quot;press_support&quot;, DEPTH)
 for frame in stream.prefix(28, 30):
@@ -1323,23 +1613,49 @@ for frame in stream.prefix(28, 30):
 if cue[&quot;active&quot;]:
     calibrated_gap_mm = cue[&quot;geometry&quot;][&quot;calibrated_gap_mm&quot;]
     projected_gap_px = cue[&quot;geometry&quot;][&quot;projected_gap_px&quot;]
-    label_anchor_px = cue[&quot;geometry&quot;][&quot;label_anchor_px&quot;]
-guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
-          </details></section>
+    witness_visible = cue[&quot;geometry&quot;][&quot;witness_visible&quot;]
+guided_rgb = paint(slug, frame, cue)</code></pre></details>
+          </section>
+        </div>
+      </details></section>
 <section class="example-group" id="examples-motion">
         <h4><span>Motion · 4 cues</span>Translation, rotation and planned paths</h4>
         
-          <details class="cue-example" id="example-motion-translation" data-slug="motion-translation" data-frame="30">
-            <summary>Press straight down</summary>
-            <div class="example-content"><figure>
-              <img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/45d516b9bbdeee4e0d84dee39372b426a4421ec6309933fb74ff42e35828a1e9.jpg" width="400" height="250" loading="lazy" alt="Press straight down drawn on the builder’s camera image">
-              <figcaption>Press and support · <a href="#motion-translation-frame-30">Open frame 30 in the video</a></figcaption>
-            </figure>
-            <dl><dt>Task specification</dt><dd>The press runs along the red brick’s negative stud axis. The yellow brick’s CAD geometry supplies the top stud centers.</dd>
-            <dt>Observations through frame 30</dt><dd>Yellow is aligned and released above its seat. A top stud on yellow passes the depth test.</dd>
-            <dt>Preset cue and target</dt><dd><code>motion-translation</code> · Press direction at the exposed stud on yellow.</dd>
-            <dt>Computed geometry</dt><dd>Project the press axis into the camera view and place the arrow tip on the exposed stud. The remaining axial travel is 0.80 mm.</dd>
-            <dt>Rendered overlay</dt><dd>Draw a gold arrow toward the stud and label it “Press down”. The on-screen shaft length is scaled for legibility.</dd></dl>
+      <details class="cue-example" id="example-motion-translation" data-slug="motion-translation" data-frame="30">
+        <summary><code>motion-translation</code> <span>Press straight down</span></summary>
+        <div class="example-content">
+          <section class="api-spec" aria-label="Interface for motion-translation">
+            <h5>Model command <small>Proposed</small></h5>
+            <p>Press direction at the exposed stud on yellow.</p>
+            <pre class="api-signature" tabindex="0" aria-label="Typed command for motion-translation"><code>{ cue: &quot;motion-translation&quot;, args: { part: PartId, target: PoseRef, axis: AxisRef } }</code></pre>
+            <p class="argument-requirements">All arguments are required.</p>
+            <p class="code-label">Command for frame 30 (JSON)</p>
+            <pre class="request-json" tabindex="0" aria-label="Model command for motion-translation"><code>{
+  &quot;cue&quot;: &quot;motion-translation&quot;,
+  &quot;args&quot;: {
+    &quot;part&quot;: &quot;p002&quot;,
+    &quot;target&quot;: &quot;step.seat&quot;,
+    &quot;axis&quot;: &quot;p001.press_axis&quot;
+  }
+}</code></pre>
+            <h5>Runtime inputs</h5>
+            <p>The press runs along the red brick’s negative stud axis. The yellow brick’s CAD geometry supplies the top stud centers.</p><p>In this press example the axis is red’s local −z. Use the tracked red and yellow poses, camera and depth to project the press direction onto an exposed top stud. Memory retains that stud while it is visible. A partial seat is recorded when the right hand has no held contact on yellow and yellow has lateral error below 0.75 mm, yaw error below 2°, and an axial gap strictly between 0.16 and 2 mm. Retain that observation in memory.</p>
+            <h5>Function output</h5>
+            <p><code>decision()</code> calls <code>press_cue()</code> to return <code>active</code>,
+            <code>reason</code> and <code>geometry</code>. <code>paint()</code> returns the guided RGB image.</p>
+            <details class="output-spec" open><summary>Geometry fields, types and units</summary><dl class="geometry-fields"><div><dt><code>instruction_axis_world</code></dt><dd>Vec3 · unit press direction in world axes, dimensionless</dd></div><div><dt><code>press_stud_local_m</code></dt><dd>Vec3 · selected stud center in the moving brick’s frame, metres</dd></div><div><dt><code>remaining_mm</code></dt><dd>number · axial travel to the seat in millimetres</dd></div><div><dt><code>arrow_px</code></dt><dd>Px2[2] · shaft base, then tip on the stud</dd></div><div><dt><code>length</code></dt><dd>literal illustrative · on-screen arrow length is scaled for readability</dd></div></dl></details>
+            <p class="inactive-rule"><strong>Inactive conditions</strong> A partial seat has yet to be observed, the current gap is at most 0.16 mm, the lateral error is at least 0.75 mm, or the receiving brick has no visible surface sample. Yellow also needs an exposed top stud and a 13 mm axial reference that projects to at least 0.5 px.
+              <a href="#cue-frame-context">Shared seat-completion test</a></p>
+          </section>
+          <section class="api-worked" aria-label="Worked example for motion-translation">
+            <h5>Worked example · source frame 30</h5>
+            <figure><img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/45d516b9bbdeee4e0d84dee39372b426a4421ec6309933fb74ff42e35828a1e9.jpg" width="400" height="250" loading="lazy" alt="Press straight down in the builder’s camera image">
+              <figcaption>Press and support · 3 s ·
+                <a href="#motion-translation-frame-30">Open frame 30 in the video</a></figcaption></figure>
+            <p>Yellow is aligned and released above its seat. A top stud on yellow passes the depth test.</p>
+            <dl class="sample-values" aria-label="Recorded geometry values"><div><dt><code>arrow_px</code></dt><dd><code>[[290.491, 262.708], [295.68, 298.332]]</code></dd></div><div><dt><code>remaining_mm</code></dt><dd><code>0.8</code></dd></div></dl>
+            <p class="measurement">Project the press axis into the camera view and place the arrow tip on the exposed stud. The remaining axial travel is 0.80 mm.</p>
+            <p class="rendered-overlay"><strong>Builder view</strong> A gold arrow labeled “Press down” points toward the exposed stud with its shaft enlarged for legibility.</p>
             <details class="training-code frame-output"><summary>Decision output (JSON)</summary>
               <pre tabindex="0" aria-label="Decision JSON for Press straight down"><code>{
   &quot;active&quot;: true,
@@ -1370,14 +1686,17 @@ guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
   }
 }</code></pre></details>
             <details class="training-code"><summary>Run this frame in Python</summary>
-    <p>Replay source frames 28–30 in a LegoSim checkout with the recorded inputs.
-    <code>decision()</code> evaluates this cue with <code>press_cue()</code>.
-    The same <code>memory</code> dictionary carries state across frames. <code>paint()</code> returns the guided RGB image.</p>
+    <p>Replay source frames 28–30 with the recorded inputs. The gallery binds this
+    example’s references inside <code>press_cue()</code>. Keep its memory across successive exposures.</p>
     <pre tabindex="0" aria-label="Python example for Press straight down"><code>from tools.diagnostics.streaming_guidance.taxonomy import (
     CameraStream, DEPTH, decision, paint,
 )
 
-slug = &quot;motion-translation&quot;
+command = {&#x27;cue&#x27;: &#x27;motion-translation&#x27;,
+ &#x27;args&#x27;: {&#x27;part&#x27;: &#x27;p002&#x27;,
+          &#x27;target&#x27;: &#x27;step.seat&#x27;,
+          &#x27;axis&#x27;: &#x27;p001.press_axis&#x27;}}
+slug = command[&quot;cue&quot;]
 memory = {}
 stream = CameraStream(&quot;press_support&quot;, DEPTH)
 for frame in stream.prefix(28, 30):
@@ -1386,19 +1705,45 @@ for frame in stream.prefix(28, 30):
 if cue[&quot;active&quot;]:
     arrow_px = cue[&quot;geometry&quot;][&quot;arrow_px&quot;]
     remaining_mm = cue[&quot;geometry&quot;][&quot;remaining_mm&quot;]
-guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
-          </details>
-          <details class="cue-example" id="example-motion-rotation" data-slug="motion-rotation" data-frame="17">
-            <summary>Turn yellow to match red</summary>
-            <div class="example-content"><figure>
-              <img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/1afa0f08d97e5ed75954bac2e29fbe8b95f8b645790f89185dbbeadbe3a18af3.jpg" width="400" height="250" loading="lazy" alt="Turn yellow to match red drawn on the builder’s camera image">
-              <figcaption>Placement · <a href="#motion-rotation-frame-17">Open frame 17 in the video</a></figcaption>
-            </figure>
-            <dl><dt>Task specification</dt><dd>Align the yellow 2×4’s long axis with red’s local x-axis. Target headings of 0° and 180° about the stud axis are equivalent for this unprinted brick.</dd>
-            <dt>Observations through frame 17</dt><dd>The right hand holds yellow clear of the table. Its tracked orientation differs from the target, and part of its surface is visible.</dd>
-            <dt>Preset cue and target</dt><dd><code>motion-rotation</code> · Rotation of the held yellow brick toward its target heading.</dd>
-            <dt>Computed geometry</dt><dd>Compute the shortest yaw correction modulo 180° and project its arc. The correction is 72.2°, counterclockwise in this camera view.</dd>
-            <dt>Rendered overlay</dt><dd>Draw a curved gold arrow with short current and target axis marks. The label reads “Turn 72°”.</dd></dl>
+guided_rgb = paint(slug, frame, cue)</code></pre></details>
+          </section>
+        </div>
+      </details>
+      <details class="cue-example" id="example-motion-rotation" data-slug="motion-rotation" data-frame="17">
+        <summary><code>motion-rotation</code> <span>Turn yellow to match red</span></summary>
+        <div class="example-content">
+          <section class="api-spec" aria-label="Interface for motion-rotation">
+            <h5>Model command <small>Proposed</small></h5>
+            <p>Rotation of the held yellow brick toward its target heading.</p>
+            <pre class="api-signature" tabindex="0" aria-label="Typed command for motion-rotation"><code>{ cue: &quot;motion-rotation&quot;, args: { from: AxisRef, to: AxisRef, axis: AxisRef } }</code></pre>
+            <p class="argument-requirements">All arguments are required.</p>
+            <p class="code-label">Command for frame 17 (JSON)</p>
+            <pre class="request-json" tabindex="0" aria-label="Model command for motion-rotation"><code>{
+  &quot;cue&quot;: &quot;motion-rotation&quot;,
+  &quot;args&quot;: {
+    &quot;from&quot;: &quot;p002.long_axis&quot;,
+    &quot;to&quot;: &quot;step.seat.long_axis&quot;,
+    &quot;axis&quot;: &quot;p001.stud_axis&quot;
+  }
+}</code></pre>
+            <h5>Runtime inputs</h5>
+            <p>Align the yellow 2×4’s long axis with red’s local x-axis. Target headings of 0° and 180° about the stud axis are equivalent for this unprinted brick.</p><p>Use the moving brick’s tracked local +x direction, the same +x direction at its instructed pose, and the receiver’s local +z stud axis. The two poses, camera projection and scene depth locate visible surfaces and the projected turn. Right-hand contact identifies whether yellow is held.</p>
+            <h5>Function output</h5>
+            <p><code>decision()</code> calls <code>heading_cue()</code> to return <code>active</code>,
+            <code>reason</code> and <code>geometry</code>. <code>paint()</code> returns the guided RGB image.</p>
+            <details class="output-spec" open><summary>Geometry fields, types and units</summary><dl class="geometry-fields"><div><dt><code>remaining_degrees</code></dt><dd>number · magnitude of the symmetry-adjusted 3D yaw error in degrees</dd></div><div><dt><code>turn_in_view</code></dt><dd>string · clockwise or counterclockwise in the current image</dd></div><div><dt><code>rays_px</code></dt><dd>Px2[3] · current-axis endpoint, common pivot, target-axis endpoint</dd></div><div><dt><code>arc_px</code></dt><dd>Px2[18] · ordered image samples of the turn from the current to target heading</dd></div><div><dt><code>lift_first</code></dt><dd>boolean · the brick is still on the table or crosswise at stud height</dd></div></dl></details>
+            <p class="inactive-rule"><strong>Inactive conditions</strong> Yaw error is below 1.5°, yellow has no visible surface sample, or the right hand is not holding it. A held brick still on the table or on the studs gets the lift-first instruction.
+              <a href="#cue-frame-context">Shared seat-completion test</a></p>
+          </section>
+          <section class="api-worked" aria-label="Worked example for motion-rotation">
+            <h5>Worked example · source frame 17</h5>
+            <figure><img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/1afa0f08d97e5ed75954bac2e29fbe8b95f8b645790f89185dbbeadbe3a18af3.jpg" width="400" height="250" loading="lazy" alt="Turn yellow to match red in the builder’s camera image">
+              <figcaption>Placement · 1.7 s ·
+                <a href="#motion-rotation-frame-17">Open frame 17 in the video</a></figcaption></figure>
+            <p>The right hand holds yellow clear of the table. Its tracked orientation differs from the target, and part of its surface is visible.</p>
+            <dl class="sample-values" aria-label="Recorded geometry values"><div><dt><code>turn_in_view</code></dt><dd><code>&quot;counterclockwise&quot;</code></dd></div><div><dt><code>remaining_degrees</code></dt><dd><code>72.2</code></dd></div><div><dt><code>lift_first</code></dt><dd><code>false</code></dd></div></dl>
+            <p class="measurement">Compute the shortest yaw correction modulo 180° and project its arc. The correction is 72.2°, counterclockwise in this camera view.</p>
+            <p class="rendered-overlay"><strong>Builder view</strong> A curved gold arrow labeled “Turn 72°” shows the turn between the two short axis marks.</p>
             <details class="training-code frame-output"><summary>Decision output (JSON)</summary>
               <pre tabindex="0" aria-label="Decision JSON for Turn yellow to match red"><code>{
   &quot;active&quot;: true,
@@ -1498,14 +1843,17 @@ guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
   }
 }</code></pre></details>
             <details class="training-code"><summary>Run this frame in Python</summary>
-    <p>Replay source frames 8–17 in a LegoSim checkout with the recorded inputs.
-    <code>decision()</code> evaluates this cue with <code>heading_cue()</code>.
-    The same <code>memory</code> dictionary carries state across frames. <code>paint()</code> returns the guided RGB image.</p>
+    <p>Replay source frames 8–17 with the recorded inputs. The gallery binds this
+    example’s references inside <code>heading_cue()</code>. Keep its memory across successive exposures.</p>
     <pre tabindex="0" aria-label="Python example for Turn yellow to match red"><code>from tools.diagnostics.streaming_guidance.taxonomy import (
     CameraStream, DEPTH, decision, paint,
 )
 
-slug = &quot;motion-rotation&quot;
+command = {&#x27;cue&#x27;: &#x27;motion-rotation&#x27;,
+ &#x27;args&#x27;: {&#x27;from&#x27;: &#x27;p002.long_axis&#x27;,
+          &#x27;to&#x27;: &#x27;step.seat.long_axis&#x27;,
+          &#x27;axis&#x27;: &#x27;p001.stud_axis&#x27;}}
+slug = command[&quot;cue&quot;]
 memory = {}
 stream = CameraStream(&quot;placement&quot;, DEPTH)
 for frame in stream.prefix(8, 17):
@@ -1514,20 +1862,49 @@ for frame in stream.prefix(8, 17):
 if cue[&quot;active&quot;]:
     turn_in_view = cue[&quot;geometry&quot;][&quot;turn_in_view&quot;]
     remaining_degrees = cue[&quot;geometry&quot;][&quot;remaining_degrees&quot;]
-    arc_px = cue[&quot;geometry&quot;][&quot;arc_px&quot;]
-guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
-          </details>
-          <details class="cue-example" id="example-motion-path" data-slug="motion-path" data-frame="8">
-            <summary>Follow the carry route</summary>
-            <div class="example-content"><figure>
-              <img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/7ad4ba0ba84b4694ac031c5958b8e32e1c4376bc54e2c7c05ff8d688779a0b5b.jpg" width="400" height="250" loading="lazy" alt="Follow the carry route drawn on the builder’s camera image">
-              <figcaption>Placement · <a href="#motion-path-frame-8">Open frame 8 in the video</a></figcaption>
-            </figure>
-            <dl><dt>Task specification</dt><dd>The assembly step specifies the fully seated pose of the yellow 2×4 in the red brick’s coordinate frame. The authored approach specifies a lift to 18 mm above the seated height, a lateral carry, and a descent along the stud axis.</dd>
-            <dt>Observations through frame 8</dt><dd>Yellow rests on the table. Its current pose gives the path origin, and red’s current pose locates the target seat.</dd>
-            <dt>Preset cue and target</dt><dd><code>motion-path</code> · Remaining planned path from yellow’s current position to the seat on red.</dd>
-            <dt>Computed geometry</dt><dd>Compute four 3D waypoints for the lift, carry and descent. At this frame their world heights are 0.0096, 0.0372, 0.0372 and 0.0192 m.</dd>
-            <dt>Rendered overlay</dt><dd>Project the connected path into the image. Arrowheads indicate travel direction and a marker identifies the seat.</dd></dl>
+    lift_first = cue[&quot;geometry&quot;][&quot;lift_first&quot;]
+guided_rgb = paint(slug, frame, cue)</code></pre></details>
+          </section>
+        </div>
+      </details>
+      <details class="cue-example" id="example-motion-path" data-slug="motion-path" data-frame="8">
+        <summary><code>motion-path</code> <span>Follow the carry route</span></summary>
+        <div class="example-content">
+          <section class="api-spec" aria-label="Interface for motion-path">
+            <h5>Model command <small>Proposed</small></h5>
+            <p>Remaining planned path from yellow’s current position to the seat on red.</p>
+            <pre class="api-signature" tabindex="0" aria-label="Typed command for motion-path"><code>{ cue: &quot;motion-path&quot;, args: { part: PartId, target: PoseRef, plan?: PlanRef } }</code></pre>
+            <p class="argument-requirements"><code>part</code> and <code>target</code> are required. The optional <code>plan</code> names an approach or recovery rule known by this frame.</p>
+            <p class="code-label">Command for frame 8 (JSON)</p>
+            <pre class="request-json" tabindex="0" aria-label="Model command for motion-path"><code>{
+  &quot;cue&quot;: &quot;motion-path&quot;,
+  &quot;args&quot;: {
+    &quot;part&quot;: &quot;p002&quot;,
+    &quot;target&quot;: &quot;step.seat&quot;,
+    &quot;plan&quot;: &quot;step.approach&quot;
+  }
+}</code></pre>
+            <h5>Runtime inputs</h5>
+            <p>The assembly step specifies the fully seated pose of the yellow 2×4 in the red brick’s coordinate frame. The authored approach specifies a lift to 18 mm above the seated height, a lateral carry, and a descent along the stud axis.</p><p>The plan is supplied with the step before playback. Use yellow’s current pose, the receiver-relative seat, the receiving stud normal and the camera to construct the remaining motion. Depth tests the receiving studs. Right-hand contact distinguishes a held part from a loose one. A loose part needs at least one visible pixel in its RGB/depth-tested mask.</p>
+            <h5>Function output</h5>
+            <p><code>decision()</code> calls <code>planned_cue()</code> to return <code>active</code>,
+            <code>reason</code> and <code>geometry</code>. <code>paint()</code> returns the guided RGB image.</p>
+            <details class="output-spec"><summary>Geometry fields, types and units</summary><dl class="geometry-fields"><div><dt><code>display</code></dt><dd>literal remaining_path</dd></div><div><dt><code>path_world_m</code></dt><dd>Vec3[] · remaining waypoints in travel order, world metres</dd></div><div><dt><code>path_xy</code></dt><dd>Px2[] · the same waypoints in the current image</dd></div><div><dt><code>legs</code></dt><dd>Leg[] · nonzero remaining lift, carry and lower segments</dd></div><div><dt><code>destination</code></dt><dd>Footprint · projected final seat and its 3D pose</dd></div><div><dt><code>visible_receiving_studs</code></dt><dd>integer · number of visible receiver stud centers, from 0 to 8</dd></div><div><dt><code>direction_glyph</code></dt><dd>Optional. DirectionGlyph · present during the lowering stage</dd></div><div><dt><code>advance_instruction</code></dt><dd>string · approach rule authored before playback</dd></div><div><dt><code>waypoint_policy</code></dt><dd>ApproachPlan · clearance, increment limits and recovery permission</dd></div><div><dt><code>observed_frame</code></dt><dd>integer · source frame used to construct the preview</dd></div><div><dt><code>subgoal</code></dt><dd>string · lift, align or lower</dd></div><div><dt><code>current_action</code></dt><dd>string · current subgoal, or pick_up for a loose brick on a carry path</dd></div><div><dt><code>observed_pose_world_m</code></dt><dd>Pose4 · current world-from-moving-brick transform</dd></div><div><dt><code>target_pose_world_m</code></dt><dd>Pose4 · world-from-brick transform at the instructed seat</dd></div><div><dt><code>planned_delta_world_m</code></dt><dd>Vec3 · translation to the next subgoal in world coordinates, metres</dd></div><div><dt><code>planned_yaw_deg</code></dt><dd>number · signed rotation of the next subgoal in degrees about the target normal</dd></div><div><dt><code>remaining_yaw_deg</code></dt><dd>number · signed yaw to the seated orientation in degrees</dd></div><div><dt><code>turn_direction_in_view</code></dt><dd>string · CW or CCW in the exposure camera</dd></div><div><dt><code>turn_arrow</code></dt><dd>null · this path displays translation only</dd></div></dl><p><strong>Goal-only result.</strong> Omitting the plan selects a static target when its footprint is in view.
+          For the recovery ghost, a plan must also permit removal to enable animation. The goal-only geometry has the following fields.</p>
+          <dl class="geometry-fields"><div><dt><code>display</code></dt><dd>literal goal_only</dd></div><div><dt><code>pose_world_m</code></dt><dd>Pose4 · world-from-brick transform at the final seat</dd></div><div><dt><code>destination</code></dt><dd>Footprint · final seat in the current view</dd></div><div><dt><code>visible_receiving_studs</code></dt><dd>integer · count of visible receiving studs</dd></div><div><dt><code>target_source</code></dt><dd>string · identifies the instructed seat on the tracked receiver</dd></div></dl>
+          <p><a href="#plan-geometry-types">Nested plan and geometry types</a></p></details>
+            <p class="inactive-rule"><strong>Inactive conditions</strong> With a motion plan, the next translation is below 0.4 mm and the next turn is below 1°, or the projected geometry is nonfinite or entirely outside the image. In goal-only mode the seat footprint must intersect the image. With an approach plan, a loose brick with an empty visible mask also suppresses the path.
+              <a href="#cue-frame-context">Shared seat-completion test</a></p>
+          </section>
+          <section class="api-worked" aria-label="Worked example for motion-path">
+            <h5>Worked example · source frame 8</h5>
+            <figure><img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/7ad4ba0ba84b4694ac031c5958b8e32e1c4376bc54e2c7c05ff8d688779a0b5b.jpg" width="400" height="250" loading="lazy" alt="Follow the carry route in the builder’s camera image">
+              <figcaption>Placement · 0.8 s ·
+                <a href="#motion-path-frame-8">Open frame 8 in the video</a></figcaption></figure>
+            <p>Yellow rests on the table. Its current pose gives the path origin, and red’s current pose locates the target seat.</p>
+            <dl class="sample-values" aria-label="Recorded geometry values"><div><dt><code>path_world_m</code></dt><dd><code>[[0.16, -0.064, 0.0096], [0.16, -0.064, 0.0372], [0.0, 0.0, 0.0372], [0.0, 0.0, 0.0192]]</code></dd></div><div><dt><code>path_xy</code></dt><dd><code>[[461.16, 337.81], [487.82, 328.5], [125.73, 229.91], [131.85, 243.63]]</code></dd></div></dl>
+            <p class="measurement">Compute four 3D waypoints for the lift, carry and descent. At this frame their world heights are 0.0096, 0.0372, 0.0372 and 0.0192 m.</p>
+            <p class="rendered-overlay"><strong>Builder view</strong> Arrowheads trace the lift, carry and descent from yellow’s current position to the marked seat on red.</p>
             <details class="training-code frame-output"><summary>Decision output (JSON)</summary>
               <pre tabindex="0" aria-label="Decision JSON for Follow the carry route"><code>{
   &quot;active&quot;: true,
@@ -1776,14 +2153,17 @@ guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
   }
 }</code></pre></details>
             <details class="training-code"><summary>Run this frame in Python</summary>
-    <p>Replay source frames 8–8 in a LegoSim checkout with the recorded inputs.
-    <code>decision()</code> evaluates this cue with <code>planned_cue()</code>.
-    The same <code>memory</code> dictionary carries state across frames. <code>paint()</code> returns the guided RGB image.</p>
+    <p>Replay source frames 8–8 with the recorded inputs. The gallery binds this
+    example’s references inside <code>planned_cue()</code>. Keep its memory across successive exposures.</p>
     <pre tabindex="0" aria-label="Python example for Follow the carry route"><code>from tools.diagnostics.streaming_guidance.taxonomy import (
     CameraStream, DEPTH, decision, paint,
 )
 
-slug = &quot;motion-path&quot;
+command = {&#x27;cue&#x27;: &#x27;motion-path&#x27;,
+ &#x27;args&#x27;: {&#x27;part&#x27;: &#x27;p002&#x27;,
+          &#x27;target&#x27;: &#x27;step.seat&#x27;,
+          &#x27;plan&#x27;: &#x27;step.approach&#x27;}}
+slug = command[&quot;cue&quot;]
 memory = {}
 stream = CameraStream(&quot;placement&quot;, DEPTH)
 for frame in stream.prefix(8, 8):
@@ -1792,19 +2172,48 @@ for frame in stream.prefix(8, 8):
 if cue[&quot;active&quot;]:
     path_world_m = cue[&quot;geometry&quot;][&quot;path_world_m&quot;]
     path_xy = cue[&quot;geometry&quot;][&quot;path_xy&quot;]
-guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
-          </details>
-          <details class="cue-example" id="example-motion-pose-sequence-2d" data-slug="motion-pose-sequence-2d" data-frame="8">
-            <summary>Move and turn along the route</summary>
-            <div class="example-content"><figure>
-              <img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/5d70e7944b23d829ae0c3229bdf62dc36d9986585d5485912e70d151bfc45aca.jpg" width="400" height="250" loading="lazy" alt="Move and turn along the route drawn on the builder’s camera image">
-              <figcaption>Placement · <a href="#motion-pose-sequence-2d-frame-8">Open frame 8 in the video</a></figcaption>
-            </figure>
-            <dl><dt>Task specification</dt><dd>The assembly step specifies the fully seated pose of the yellow 2×4 in the red brick’s coordinate frame. The authored approach specifies a lift to 18 mm above the seated height, a lateral carry, and a descent along the stud axis.</dd>
-            <dt>Observations through frame 8</dt><dd>Yellow is on the table with a 90° heading error. The current pose of red locates the target seat.</dd>
-            <dt>Preset cue and target</dt><dd><code>motion-pose-sequence-2d</code> · Planned positions and orientations of yellow along the remaining carry.</dd>
-            <dt>Computed geometry</dt><dd>Place intermediate footprints at 32% and 68% of the carry. Their rotations from the current heading are 28.8° and 61.2°.</dd>
-            <dt>Rendered overlay</dt><dd>Draw the path, both rotated footprints and the final footprint on red. The curved arrow reads “90° CCW”.</dd></dl>
+guided_rgb = paint(slug, frame, cue)</code></pre></details>
+          </section>
+        </div>
+      </details>
+      <details class="cue-example" id="example-motion-pose-sequence-2d" data-slug="motion-pose-sequence-2d" data-frame="8">
+        <summary><code>motion-pose-sequence-2d</code> <span>Move and turn along the route</span></summary>
+        <div class="example-content">
+          <section class="api-spec" aria-label="Interface for motion-pose-sequence-2d">
+            <h5>Model command <small>Proposed</small></h5>
+            <p>Planned positions and orientations of yellow along the remaining carry.</p>
+            <pre class="api-signature" tabindex="0" aria-label="Typed command for motion-pose-sequence-2d"><code>{ cue: &quot;motion-pose-sequence-2d&quot;, args: { part: PartId, target: PoseRef, plan?: PlanRef } }</code></pre>
+            <p class="argument-requirements"><code>part</code> and <code>target</code> are required. The optional <code>plan</code> names an approach or recovery rule known by this frame.</p>
+            <p class="code-label">Command for frame 8 (JSON)</p>
+            <pre class="request-json" tabindex="0" aria-label="Model command for motion-pose-sequence-2d"><code>{
+  &quot;cue&quot;: &quot;motion-pose-sequence-2d&quot;,
+  &quot;args&quot;: {
+    &quot;part&quot;: &quot;p002&quot;,
+    &quot;target&quot;: &quot;step.seat&quot;,
+    &quot;plan&quot;: &quot;step.approach&quot;
+  }
+}</code></pre>
+            <h5>Runtime inputs</h5>
+            <p>The assembly step specifies the fully seated pose of the yellow 2×4 in the red brick’s coordinate frame. The authored approach specifies a lift to 18 mm above the seated height, a lateral carry, and a descent along the stud axis.</p><p>The plan is supplied with the step before playback. Use yellow’s current pose, the receiver-relative seat, the receiving stud normal and the camera to construct the remaining motion. Depth tests the receiving studs. Right-hand contact distinguishes a held part from a loose one. A loose part needs at least one visible pixel in its RGB/depth-tested mask. The CAD top-face outline and long axis define each intermediate footprint.</p>
+            <h5>Function output</h5>
+            <p><code>decision()</code> calls <code>planned_cue()</code> to return <code>active</code>,
+            <code>reason</code> and <code>geometry</code>. <code>paint()</code> returns the guided RGB image.</p>
+            <details class="output-spec"><summary>Geometry fields, types and units</summary><dl class="geometry-fields"><div><dt><code>display</code></dt><dd>literal next_footprints</dd></div><div><dt><code>footprints</code></dt><dd>IntermediateFootprint[] · zero to two poses along the remaining carry</dd></div><div><dt><code>path_world_m</code></dt><dd>Vec3[] · remaining waypoints in travel order, world metres</dd></div><div><dt><code>path_xy</code></dt><dd>Px2[] · the same waypoints in the current image</dd></div><div><dt><code>legs</code></dt><dd>Leg[] · nonzero remaining lift, carry and lower segments</dd></div><div><dt><code>destination</code></dt><dd>Footprint · projected final seat and its 3D pose</dd></div><div><dt><code>visible_receiving_studs</code></dt><dd>integer · number of visible receiver stud centers, from 0 to 8</dd></div><div><dt><code>direction_glyph</code></dt><dd>Optional. DirectionGlyph · present during the lowering stage</dd></div><div><dt><code>advance_instruction</code></dt><dd>string · approach rule authored before playback</dd></div><div><dt><code>waypoint_policy</code></dt><dd>ApproachPlan · clearance, increment limits and recovery permission</dd></div><div><dt><code>observed_frame</code></dt><dd>integer · source frame used to construct the preview</dd></div><div><dt><code>subgoal</code></dt><dd>string · lift, align or lower</dd></div><div><dt><code>current_action</code></dt><dd>string · current subgoal, or pick_up for a loose brick on a carry path</dd></div><div><dt><code>observed_pose_world_m</code></dt><dd>Pose4 · current world-from-moving-brick transform</dd></div><div><dt><code>target_pose_world_m</code></dt><dd>Pose4 · world-from-brick transform at the instructed seat</dd></div><div><dt><code>planned_delta_world_m</code></dt><dd>Vec3 · translation to the next subgoal in world coordinates, metres</dd></div><div><dt><code>planned_yaw_deg</code></dt><dd>number · signed rotation of the next subgoal in degrees about the target normal</dd></div><div><dt><code>remaining_yaw_deg</code></dt><dd>number · signed yaw to the seated orientation in degrees</dd></div><div><dt><code>turn_direction_in_view</code></dt><dd>string · CW or CCW in the exposure camera</dd></div><div><dt><code>turn_arrow</code></dt><dd>TurnArc or null · projected turn when a turn arc is displayed</dd></div></dl><p><strong>Goal-only result.</strong> Omitting the plan selects a static target when its footprint is in view.
+          For the recovery ghost, a plan must also permit removal to enable animation. The goal-only geometry has the following fields.</p>
+          <dl class="geometry-fields"><div><dt><code>display</code></dt><dd>literal goal_only</dd></div><div><dt><code>pose_world_m</code></dt><dd>Pose4 · world-from-brick transform at the final seat</dd></div><div><dt><code>destination</code></dt><dd>Footprint · final seat in the current view</dd></div><div><dt><code>visible_receiving_studs</code></dt><dd>integer · count of visible receiving studs</dd></div><div><dt><code>target_source</code></dt><dd>string · identifies the instructed seat on the tracked receiver</dd></div></dl>
+          <p><a href="#plan-geometry-types">Nested plan and geometry types</a></p></details>
+            <p class="inactive-rule"><strong>Inactive conditions</strong> With a motion plan, the next translation is below 0.4 mm and the next turn is below 1°, or the projected geometry is nonfinite or entirely outside the image. In goal-only mode the seat footprint must intersect the image. With an approach plan, a loose brick with an empty visible mask also suppresses the path. A short projected carry can still display a route with zero intermediate footprints.
+              <a href="#cue-frame-context">Shared seat-completion test</a></p>
+          </section>
+          <section class="api-worked" aria-label="Worked example for motion-pose-sequence-2d">
+            <h5>Worked example · source frame 8</h5>
+            <figure><img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/5d70e7944b23d829ae0c3229bdf62dc36d9986585d5485912e70d151bfc45aca.jpg" width="400" height="250" loading="lazy" alt="Move and turn along the route in the builder’s camera image">
+              <figcaption>Placement · 0.8 s ·
+                <a href="#motion-pose-sequence-2d-frame-8">Open frame 8 in the video</a></figcaption></figure>
+            <p>Yellow is on the table with a 90° heading error. The current pose of red locates the target seat.</p>
+            <dl class="sample-values" aria-label="Recorded geometry values"><div><dt><code>remaining_yaw_deg</code></dt><dd><code>90.0</code></dd></div><div><dt><code>turn_direction_in_view</code></dt><dd><code>&quot;CCW&quot;</code></dd></div><div><dt><code>path_world_m</code></dt><dd><code>[[0.16, -0.064, 0.0096], [0.16, -0.064, 0.0372], [0.0, 0.0, 0.0372], [0.0, 0.0, 0.0192]]</code></dd></div></dl>
+            <p class="measurement">Place intermediate footprints at 32% and 68% of the carry. Their rotations from the current heading are 28.8° and 61.2°.</p>
+            <p class="rendered-overlay"><strong>Builder view</strong> The builder sees the remaining path, two rotated footprints, the final seat and a curved arrow labeled “90° CCW”.</p>
             <details class="training-code frame-output"><summary>Decision output (JSON)</summary>
               <pre tabindex="0" aria-label="Decision JSON for Move and turn along the route"><code>{
   &quot;active&quot;: true,
@@ -2399,22 +2808,68 @@ guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
     ]
   }
 }</code></pre></details>
-            <p><a href="#trajectory-example">Full trajectory calculation and frame 8 Python example</a></p></div>
-          </details></section>
+            <details class="training-code"><summary>Run this frame in Python</summary>
+    <p>Replay source frames 8–8 with the recorded inputs. The gallery binds this
+    example’s references inside <code>planned_cue()</code>. Keep its memory across successive exposures.</p>
+    <pre tabindex="0" aria-label="Python example for Move and turn along the route"><code>from tools.diagnostics.streaming_guidance.taxonomy import (
+    CameraStream, DEPTH, decision, paint,
+)
+
+command = {&#x27;cue&#x27;: &#x27;motion-pose-sequence-2d&#x27;,
+ &#x27;args&#x27;: {&#x27;part&#x27;: &#x27;p002&#x27;,
+          &#x27;target&#x27;: &#x27;step.seat&#x27;,
+          &#x27;plan&#x27;: &#x27;step.approach&#x27;}}
+slug = command[&quot;cue&quot;]
+memory = {}
+stream = CameraStream(&quot;placement&quot;, DEPTH)
+for frame in stream.prefix(8, 8):
+    cue = decision(slug, frame, memory)
+
+if cue[&quot;active&quot;]:
+    remaining_yaw_deg = cue[&quot;geometry&quot;][&quot;remaining_yaw_deg&quot;]
+    turn_direction_in_view = cue[&quot;geometry&quot;][&quot;turn_direction_in_view&quot;]
+    path_world_m = cue[&quot;geometry&quot;][&quot;path_world_m&quot;]
+guided_rgb = paint(slug, frame, cue)</code></pre></details><p><a href="#trajectory-example">Full trajectory walkthrough</a></p>
+          </section>
+        </div>
+      </details></section>
 <section class="example-group" id="examples-pose">
         <h4><span>Pose · 4 cues</span>Target mesh, footprint and stud locations</h4>
         
-          <details class="cue-example" id="example-ghost-brick" data-slug="ghost-brick" data-frame="8">
-            <summary>Static ghost brick</summary>
-            <div class="example-content"><figure>
-              <img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/f80b47c8c06c717864b86c185792185646a51cffeb2e3501165f661899881ca0.jpg" width="400" height="250" loading="lazy" alt="Static ghost brick drawn on the builder’s camera image">
-              <figcaption>Placement · <a href="#ghost-brick-frame-8">Open frame 8 in the video</a></figcaption>
-            </figure>
-            <dl><dt>Task specification</dt><dd>The assembly step specifies the fully seated pose of the yellow 2×4 in the red brick’s coordinate frame. The CAD model supplies yellow’s triangle mesh.</dd>
-            <dt>Observations through frame 8</dt><dd>Yellow is on the table. Red is trackable and depth samples at the target pose are visible from the current camera.</dd>
-            <dt>Preset cue and target</dt><dd><code>ghost-brick</code> · Yellow’s 3D mesh at its fully seated pose on red.</dd>
-            <dt>Computed geometry</dt><dd>Compose red’s current world pose with the receiver-relative target transform to obtain the ghost’s 4×4 world transform. Project its mesh using the current camera.</dd>
-            <dt>Rendered overlay</dt><dd>Blend the depth-visible ghost surfaces over the RGB frame and label the seat “Seat here”.</dd></dl>
+      <details class="cue-example" id="example-ghost-brick" data-slug="ghost-brick" data-frame="8">
+        <summary><code>ghost-brick</code> <span>Static ghost brick</span></summary>
+        <div class="example-content">
+          <section class="api-spec" aria-label="Interface for ghost-brick">
+            <h5>Model command <small>Proposed</small></h5>
+            <p>Yellow’s 3D mesh at its fully seated pose on red.</p>
+            <pre class="api-signature" tabindex="0" aria-label="Typed command for ghost-brick"><code>{ cue: &quot;ghost-brick&quot;, args: { part: PartId, target: PoseRef } }</code></pre>
+            <p class="argument-requirements">All arguments are required.</p>
+            <p class="code-label">Command for frame 8 (JSON)</p>
+            <pre class="request-json" tabindex="0" aria-label="Model command for ghost-brick"><code>{
+  &quot;cue&quot;: &quot;ghost-brick&quot;,
+  &quot;args&quot;: {
+    &quot;part&quot;: &quot;p002&quot;,
+    &quot;target&quot;: &quot;step.seat&quot;
+  }
+}</code></pre>
+            <h5>Runtime inputs</h5>
+            <p>The assembly step specifies the fully seated pose of the yellow 2×4 in the red brick’s coordinate frame. The CAD model supplies yellow’s triangle mesh.</p><p>Look up the moving part’s CAD mesh. Compose the current receiver pose with the instructed seat transform. The current camera and aligned scene depth select visible target surfaces. The moving pose and grasp state select the instruction.</p>
+            <h5>Function output</h5>
+            <p><code>decision()</code> calls <code>pose_cue()</code> to return <code>active</code>,
+            <code>reason</code> and <code>geometry</code>. <code>paint()</code> returns the guided RGB image.</p>
+            <details class="output-spec" open><summary>Geometry fields, types and units</summary><dl class="geometry-fields"><div><dt><code>world_from_target</code></dt><dd>Pose4 · world-from-moving-brick transform at the instructed seat</dd></div><div><dt><code>visible_anchor_px</code></dt><dd>Px2 · exposed target sample that anchors the seat label</dd></div></dl></details>
+            <p class="inactive-rule"><strong>Inactive conditions</strong> The receiver has no visible surface sample, or every target stud/rim sample is hidden or outside the image.
+              <a href="#cue-frame-context">Shared seat-completion test</a></p>
+          </section>
+          <section class="api-worked" aria-label="Worked example for ghost-brick">
+            <h5>Worked example · source frame 8</h5>
+            <figure><img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/f80b47c8c06c717864b86c185792185646a51cffeb2e3501165f661899881ca0.jpg" width="400" height="250" loading="lazy" alt="Static ghost brick in the builder’s camera image">
+              <figcaption>Placement · 0.8 s ·
+                <a href="#ghost-brick-frame-8">Open frame 8 in the video</a></figcaption></figure>
+            <p>Yellow is on the table. Red is trackable and depth samples at the target pose are visible from the current camera.</p>
+            <dl class="sample-values" aria-label="Recorded geometry values"><div><dt><code>world_from_target</code></dt><dd><code>[[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0192], [0.0, 0.0, 0.0, 1.0]]</code></dd></div><div><dt><code>visible_anchor_px</code></dt><dd><code>[97.394, 241.994]</code></dd></div></dl>
+            <p class="measurement">Compose red’s current world pose with the receiver-relative target transform to obtain the ghost’s 4×4 world transform. Project its mesh using the current camera.</p>
+            <p class="rendered-overlay"><strong>Builder view</strong> The depth-visible surfaces of a translucent brick mark the final pose beside the label “Seat here”.</p>
             <details class="training-code frame-output"><summary>Decision output (JSON)</summary>
               <pre tabindex="0" aria-label="Decision JSON for Static ghost brick"><code>{
   &quot;active&quot;: true,
@@ -2453,14 +2908,15 @@ guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
   }
 }</code></pre></details>
             <details class="training-code"><summary>Run this frame in Python</summary>
-    <p>Replay source frames 0–8 in a LegoSim checkout with the recorded inputs.
-    <code>decision()</code> evaluates this cue with <code>pose_cue()</code>.
-    The same <code>memory</code> dictionary carries state across frames. <code>paint()</code> returns the guided RGB image.</p>
+    <p>Replay source frames 0–8 with the recorded inputs. The gallery binds this
+    example’s references inside <code>pose_cue()</code>. Keep its memory across successive exposures.</p>
     <pre tabindex="0" aria-label="Python example for Static ghost brick"><code>from tools.diagnostics.streaming_guidance.taxonomy import (
     CameraStream, DEPTH, decision, paint,
 )
 
-slug = &quot;ghost-brick&quot;
+command = {&#x27;cue&#x27;: &#x27;ghost-brick&#x27;,
+ &#x27;args&#x27;: {&#x27;part&#x27;: &#x27;p002&#x27;, &#x27;target&#x27;: &#x27;step.seat&#x27;}}
+slug = command[&quot;cue&quot;]
 memory = {}
 stream = CameraStream(&quot;placement&quot;, DEPTH)
 for frame in stream.prefix(0, 8):
@@ -2468,19 +2924,49 @@ for frame in stream.prefix(0, 8):
 
 if cue[&quot;active&quot;]:
     world_from_target = cue[&quot;geometry&quot;][&quot;world_from_target&quot;]
-guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
-          </details>
-          <details class="cue-example" id="example-animated-ghost-brick" data-slug="animated-ghost-brick" data-frame="50">
-            <summary>Animated ghost brick</summary>
-            <div class="example-content"><figure>
-              <img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/3a91b7ddcccd13dcbce7b0202084e8a4ec4872410e9f65d1f7806a0943becdbb.jpg" width="400" height="250" loading="lazy" alt="Animated ghost brick drawn on the builder’s camera image">
-              <figcaption>Wrong placement and recovery · <a href="#animated-ghost-brick-frame-50">Open frame 50 in the video</a></figcaption>
-            </figure>
-            <dl><dt>Task specification</dt><dd>The assembly step specifies the fully seated pose of the yellow 2×4 in the red brick’s coordinate frame. The recovery rule permits removing a misaligned attachment and specifies 18 mm clearance before turning.</dd>
-            <dt>Observations through frame 50</dt><dd>An earlier release left yellow crosswise on red. The right hand now holds it again at stud height.</dd>
-            <dt>Preset cue and target</dt><dd><code>animated-ghost-brick</code> · Yellow’s next pose during recovery from a crosswise attachment.</dd>
-            <dt>Computed geometry</dt><dd>The planned lift translates yellow 0.018 m along the stud axis with 0° rotation. The preview has reached the end of that lift in this frame.</dd>
-            <dt>Rendered overlay</dt><dd>Render the translucent mesh at the lifted pose. An arrow labeled “Lift clear” shows the extraction direction.</dd></dl>
+    visible_anchor_px = cue[&quot;geometry&quot;][&quot;visible_anchor_px&quot;]
+guided_rgb = paint(slug, frame, cue)</code></pre></details>
+          </section>
+        </div>
+      </details>
+      <details class="cue-example" id="example-animated-ghost-brick" data-slug="animated-ghost-brick" data-frame="50">
+        <summary><code>animated-ghost-brick</code> <span>Animated ghost brick</span></summary>
+        <div class="example-content">
+          <section class="api-spec" aria-label="Interface for animated-ghost-brick">
+            <h5>Model command <small>Proposed</small></h5>
+            <p>Yellow’s next pose during recovery from a crosswise attachment.</p>
+            <pre class="api-signature" tabindex="0" aria-label="Typed command for animated-ghost-brick"><code>{ cue: &quot;animated-ghost-brick&quot;, args: { part: PartId, target: PoseRef, plan?: PlanRef } }</code></pre>
+            <p class="argument-requirements"><code>part</code> and <code>target</code> are required. The optional <code>plan</code> names an approach or recovery rule known by this frame.</p>
+            <p class="code-label">Command for frame 50 (JSON)</p>
+            <pre class="request-json" tabindex="0" aria-label="Model command for animated-ghost-brick"><code>{
+  &quot;cue&quot;: &quot;animated-ghost-brick&quot;,
+  &quot;args&quot;: {
+    &quot;part&quot;: &quot;p002&quot;,
+    &quot;target&quot;: &quot;step.seat&quot;,
+    &quot;plan&quot;: &quot;step.recovery&quot;
+  }
+}</code></pre>
+            <h5>Runtime inputs</h5>
+            <p>The assembly step specifies the fully seated pose of the yellow 2×4 in the red brick’s coordinate frame. The recovery rule permits removing a misaligned attachment and specifies 18 mm clearance before turning.</p><p>The plan is supplied with the step before playback. Use yellow’s current pose, the receiver-relative seat, the receiving stud normal and the camera to construct the remaining motion. Depth tests the receiving studs. Right-hand contact distinguishes a held part from a loose one. The recovery plan explicitly permits removal of a misaligned attachment before turning. Grip and pose history establish a released wrong seat. The CAD mesh and depth render the preview at its current stage.</p>
+            <h5>Function output</h5>
+            <p><code>decision()</code> calls <code>planned_cue()</code> to return <code>active</code>,
+            <code>reason</code> and <code>geometry</code>. <code>paint()</code> returns the guided RGB image.</p>
+            <details class="output-spec"><summary>Geometry fields, types and units</summary><dl class="geometry-fields"><div><dt><code>display</code></dt><dd>literal animated_ghost</dd></div><div><dt><code>pose_world_m</code></dt><dd>Pose4 · world-from-brick transform at the preview pose</dd></div><div><dt><code>preview_fraction</code></dt><dd>number in [0, 1] · eased progress through the current preview</dd></div><div><dt><code>origin_xy</code></dt><dd>Px2 · projected current origin</dd></div><div><dt><code>preview_xy</code></dt><dd>Px2 · projected preview origin</dd></div><div><dt><code>direction_glyph</code></dt><dd>Optional. DirectionGlyph · present for lift and lower</dd></div><div><dt><code>advance_instruction</code></dt><dd>string · approach rule authored before playback</dd></div><div><dt><code>waypoint_policy</code></dt><dd>ApproachPlan · clearance, increment limits and recovery permission</dd></div><div><dt><code>observed_frame</code></dt><dd>integer · source frame used to construct the preview</dd></div><div><dt><code>subgoal</code></dt><dd>string · lift, align or lower</dd></div><div><dt><code>current_action</code></dt><dd>string · current subgoal, or pick_up for a loose brick on a carry path</dd></div><div><dt><code>observed_pose_world_m</code></dt><dd>Pose4 · current world-from-moving-brick transform</dd></div><div><dt><code>target_pose_world_m</code></dt><dd>Pose4 · world-from-brick transform at the instructed seat</dd></div><div><dt><code>planned_delta_world_m</code></dt><dd>Vec3 · translation to the next subgoal in world coordinates, metres</dd></div><div><dt><code>planned_yaw_deg</code></dt><dd>number · signed rotation of the next subgoal in degrees about the target normal</dd></div><div><dt><code>remaining_yaw_deg</code></dt><dd>number · signed yaw to the seated orientation in degrees</dd></div><div><dt><code>turn_direction_in_view</code></dt><dd>string · CW or CCW in the exposure camera</dd></div><div><dt><code>turn_arrow</code></dt><dd>TurnArc or null · projected turn when a turn arc is displayed</dd></div></dl><p><strong>Goal-only result.</strong> Omitting the plan selects a static target when its footprint is in view.
+          For the recovery ghost, a plan must also permit removal to enable animation. The goal-only geometry has the following fields.</p>
+          <dl class="geometry-fields"><div><dt><code>display</code></dt><dd>literal goal_only</dd></div><div><dt><code>pose_world_m</code></dt><dd>Pose4 · world-from-brick transform at the final seat</dd></div><div><dt><code>destination</code></dt><dd>Footprint · final seat in the current view</dd></div><div><dt><code>visible_receiving_studs</code></dt><dd>integer · count of visible receiving studs</dd></div><div><dt><code>target_source</code></dt><dd>string · identifies the instructed seat on the tracked receiver</dd></div></dl>
+          <p><a href="#plan-geometry-types">Nested plan and geometry types</a></p></details>
+            <p class="inactive-rule"><strong>Inactive conditions</strong> With a motion plan, the next translation is below 0.4 mm and the next turn is below 1°, or the projected geometry is nonfinite or entirely outside the image. In goal-only mode the seat footprint must intersect the image. With the recovery plan, the cue also waits for an observed wrong release. The gate requires an axial gap under 1 mm, lateral offset under 20 mm, an offset over 1.5 mm or yaw error over 8°, right-hand grip below 0.35, and no held contact.
+              <a href="#cue-frame-context">Shared seat-completion test</a></p>
+          </section>
+          <section class="api-worked" aria-label="Worked example for animated-ghost-brick">
+            <h5>Worked example · source frame 50</h5>
+            <figure><img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/3a91b7ddcccd13dcbce7b0202084e8a4ec4872410e9f65d1f7806a0943becdbb.jpg" width="400" height="250" loading="lazy" alt="Animated ghost brick in the builder’s camera image">
+              <figcaption>Wrong placement and recovery · 5 s ·
+                <a href="#animated-ghost-brick-frame-50">Open frame 50 in the video</a></figcaption></figure>
+            <p>An earlier release left yellow crosswise on red. The right hand now holds it again at stud height.</p>
+            <dl class="sample-values" aria-label="Recorded geometry values"><div><dt><code>subgoal</code></dt><dd><code>&quot;lift&quot;</code></dd></div><div><dt><code>planned_delta_world_m</code></dt><dd><code>[0.0, 0.0, 0.018]</code></dd></div><div><dt><code>planned_yaw_deg</code></dt><dd><code>0.0</code></dd></div><div><dt><code>preview_fraction</code></dt><dd><code>1.0</code></dd></div></dl>
+            <p class="measurement">The planned lift translates yellow 0.018 m along the stud axis with 0° rotation. The preview has reached the end of that lift in this frame.</p>
+            <p class="rendered-overlay"><strong>Builder view</strong> The translucent brick appears at the lifted pose beside an arrow labeled “Lift clear”.</p>
             <details class="training-code frame-output"><summary>Decision output (JSON)</summary>
               <pre tabindex="0" aria-label="Decision JSON for Animated ghost brick"><code>{
   &quot;active&quot;: true,
@@ -2626,14 +3112,17 @@ guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
   }
 }</code></pre></details>
             <details class="training-code"><summary>Run this frame in Python</summary>
-    <p>Replay source frames 27–50 in a LegoSim checkout with the recorded inputs.
-    <code>decision()</code> evaluates this cue with <code>planned_cue()</code>.
-    The same <code>memory</code> dictionary carries state across frames. <code>paint()</code> returns the guided RGB image.</p>
+    <p>Replay source frames 27–50 with the recorded inputs. The gallery binds this
+    example’s references inside <code>planned_cue()</code>. Keep its memory across successive exposures.</p>
     <pre tabindex="0" aria-label="Python example for Animated ghost brick"><code>from tools.diagnostics.streaming_guidance.taxonomy import (
     CameraStream, DEPTH, decision, paint,
 )
 
-slug = &quot;animated-ghost-brick&quot;
+command = {&#x27;cue&#x27;: &#x27;animated-ghost-brick&#x27;,
+ &#x27;args&#x27;: {&#x27;part&#x27;: &#x27;p002&#x27;,
+          &#x27;target&#x27;: &#x27;step.seat&#x27;,
+          &#x27;plan&#x27;: &#x27;step.recovery&#x27;}}
+slug = command[&quot;cue&quot;]
 memory = {}
 stream = CameraStream(&quot;mistake_recovery&quot;, DEPTH)
 for frame in stream.prefix(27, 50):
@@ -2642,20 +3131,45 @@ for frame in stream.prefix(27, 50):
 if cue[&quot;active&quot;]:
     subgoal = cue[&quot;geometry&quot;][&quot;subgoal&quot;]
     planned_delta_world_m = cue[&quot;geometry&quot;][&quot;planned_delta_world_m&quot;]
-    pose_world_m = cue[&quot;geometry&quot;][&quot;pose_world_m&quot;]
-guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
-          </details>
-          <details class="cue-example" id="example-pose-2d" data-slug="pose-2d" data-frame="36">
-            <summary>Target footprint and heading</summary>
-            <div class="example-content"><figure>
-              <img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/2ff9d1e2bd5f477be085452446c98c4987c99ce389b88413c0d255137bc3f63c.jpg" width="400" height="250" loading="lazy" alt="Target footprint and heading drawn on the builder’s camera image">
-              <figcaption>Wrong placement and recovery · <a href="#pose-2d-frame-36">Open frame 36 in the video</a></figcaption>
-            </figure>
-            <dl><dt>Task specification</dt><dd>Four corners and a longitudinal centerline define the target footprint in the red brick’s local frame.</dd>
-            <dt>Observations through frame 36</dt><dd>Yellow rests crosswise on red. Scene depth exposes 4 receiving studs and part of the target perimeter.</dd>
-            <dt>Preset cue and target</dt><dd><code>pose-2d</code> · Projected perimeter of the intended seat on red.</dd>
-            <dt>Computed geometry</dt><dd>Project the four corners and depth-test the midpoint of each of 16 edge segments. The centerline is partly occluded.</dd>
-            <dt>Rendered overlay</dt><dd>Draw visible segments as solid lines and covered segments as faint dashes. The label reads “Seat outline”.</dd></dl>
+    planned_yaw_deg = cue[&quot;geometry&quot;][&quot;planned_yaw_deg&quot;]
+    preview_fraction = cue[&quot;geometry&quot;][&quot;preview_fraction&quot;]
+guided_rgb = paint(slug, frame, cue)</code></pre></details>
+          </section>
+        </div>
+      </details>
+      <details class="cue-example" id="example-pose-2d" data-slug="pose-2d" data-frame="36">
+        <summary><code>pose-2d</code> <span>Target footprint and heading</span></summary>
+        <div class="example-content">
+          <section class="api-spec" aria-label="Interface for pose-2d">
+            <h5>Model command <small>Proposed</small></h5>
+            <p>Projected perimeter of the intended seat on red.</p>
+            <pre class="api-signature" tabindex="0" aria-label="Typed command for pose-2d"><code>{ cue: &quot;pose-2d&quot;, args: { footprint: FootprintRef } }</code></pre>
+            <p class="argument-requirements">All arguments are required.</p>
+            <p class="code-label">Command for frame 36 (JSON)</p>
+            <pre class="request-json" tabindex="0" aria-label="Model command for pose-2d"><code>{
+  &quot;cue&quot;: &quot;pose-2d&quot;,
+  &quot;args&quot;: {
+    &quot;footprint&quot;: &quot;step.seat_footprint&quot;
+  }
+}</code></pre>
+            <h5>Runtime inputs</h5>
+            <p>Four corners and a longitudinal centerline define the target footprint in the red brick’s local frame.</p><p>The named footprint binds four corners and a long-axis centerline on red’s stud plane. Use the receiver pose, camera and depth to test the perimeter, centerline and eight studs. Yellow’s current pose determines the instruction.</p>
+            <h5>Function output</h5>
+            <p><code>decision()</code> calls <code>pose_cue()</code> to return <code>active</code>,
+            <code>reason</code> and <code>geometry</code>. <code>paint()</code> returns the guided RGB image.</p>
+            <details class="output-spec" open><summary>Geometry fields, types and units</summary><dl class="geometry-fields"><div><dt><code>corners_px</code></dt><dd>Px2[4] · projected perimeter corners</dd></div><div><dt><code>segments</code></dt><dd>object[16] · each edge segment has points_px (Px2[2]) and visible (boolean at its midpoint)</dd></div><div><dt><code>visible_studs</code></dt><dd>integer · visible receiving stud count</dd></div><div><dt><code>heading_px</code></dt><dd>Px2[2] · projected centerline endpoints</dd></div><div><dt><code>heading_clear</code></dt><dd>boolean · all five centerline depth samples are visible</dd></div></dl></details>
+            <p class="inactive-rule"><strong>Inactive conditions</strong> The receiver has no visible surface sample. Partial coverage changes the line style and centerline visibility.
+              <a href="#cue-frame-context">Shared seat-completion test</a></p>
+          </section>
+          <section class="api-worked" aria-label="Worked example for pose-2d">
+            <h5>Worked example · source frame 36</h5>
+            <figure><img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/2ff9d1e2bd5f477be085452446c98c4987c99ce389b88413c0d255137bc3f63c.jpg" width="400" height="250" loading="lazy" alt="Target footprint and heading in the builder’s camera image">
+              <figcaption>Wrong placement and recovery · 3.6 s ·
+                <a href="#pose-2d-frame-36">Open frame 36 in the video</a></figcaption></figure>
+            <p>Yellow rests crosswise on red. Scene depth exposes 4 receiving studs and part of the target perimeter.</p>
+            <dl class="sample-values" aria-label="Recorded geometry values"><div><dt><code>visible_studs</code></dt><dd><code>4</code></dd></div><div><dt><code>heading_clear</code></dt><dd><code>false</code></dd></div><div><dt><code>corners_px</code></dt><dd><code>[[288.754, 302.348], [351.223, 302.347], [350.462, 272.868], [289.515, 272.868]]</code></dd></div></dl>
+            <p class="measurement">Project the four corners and depth-test the midpoint of each of 16 edge segments. The centerline is partly occluded.</p>
+            <p class="rendered-overlay"><strong>Builder view</strong> The perimeter labeled “Seat outline” has solid lines on visible edges and faint dashes where the brick covers the seat.</p>
             <details class="training-code frame-output"><summary>Decision output (JSON)</summary>
               <pre tabindex="0" aria-label="Decision JSON for Target footprint and heading"><code>{
   &quot;active&quot;: true,
@@ -2904,36 +3418,63 @@ guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
   }
 }</code></pre></details>
             <details class="training-code"><summary>Run this frame in Python</summary>
-    <p>Replay source frames 31–36 in a LegoSim checkout with the recorded inputs.
-    <code>decision()</code> evaluates this cue with <code>pose_cue()</code>.
-    The same <code>memory</code> dictionary carries state across frames. <code>paint()</code> returns the guided RGB image.</p>
+    <p>Replay source frames 31–36 with the recorded inputs. The gallery binds this
+    example’s references inside <code>pose_cue()</code>. Keep its memory across successive exposures.</p>
     <pre tabindex="0" aria-label="Python example for Target footprint and heading"><code>from tools.diagnostics.streaming_guidance.taxonomy import (
     CameraStream, DEPTH, decision, paint,
 )
 
-slug = &quot;pose-2d&quot;
+command = {&#x27;cue&#x27;: &#x27;pose-2d&#x27;, &#x27;args&#x27;: {&#x27;footprint&#x27;: &#x27;step.seat_footprint&#x27;}}
+slug = command[&quot;cue&quot;]
 memory = {}
 stream = CameraStream(&quot;mistake_recovery&quot;, DEPTH)
 for frame in stream.prefix(31, 36):
     cue = decision(slug, frame, memory)
 
 if cue[&quot;active&quot;]:
-    corners_px = cue[&quot;geometry&quot;][&quot;corners_px&quot;]
-    segments = cue[&quot;geometry&quot;][&quot;segments&quot;]
+    visible_studs = cue[&quot;geometry&quot;][&quot;visible_studs&quot;]
     heading_clear = cue[&quot;geometry&quot;][&quot;heading_clear&quot;]
-guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
-          </details>
-          <details class="cue-example" id="example-pose-keypoints" data-slug="pose-keypoints" data-frame="21">
-            <summary>Mark the target studs</summary>
-            <div class="example-content"><figure>
-              <img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/7b2d666f191e2a3451f5519ec51880c0f568065fdc9c11fdc3168d5783f383b2.jpg" width="400" height="250" loading="lazy" alt="Mark the target studs drawn on the builder’s camera image">
-              <figcaption>Placement · <a href="#pose-keypoints-frame-21">Open frame 21 in the video</a></figcaption>
-            </figure>
-            <dl><dt>Task specification</dt><dd>The first two front-row sockets on yellow correspond to named stud centers A and B on the red receiver.</dd>
-            <dt>Observations through frame 21</dt><dd>Red’s pose locates both stud centers. Scene depth exposes A and occludes B.</dd>
-            <dt>Preset cue and target</dt><dd><code>pose-keypoints</code> · Visible members of the named pair of receiving studs.</dd>
-            <dt>Computed geometry</dt><dd>Project and depth-test both landmarks. The returned keypoint is A at (278.7, 298.2) px.</dd>
-            <dt>Rendered overlay</dt><dd>Draw a ring centered on the exposed stud and label it “A”.</dd></dl>
+    corners_px = cue[&quot;geometry&quot;][&quot;corners_px&quot;]
+guided_rgb = paint(slug, frame, cue)</code></pre></details>
+          </section>
+        </div>
+      </details>
+      <details class="cue-example" id="example-pose-keypoints" data-slug="pose-keypoints" data-frame="21">
+        <summary><code>pose-keypoints</code> <span>Mark the target studs</span></summary>
+        <div class="example-content">
+          <section class="api-spec" aria-label="Interface for pose-keypoints">
+            <h5>Model command <small>Proposed</small></h5>
+            <p>Visible members of the named pair of receiving studs.</p>
+            <pre class="api-signature" tabindex="0" aria-label="Typed command for pose-keypoints"><code>{ cue: &quot;pose-keypoints&quot;, args: { keypoints: StudRef[] } }</code></pre>
+            <p class="argument-requirements">All arguments are required.</p>
+            <p class="code-label">Command for frame 21 (JSON)</p>
+            <pre class="request-json" tabindex="0" aria-label="Model command for pose-keypoints"><code>{
+  &quot;cue&quot;: &quot;pose-keypoints&quot;,
+  &quot;args&quot;: {
+    &quot;keypoints&quot;: [
+      &quot;p001.stud.A&quot;,
+      &quot;p001.stud.B&quot;
+    ]
+  }
+}</code></pre>
+            <h5>Runtime inputs</h5>
+            <p>The first two front-row sockets on yellow correspond to named stud centers A and B on the red receiver.</p><p>Resolve A and B to the first two front-row studs on red, corresponding to the first two sockets on yellow. Their receiver-local centers are (−12, −4, 1.6) and (−4, −4, 1.6) mm. Use the receiver pose, camera and scene depth.</p>
+            <h5>Function output</h5>
+            <p><code>decision()</code> calls <code>pose_cue()</code> to return <code>active</code>,
+            <code>reason</code> and <code>geometry</code>. <code>paint()</code> returns the guided RGB image.</p>
+            <details class="output-spec" open><summary>Geometry fields, types and units</summary><dl class="geometry-fields"><div><dt><code>keypoints</code></dt><dd>object[] · each visible stud has name (string), target_px (Px2) and receiver_stud_local_m (Vec3 in receiver-local metres)</dd></div></dl></details>
+            <p class="inactive-rule"><strong>Inactive conditions</strong> The receiver has no visible surface sample or all named stud centers fail the depth test. A single visible stud remains eligible.
+              <a href="#cue-frame-context">Shared seat-completion test</a></p>
+          </section>
+          <section class="api-worked" aria-label="Worked example for pose-keypoints">
+            <h5>Worked example · source frame 21</h5>
+            <figure><img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/7b2d666f191e2a3451f5519ec51880c0f568065fdc9c11fdc3168d5783f383b2.jpg" width="400" height="250" loading="lazy" alt="Mark the target studs in the builder’s camera image">
+              <figcaption>Placement · 2.1 s ·
+                <a href="#pose-keypoints-frame-21">Open frame 21 in the video</a></figcaption></figure>
+            <p>Red’s pose locates both stud centers. Scene depth exposes A and occludes B.</p>
+            <dl class="sample-values" aria-label="Recorded geometry values"><div><dt><code>keypoints</code></dt><dd><code>[{&quot;name&quot;: &quot;A&quot;, &quot;target_px&quot;: [278.736, 298.241], &quot;receiver_stud_local_m&quot;: [-0.012, -0.004, 0.0016]}]</code></dd></div></dl>
+            <p class="measurement">Project and depth-test both landmarks. The returned keypoint is A at (278.7, 298.2) px.</p>
+            <p class="rendered-overlay"><strong>Builder view</strong> A ring with the label “A” marks the exposed receiving stud.</p>
             <details class="training-code frame-output"><summary>Decision output (JSON)</summary>
               <pre tabindex="0" aria-label="Decision JSON for Mark the target studs"><code>{
   &quot;active&quot;: true,
@@ -2956,14 +3497,15 @@ guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
   }
 }</code></pre></details>
             <details class="training-code"><summary>Run this frame in Python</summary>
-    <p>Replay source frames 5–21 in a LegoSim checkout with the recorded inputs.
-    <code>decision()</code> evaluates this cue with <code>pose_cue()</code>.
-    The same <code>memory</code> dictionary carries state across frames. <code>paint()</code> returns the guided RGB image.</p>
+    <p>Replay source frames 5–21 with the recorded inputs. The gallery binds this
+    example’s references inside <code>pose_cue()</code>. Keep its memory across successive exposures.</p>
     <pre tabindex="0" aria-label="Python example for Mark the target studs"><code>from tools.diagnostics.streaming_guidance.taxonomy import (
     CameraStream, DEPTH, decision, paint,
 )
 
-slug = &quot;pose-keypoints&quot;
+command = {&#x27;cue&#x27;: &#x27;pose-keypoints&#x27;,
+ &#x27;args&#x27;: {&#x27;keypoints&#x27;: [&#x27;p001.stud.A&#x27;, &#x27;p001.stud.B&#x27;]}}
+slug = command[&quot;cue&quot;]
 memory = {}
 stream = CameraStream(&quot;placement&quot;, DEPTH)
 for frame in stream.prefix(5, 21):
@@ -2971,9 +3513,10 @@ for frame in stream.prefix(5, 21):
 
 if cue[&quot;active&quot;]:
     keypoints = cue[&quot;geometry&quot;][&quot;keypoints&quot;]
-guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
-          </details></section></div>
-      <p class="reuse-note"><strong>Reusing the code on another build.</strong> Supply that build’s part IDs, landmarks, intended fit and any allowed approach or recovery move. The gallery’s <code>decision()</code> and <code>paint()</code> functions use brick-specific settings for this red and yellow 2×4 example. Their projection, angle and gap measurements, waypoint calculation and drawing routines can be reused with the new geometry.</p>
+guided_rgb = paint(slug, frame, cue)</code></pre></details>
+          </section>
+        </div>
+      </details></section></div>
 
       <h3 id="trajectory-example">How the yellow brick’s trajectory is calculated</h3>
       <p>In “Move and turn along the route,” the assembly step specifies where yellow should sit on red. The current poses locate the two bricks. A rule chosen for this open placement tells the program how to get from one pose to the other.</p>
