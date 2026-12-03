@@ -200,6 +200,7 @@ video { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; backgrou
 .example-content figure { margin: 0; }
 .example-content figcaption { font-size: .86rem; margin-top: .3rem; color: var(--secondary); }
 .example-content .training-code pre { font-size: .79rem; }
+.frame-output pre { max-height: 18rem; overflow: auto; }
 .reuse-note { margin-top: 1.15rem; }
 .label-frames { margin-block: .7rem; padding-left: 1.3rem; }
 .label-frames li + li { margin-top: .2rem; }
@@ -715,14 +716,30 @@ footer { justify-content: flex-start; flex-wrap: wrap; border-top: 1px solid var
             <summary>Ring on a stud</summary>
             <div class="example-content"><figure>
               <img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/27610134c46398af804683b78ddaf48e023507ccd9ebea57c3cee96983d5b2c4.jpg" width="400" height="250" loading="lazy" alt="Ring on a stud drawn on the builder’s camera image">
-              <figcaption>Placement · <a href="#point-ring-frame-8">Open frame 8 in the video</a> ·
-                <a data-local-log>Cue log (JSON)</a></figcaption>
+              <figcaption>Placement · <a href="#point-ring-frame-8">Open frame 8 in the video</a></figcaption>
             </figure>
             <dl><dt>Task specification</dt><dd>The front-left stud center is at [-0.012, -0.004, 0.0016] m in the red brick’s local coordinates.</dd>
             <dt>Observations through frame 8</dt><dd>The frame supplies the red brick pose, camera pose and scene depth. The stud center passes the depth test.</dd>
             <dt>Preset cue and target</dt><dd><code>point-ring</code> · Front-left receiving stud on the red brick.</dd>
             <dt>Computed geometry</dt><dd>Project the stud center into the source image. Its (x, y) coordinates are (108.1, 259.2) px.</dd>
             <dt>Rendered overlay</dt><dd>Draw an open ring centered on that pixel position and label it “Front stud”.</dd></dl>
+            <details class="training-code frame-output"><summary>Decision output (JSON)</summary>
+              <pre tabindex="0" aria-label="Decision JSON for Ring on a stud"><code>{
+  &quot;active&quot;: true,
+  &quot;reason&quot;: &quot;Line up yellow’s front-left corner with the marked stud on red.&quot;,
+  &quot;geometry&quot;: {
+    &quot;part&quot;: &quot;p001&quot;,
+    &quot;stud_local_m&quot;: [
+      -0.012,
+      -0.004,
+      0.0016
+    ],
+    &quot;center_px&quot;: [
+      108.125,
+      259.231
+    ]
+  }
+}</code></pre></details>
             <details class="training-code"><summary>Run this frame in Python</summary>
     <p>Replay source frames 0–8 in a LegoSim checkout with the recorded inputs.
     <code>decision()</code> evaluates this cue with <code>point()</code>.
@@ -745,14 +762,30 @@ guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
             <summary>Dot on the same stud</summary>
             <div class="example-content"><figure>
               <img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/296e4b0cc3fd6f4f715ac01ba9547d257118c5f510879d69d7638285a73755fc.jpg" width="400" height="250" loading="lazy" alt="Dot on the same stud drawn on the builder’s camera image">
-              <figcaption>Placement · <a href="#point-dot-frame-8">Open frame 8 in the video</a> ·
-                <a data-local-log>Cue log (JSON)</a></figcaption>
+              <figcaption>Placement · <a href="#point-dot-frame-8">Open frame 8 in the video</a></figcaption>
             </figure>
             <dl><dt>Task specification</dt><dd>The front-left stud center is at [-0.012, -0.004, 0.0016] m in the red brick’s local coordinates.</dd>
             <dt>Observations through frame 8</dt><dd>The frame supplies the red brick pose, camera pose and scene depth. The stud center passes the depth test.</dd>
             <dt>Preset cue and target</dt><dd><code>point-dot</code> · Front-left receiving stud on the red brick.</dd>
             <dt>Computed geometry</dt><dd>Project the stud center into the source image. Its (x, y) coordinates are (108.1, 259.2) px.</dd>
             <dt>Rendered overlay</dt><dd>Draw a filled dot centered on that pixel position and label it “Front stud”.</dd></dl>
+            <details class="training-code frame-output"><summary>Decision output (JSON)</summary>
+              <pre tabindex="0" aria-label="Decision JSON for Dot on the same stud"><code>{
+  &quot;active&quot;: true,
+  &quot;reason&quot;: &quot;Line up yellow’s front-left corner with the marked stud on red.&quot;,
+  &quot;geometry&quot;: {
+    &quot;part&quot;: &quot;p001&quot;,
+    &quot;stud_local_m&quot;: [
+      -0.012,
+      -0.004,
+      0.0016
+    ],
+    &quot;center_px&quot;: [
+      108.125,
+      259.231
+    ]
+  }
+}</code></pre></details>
             <details class="training-code"><summary>Run this frame in Python</summary>
     <p>Replay source frames 0–8 in a LegoSim checkout with the recorded inputs.
     <code>decision()</code> evaluates this cue with <code>point()</code>.
@@ -775,14 +808,30 @@ guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
             <summary>Crosshair on the same stud</summary>
             <div class="example-content"><figure>
               <img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/5b1ac95549c132e213a260c4ae46cb56f62035fe10f3b183bb8c63210683c9e6.jpg" width="400" height="250" loading="lazy" alt="Crosshair on the same stud drawn on the builder’s camera image">
-              <figcaption>Placement · <a href="#point-crosshair-frame-8">Open frame 8 in the video</a> ·
-                <a data-local-log>Cue log (JSON)</a></figcaption>
+              <figcaption>Placement · <a href="#point-crosshair-frame-8">Open frame 8 in the video</a></figcaption>
             </figure>
             <dl><dt>Task specification</dt><dd>The front-left stud center is at [-0.012, -0.004, 0.0016] m in the red brick’s local coordinates.</dd>
             <dt>Observations through frame 8</dt><dd>The frame supplies the red brick pose, camera pose and scene depth. The stud center passes the depth test.</dd>
             <dt>Preset cue and target</dt><dd><code>point-crosshair</code> · Front-left receiving stud on the red brick.</dd>
             <dt>Computed geometry</dt><dd>Project the stud center into the source image. Its (x, y) coordinates are (108.1, 259.2) px.</dd>
             <dt>Rendered overlay</dt><dd>Draw four inward-facing strokes centered on that pixel position and label it “Front stud”.</dd></dl>
+            <details class="training-code frame-output"><summary>Decision output (JSON)</summary>
+              <pre tabindex="0" aria-label="Decision JSON for Crosshair on the same stud"><code>{
+  &quot;active&quot;: true,
+  &quot;reason&quot;: &quot;Line up yellow’s front-left corner with the marked stud on red.&quot;,
+  &quot;geometry&quot;: {
+    &quot;part&quot;: &quot;p001&quot;,
+    &quot;stud_local_m&quot;: [
+      -0.012,
+      -0.004,
+      0.0016
+    ],
+    &quot;center_px&quot;: [
+      108.125,
+      259.231
+    ]
+  }
+}</code></pre></details>
             <details class="training-code"><summary>Run this frame in Python</summary>
     <p>Replay source frames 0–8 in a LegoSim checkout with the recorded inputs.
     <code>decision()</code> evaluates this cue with <code>point()</code>.
@@ -805,14 +854,30 @@ guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
             <summary>Target marker on the same stud</summary>
             <div class="example-content"><figure>
               <img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/9e3b30c813b11f879a7af8c629b431b9c3abf1b8cca7e69b7e158fda265cea2f.jpg" width="400" height="250" loading="lazy" alt="Target marker on the same stud drawn on the builder’s camera image">
-              <figcaption>Placement · <a href="#point-target-marker-frame-8">Open frame 8 in the video</a> ·
-                <a data-local-log>Cue log (JSON)</a></figcaption>
+              <figcaption>Placement · <a href="#point-target-marker-frame-8">Open frame 8 in the video</a></figcaption>
             </figure>
             <dl><dt>Task specification</dt><dd>The front-left stud center is at [-0.012, -0.004, 0.0016] m in the red brick’s local coordinates.</dd>
             <dt>Observations through frame 8</dt><dd>The frame supplies the red brick pose, camera pose and scene depth. The stud center passes the depth test.</dd>
             <dt>Preset cue and target</dt><dd><code>point-target-marker</code> · Front-left receiving stud on the red brick.</dd>
             <dt>Computed geometry</dt><dd>Project the stud center into the source image. Its (x, y) coordinates are (108.1, 259.2) px.</dd>
             <dt>Rendered overlay</dt><dd>Draw a ring with a center dot and four outer ticks centered on that pixel position and label it “Front stud”.</dd></dl>
+            <details class="training-code frame-output"><summary>Decision output (JSON)</summary>
+              <pre tabindex="0" aria-label="Decision JSON for Target marker on the same stud"><code>{
+  &quot;active&quot;: true,
+  &quot;reason&quot;: &quot;Line up yellow’s front-left corner with the marked stud on red.&quot;,
+  &quot;geometry&quot;: {
+    &quot;part&quot;: &quot;p001&quot;,
+    &quot;stud_local_m&quot;: [
+      -0.012,
+      -0.004,
+      0.0016
+    ],
+    &quot;center_px&quot;: [
+      108.125,
+      259.231
+    ]
+  }
+}</code></pre></details>
             <details class="training-code"><summary>Run this frame in Python</summary>
     <p>Replay source frames 0–8 in a LegoSim checkout with the recorded inputs.
     <code>decision()</code> evaluates this cue with <code>point()</code>.
@@ -838,14 +903,29 @@ guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
             <summary>Box around the pickup</summary>
             <div class="example-content"><figure>
               <img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/5acc7fb3f1ae307ad2bfdbf323b4e32add1d146985eff854dae5a15978b1dd21.jpg" width="400" height="250" loading="lazy" alt="Box around the pickup drawn on the builder’s camera image">
-              <figcaption>Missed grasp and retry · <a href="#region-box-frame-8">Open frame 8 in the video</a> ·
-                <a data-local-log>Cue log (JSON)</a></figcaption>
+              <figcaption>Missed grasp and retry · <a href="#region-box-frame-8">Open frame 8 in the video</a></figcaption>
             </figure>
             <dl><dt>Task specification</dt><dd>The step identifies the yellow 2×4 as the pickup target. Its CAD mesh and material color are known.</dd>
             <dt>Observations through frame 8</dt><dd>Yellow rests on the table. Its pose, the RGB image and scene depth locate its visible surface.</dd>
             <dt>Preset cue and target</dt><dd><code>region-box</code> · Visible extent of the yellow pickup brick.</dd>
             <dt>Computed geometry</dt><dd>The depth-tested mesh and color mask retain 1,955 pixels. Their bounding box is [392, 322, 460, 363] px in left, top, right, bottom order, with exclusive right and bottom bounds.</dd>
             <dt>Rendered overlay</dt><dd>Outline the bounding box in gold and label it “Pick up”.</dd></dl>
+            <details class="training-code frame-output"><summary>Decision output (JSON)</summary>
+              <pre tabindex="0" aria-label="Decision JSON for Box around the pickup"><code>{
+  &quot;active&quot;: true,
+  &quot;reason&quot;: &quot;Pick up the highlighted yellow 2×4 with your right hand.&quot;,
+  &quot;geometry&quot;: {
+    &quot;part&quot;: &quot;p002&quot;,
+    &quot;bounds_ltrb_exclusive&quot;: [
+      392,
+      322,
+      460,
+      363
+    ],
+    &quot;visible_pixels&quot;: 1955,
+    &quot;retry&quot;: false
+  }
+}</code></pre></details>
             <details class="training-code"><summary>Run this frame in Python</summary>
     <p>Replay source frames 5–8 in a LegoSim checkout with the recorded inputs.
     <code>decision()</code> evaluates this cue with <code>pickup_region()</code>.
@@ -869,14 +949,63 @@ guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
             <summary>Outline the support end</summary>
             <div class="example-content"><figure>
               <img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/3af279064a4fb2686a65eecda7e3ae47cfc50fe978db83160130cad43ed2fc2e.jpg" width="400" height="250" loading="lazy" alt="Outline the support end drawn on the builder’s camera image">
-              <figcaption>Press and support · <a href="#region-polygon-frame-57">Open frame 57 in the video</a> ·
-                <a data-local-log>Cue log (JSON)</a></figcaption>
+              <figcaption>Press and support · <a href="#region-polygon-frame-57">Open frame 57 in the video</a></figcaption>
             </figure>
             <dl><dt>Task specification</dt><dd>Four vertices in the red brick’s local coordinates define where the left hand should brace it during the press.</dd>
             <dt>Observations through frame 57</dt><dd>Yellow is partially seated. The left-hand contact record identifies red, and scene depth indicates both sampled support studs are covered.</dd>
             <dt>Preset cue and target</dt><dd><code>region-polygon</code> · Left-hand support patch on the red receiver.</dd>
             <dt>Computed geometry</dt><dd>Project the four support vertices into the image. The contact test marks the patch as braced and the two depth samples mark it as covered.</dd>
             <dt>Rendered overlay</dt><dd>Draw a dashed quadrilateral over the support patch and label it “Hold red”.</dd></dl>
+            <details class="training-code frame-output"><summary>Decision output (JSON)</summary>
+              <pre tabindex="0" aria-label="Decision JSON for Outline the support end"><code>{
+  &quot;active&quot;: true,
+  &quot;reason&quot;: &quot;Hold the marked end of red steady with your left hand and press yellow down with your right.&quot;,
+  &quot;geometry&quot;: {
+    &quot;part&quot;: &quot;p001&quot;,
+    &quot;support_local_m&quot;: [
+      [
+        -0.0158,
+        0.0078,
+        0.0016
+      ],
+      [
+        -0.008,
+        0.0078,
+        0.0016
+      ],
+      [
+        -0.008,
+        -0.0078,
+        0.0016
+      ],
+      [
+        -0.0158,
+        -0.0078,
+        0.0016
+      ]
+    ],
+    &quot;polygon_px&quot;: [
+      [
+        274.325,
+        282.158
+      ],
+      [
+        289.179,
+        282.032
+      ],
+      [
+        288.865,
+        310.814
+      ],
+      [
+        273.639,
+        310.962
+      ]
+    ],
+    &quot;covered&quot;: true,
+    &quot;braced&quot;: true
+  }
+}</code></pre></details>
             <details class="training-code"><summary>Run this frame in Python</summary>
     <p>Replay source frames 28–57 in a LegoSim checkout with the recorded inputs.
     <code>decision()</code> evaluates this cue with <code>press_cue()</code>.
@@ -900,14 +1029,30 @@ guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
             <summary>Spotlight on the yellow brick</summary>
             <div class="example-content"><figure>
               <img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/7eb8427a9916d96548c10e6694b603bcbb7eda81ff9568f65ed86c726ecfbfc6.jpg" width="400" height="250" loading="lazy" alt="Spotlight on the yellow brick drawn on the builder’s camera image">
-              <figcaption>Missed grasp and retry · <a href="#region-mask-spotlight-frame-29">Open frame 29 in the video</a> ·
-                <a data-local-log>Cue log (JSON)</a></figcaption>
+              <figcaption>Missed grasp and retry · <a href="#region-mask-spotlight-frame-29">Open frame 29 in the video</a></figcaption>
             </figure>
             <dl><dt>Task specification</dt><dd>The step identifies the yellow 2×4 as the pickup target. Its CAD mesh and material color are known.</dd>
             <dt>Observations through frame 29</dt><dd>The right-hand grip closed and reopened while yellow remained on the table. Part of its surface is still visible.</dd>
             <dt>Preset cue and target</dt><dd><code>region-mask-spotlight</code> · Visible surface of the yellow brick during a pickup retry.</dd>
             <dt>Computed geometry</dt><dd>Intersect the projected mesh, scene depth and yellow color mask. The binary mask contains 1,900 foreground pixels.</dd>
             <dt>Rendered overlay</dt><dd>Preserve the RGB values inside the mask and dim the rest of the frame to 38% brightness. The instruction prompts a second pickup.</dd></dl>
+            <details class="training-code frame-output"><summary>Decision output (JSON)</summary>
+              <pre tabindex="0" aria-label="Decision JSON for Spotlight on the yellow brick"><code>{
+  &quot;active&quot;: true,
+  &quot;reason&quot;: &quot;Reach for the yellow 2×4 again. It stayed on the table when the hand reopened.&quot;,
+  &quot;geometry&quot;: {
+    &quot;part&quot;: &quot;p002&quot;,
+    &quot;bounds_ltrb_exclusive&quot;: [
+      337,
+      308,
+      404,
+      351
+    ],
+    &quot;visible_pixels&quot;: 1900,
+    &quot;retry&quot;: true,
+    &quot;mask_msb_base64&quot;: &quot;AAAAAAAAAGAAAAAAAAAB/AAAAAAAAAf/gAAAAAAAH//wAAAAAAB///8AAAAAAf///+AAAAAH/////AAAAB//////wAAAf//////4AAH///////8AB////////+AD/////////AH/////////wP/////////4P/////////+H//////////B//////////g//////////wf/////////8P/////////+D//////////B//////////w//////////4f/////////8H/////////+D//////////h//////////w//////////4P/////////+H/////////8D/////////gB/////////gAf///////4AAP///////AAAH//////4AAAD/////+AAAAA/////wAAAAAf///8AAAAAAP///gAAAAAAH//4AAAAAAAB//AAAAAAAAA/4AAAAAAAAAeAAAAAAAAAAA==&quot;
+  }
+}</code></pre></details>
             <details class="training-code"><summary>Run this frame in Python</summary>
     <p>Replay source frames 5–29 in a LegoSim checkout with the recorded inputs.
     <code>decision()</code> evaluates this cue with <code>pickup_region()</code>.
@@ -935,14 +1080,50 @@ guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
             <summary>Match the two short ends</summary>
             <div class="example-content"><figure>
               <img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/1ba8d6fd2efbafd30a3d318bd329279e97bc18015b89bbf4b88b11e0970ede79.jpg" width="400" height="250" loading="lazy" alt="Match the two short ends drawn on the builder’s camera image">
-              <figcaption>Placement · <a href="#relation-correspondence-frame-20">Open frame 20 in the video</a> ·
-                <a data-local-log>Cue log (JSON)</a></figcaption>
+              <figcaption>Placement · <a href="#relation-correspondence-frame-20">Open frame 20 in the video</a></figcaption>
             </figure>
             <dl><dt>Task specification</dt><dd>Pair a landmark on each short end of yellow with the corresponding landmark on red. Each landmark has a position in its brick’s local frame.</dd>
             <dt>Observations through frame 20</dt><dd>Both brick poses are available. All four landmark positions pass the depth test.</dd>
             <dt>Preset cue and target</dt><dd><code>relation-correspondence</code> · Left-to-left and right-to-right landmark pairs on yellow and red.</dd>
             <dt>Computed geometry</dt><dd>Project both endpoints of each pair. For the left pair, yellow projects to (321, 299) px and red to (261, 306) px.</dd>
             <dt>Rendered overlay</dt><dd>Draw a gold dot on each yellow landmark, an open teal ring on its red counterpart, and an arrow from dot to ring.</dd></dl>
+            <details class="training-code frame-output"><summary>Decision output (JSON)</summary>
+              <pre tabindex="0" aria-label="Decision JSON for Match the two short ends"><code>{
+  &quot;active&quot;: true,
+  &quot;reason&quot;: &quot;Move each gold dot on yellow toward its matching open ring on red.&quot;,
+  &quot;geometry&quot;: {
+    &quot;source_part&quot;: &quot;p002&quot;,
+    &quot;receiving_part&quot;: &quot;p001&quot;,
+    &quot;pairs&quot;: [
+      {
+        &quot;end&quot;: &quot;left&quot;,
+        &quot;endpoints_px&quot;: [
+          [
+            321.067,
+            299.007
+          ],
+          [
+            260.844,
+            305.824
+          ]
+        ]
+      },
+      {
+        &quot;end&quot;: &quot;right&quot;,
+        &quot;endpoints_px&quot;: [
+          [
+            388.382,
+            318.563
+          ],
+          [
+            320.933,
+            304.736
+          ]
+        ]
+      }
+    ]
+  }
+}</code></pre></details>
             <details class="training-code"><summary>Run this frame in Python</summary>
     <p>Replay source frames 14–20 in a LegoSim checkout with the recorded inputs.
     <code>decision()</code> evaluates this cue with <code>links()</code>.
@@ -965,14 +1146,111 @@ guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
             <summary>Compare the two long axes</summary>
             <div class="example-content"><figure>
               <img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/e9bfb2ce692619ca2382ffdaf2b02dffd1b7aacd916bab0b83c0891d4797d31a.jpg" width="400" height="250" loading="lazy" alt="Compare the two long axes drawn on the builder’s camera image">
-              <figcaption>Wrong placement and recovery · <a href="#relation-angle-frame-58">Open frame 58 in the video</a> ·
-                <a data-local-log>Cue log (JSON)</a></figcaption>
+              <figcaption>Wrong placement and recovery · <a href="#relation-angle-frame-58">Open frame 58 in the video</a></figcaption>
             </figure>
-            <dl><dt>Task specification</dt><dd>Align the yellow 2×4’s long axis with the red brick’s long axis. Orientations 180° apart about the stud axis are equivalent for this unprinted brick.</dd>
-            <dt>Observations through frame 58</dt><dd>The right hand holds yellow clear of the studs. Both bricks have visible surfaces and their recorded 3D poses give their orientations.</dd>
+            <dl><dt>Task specification</dt><dd>Align the yellow 2×4’s long axis with red’s local x-axis. Target headings of 0° and 180° about the stud axis are equivalent for this unprinted brick.</dd>
+            <dt>Observations through frame 58</dt><dd>The right hand holds yellow clear of the studs. Its tracked long-axis heading is −80.64° in red’s local xy plane. Both bricks have visible surface samples.</dd>
             <dt>Preset cue and target</dt><dd><code>relation-angle</code> · Angular alignment of yellow’s current long axis with its target heading on red.</dd>
             <dt>Computed geometry</dt><dd>In red’s top plane, compute the shortest rotation from the current heading to the target heading modulo 180°. The rotation is 80.6° about red’s stud axis, counterclockwise in this view.</dd>
             <dt>Rendered overlay</dt><dd>Draw the current heading as a solid gold ray and the target heading as a dashed teal ray. A curved violet arrow is labeled “Turn 81°”.</dd></dl>
+            <details class="training-code frame-output"><summary>Decision output (JSON)</summary>
+              <pre tabindex="0" aria-label="Decision JSON for Compare the two long axes"><code>{
+  &quot;active&quot;: true,
+  &quot;reason&quot;: &quot;Turn yellow counterclockwise by 81° in this view to line up its long edge with red.&quot;,
+  &quot;geometry&quot;: {
+    &quot;rays_px&quot;: [
+      [
+        332.503,
+        305.412
+      ],
+      [
+        320.0,
+        236.136
+      ],
+      [
+        392.457,
+        236.136
+      ]
+    ],
+    &quot;arc_px&quot;: [
+      [
+        329.981,
+        291.441
+      ],
+      [
+        334.943,
+        290.453
+      ],
+      [
+        339.787,
+        289.077
+      ],
+      [
+        344.476,
+        287.326
+      ],
+      [
+        348.976,
+        285.215
+      ],
+      [
+        353.252,
+        282.761
+      ],
+      [
+        357.272,
+        279.987
+      ],
+      [
+        361.008,
+        276.915
+      ],
+      [
+        364.433,
+        273.572
+      ],
+      [
+        367.525,
+        269.984
+      ],
+      [
+        370.263,
+        266.181
+      ],
+      [
+        372.63,
+        262.192
+      ],
+      [
+        374.614,
+        258.05
+      ],
+      [
+        376.203,
+        253.785
+      ],
+      [
+        377.391,
+        249.429
+      ],
+      [
+        378.174,
+        245.015
+      ],
+      [
+        378.55,
+        240.574
+      ],
+      [
+        378.523,
+        236.136
+      ]
+    ],
+    &quot;remaining_degrees&quot;: 80.6,
+    &quot;turn_in_view&quot;: &quot;counterclockwise&quot;,
+    &quot;lift_first&quot;: false
+  }
+}</code></pre></details>
             <details class="training-code"><summary>Run this frame in Python</summary>
     <p>Replay source frames 33–58 in a LegoSim checkout with the recorded inputs.
     <code>decision()</code> evaluates this cue with <code>heading_cue()</code>.
@@ -997,14 +1275,37 @@ guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
             <summary>Measure the seating gap</summary>
             <div class="example-content"><figure>
               <img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/c5133933eb64c5421ef9e7c78a9cce694b7a55c92a91410cedf68d5495deadb4.jpg" width="400" height="250" loading="lazy" alt="Measure the seating gap drawn on the builder’s camera image">
-              <figcaption>Press and support · <a href="#relation-distance-frame-30">Open frame 30 in the video</a> ·
-                <a data-local-log>Cue log (JSON)</a></figcaption>
+              <figcaption>Press and support · <a href="#relation-distance-frame-30">Open frame 30 in the video</a></figcaption>
             </figure>
             <dl><dt>Task specification</dt><dd>The assembly step specifies the fully seated pose of the yellow 2×4 in the red brick’s coordinate frame.</dd>
-            <dt>Observations through frame 30</dt><dd>The right hand has released yellow. Its lateral position and heading match the target, and both sampled points on the seam are visible.</dd>
+            <dt>Observations through frame 30</dt><dd>Yellow has been released at the target lateral position and heading. Its tracked origin is at a world height of 20.0 mm and its seated target is at 19.2 mm. The seam is visible.</dd>
             <dt>Preset cue and target</dt><dd><code>relation-distance</code> · Axial seating gap between the yellow brick and its fully seated position on red.</dd>
             <dt>Computed geometry</dt><dd>Project the 3D offset from the target position to yellow’s current position onto red’s stud axis. The gap is 0.80 mm. The two seam points project only 0.44 px apart in this image.</dd>
             <dt>Rendered overlay</dt><dd>Mark the visible seam with a ring and label the pose-derived measurement “Gap 0.80 mm”.</dd></dl>
+            <details class="training-code frame-output"><summary>Decision output (JSON)</summary>
+              <pre tabindex="0" aria-label="Decision JSON for Measure the seating gap"><code>{
+  &quot;active&quot;: true,
+  &quot;reason&quot;: &quot;Press yellow down toward red to close the remaining 0.80 mm gap.&quot;,
+  &quot;geometry&quot;: {
+    &quot;witness_visible&quot;: true,
+    &quot;label_anchor_px&quot;: [
+      289.704,
+      312.021
+    ],
+    &quot;witness_px&quot;: [
+      [
+        289.79,
+        312.453
+      ],
+      [
+        289.704,
+        312.021
+      ]
+    ],
+    &quot;calibrated_gap_mm&quot;: 0.8,
+    &quot;projected_gap_px&quot;: 0.44
+  }
+}</code></pre></details>
             <details class="training-code"><summary>Run this frame in Python</summary>
     <p>Replay source frames 28–30 in a LegoSim checkout with the recorded inputs.
     <code>decision()</code> evaluates this cue with <code>press_cue()</code>.
@@ -1032,14 +1333,42 @@ guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
             <summary>Press straight down</summary>
             <div class="example-content"><figure>
               <img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/45d516b9bbdeee4e0d84dee39372b426a4421ec6309933fb74ff42e35828a1e9.jpg" width="400" height="250" loading="lazy" alt="Press straight down drawn on the builder’s camera image">
-              <figcaption>Press and support · <a href="#motion-translation-frame-30">Open frame 30 in the video</a> ·
-                <a data-local-log>Cue log (JSON)</a></figcaption>
+              <figcaption>Press and support · <a href="#motion-translation-frame-30">Open frame 30 in the video</a></figcaption>
             </figure>
             <dl><dt>Task specification</dt><dd>The press runs along the red brick’s negative stud axis. The yellow brick’s CAD geometry supplies the top stud centers.</dd>
             <dt>Observations through frame 30</dt><dd>Yellow is aligned and released above its seat. A top stud on yellow passes the depth test.</dd>
             <dt>Preset cue and target</dt><dd><code>motion-translation</code> · Press direction at the exposed stud on yellow.</dd>
             <dt>Computed geometry</dt><dd>Project the press axis into the camera view and place the arrow tip on the exposed stud. The remaining axial travel is 0.80 mm.</dd>
             <dt>Rendered overlay</dt><dd>Draw a gold arrow toward the stud and label it “Press down”. The on-screen shaft length is scaled for legibility.</dd></dl>
+            <details class="training-code frame-output"><summary>Decision output (JSON)</summary>
+              <pre tabindex="0" aria-label="Decision JSON for Press straight down"><code>{
+  &quot;active&quot;: true,
+  &quot;reason&quot;: &quot;Press yellow straight down onto red until the joint closes.&quot;,
+  &quot;geometry&quot;: {
+    &quot;arrow_px&quot;: [
+      [
+        290.491,
+        262.708
+      ],
+      [
+        295.68,
+        298.332
+      ]
+    ],
+    &quot;instruction_axis_world&quot;: [
+      -0.0,
+      -0.0,
+      -1.0
+    ],
+    &quot;remaining_mm&quot;: 0.8,
+    &quot;press_stud_local_m&quot;: [
+      -0.012,
+      -0.004,
+      0.0016
+    ],
+    &quot;length&quot;: &quot;illustrative&quot;
+  }
+}</code></pre></details>
             <details class="training-code"><summary>Run this frame in Python</summary>
     <p>Replay source frames 28–30 in a LegoSim checkout with the recorded inputs.
     <code>decision()</code> evaluates this cue with <code>press_cue()</code>.
@@ -1063,14 +1392,111 @@ guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
             <summary>Turn yellow to match red</summary>
             <div class="example-content"><figure>
               <img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/1afa0f08d97e5ed75954bac2e29fbe8b95f8b645790f89185dbbeadbe3a18af3.jpg" width="400" height="250" loading="lazy" alt="Turn yellow to match red drawn on the builder’s camera image">
-              <figcaption>Placement · <a href="#motion-rotation-frame-17">Open frame 17 in the video</a> ·
-                <a data-local-log>Cue log (JSON)</a></figcaption>
+              <figcaption>Placement · <a href="#motion-rotation-frame-17">Open frame 17 in the video</a></figcaption>
             </figure>
-            <dl><dt>Task specification</dt><dd>Align the yellow 2×4’s long axis with the red brick’s long axis. Orientations 180° apart about the stud axis are equivalent for this unprinted brick.</dd>
+            <dl><dt>Task specification</dt><dd>Align the yellow 2×4’s long axis with red’s local x-axis. Target headings of 0° and 180° about the stud axis are equivalent for this unprinted brick.</dd>
             <dt>Observations through frame 17</dt><dd>The right hand holds yellow clear of the table. Its tracked orientation differs from the target, and part of its surface is visible.</dd>
             <dt>Preset cue and target</dt><dd><code>motion-rotation</code> · Rotation of the held yellow brick toward its target heading.</dd>
             <dt>Computed geometry</dt><dd>Compute the shortest yaw correction modulo 180° and project its arc. The correction is 72.2°, counterclockwise in this camera view.</dd>
             <dt>Rendered overlay</dt><dd>Draw a curved gold arrow with short current and target axis marks. The label reads “Turn 72°”.</dd></dl>
+            <details class="training-code frame-output"><summary>Decision output (JSON)</summary>
+              <pre tabindex="0" aria-label="Decision JSON for Turn yellow to match red"><code>{
+  &quot;active&quot;: true,
+  &quot;reason&quot;: &quot;Turn yellow counterclockwise by 72° in this view to line up its long edge with red.&quot;,
+  &quot;geometry&quot;: {
+    &quot;rays_px&quot;: [
+      [
+        543.339,
+        378.534
+      ],
+      [
+        509.408,
+        318.19
+      ],
+      [
+        566.896,
+        313.094
+      ]
+    ],
+    &quot;arc_px&quot;: [
+      [
+        536.62,
+        366.585
+      ],
+      [
+        539.628,
+        364.861
+      ],
+      [
+        542.453,
+        362.884
+      ],
+      [
+        545.079,
+        360.664
+      ],
+      [
+        547.492,
+        358.219
+      ],
+      [
+        549.681,
+        355.562
+      ],
+      [
+        551.633,
+        352.712
+      ],
+      [
+        553.341,
+        349.686
+      ],
+      [
+        554.795,
+        346.503
+      ],
+      [
+        555.991,
+        343.182
+      ],
+      [
+        556.923,
+        339.743
+      ],
+      [
+        557.59,
+        336.206
+      ],
+      [
+        557.988,
+        332.591
+      ],
+      [
+        558.12,
+        328.919
+      ],
+      [
+        557.986,
+        325.209
+      ],
+      [
+        557.589,
+        321.483
+      ],
+      [
+        556.934,
+        317.759
+      ],
+      [
+        556.027,
+        314.058
+      ]
+    ],
+    &quot;remaining_degrees&quot;: 72.2,
+    &quot;turn_in_view&quot;: &quot;counterclockwise&quot;,
+    &quot;lift_first&quot;: false
+  }
+}</code></pre></details>
             <details class="training-code"><summary>Run this frame in Python</summary>
     <p>Replay source frames 8–17 in a LegoSim checkout with the recorded inputs.
     <code>decision()</code> evaluates this cue with <code>heading_cue()</code>.
@@ -1095,14 +1521,260 @@ guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
             <summary>Follow the carry route</summary>
             <div class="example-content"><figure>
               <img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/7ad4ba0ba84b4694ac031c5958b8e32e1c4376bc54e2c7c05ff8d688779a0b5b.jpg" width="400" height="250" loading="lazy" alt="Follow the carry route drawn on the builder’s camera image">
-              <figcaption>Placement · <a href="#motion-path-frame-8">Open frame 8 in the video</a> ·
-                <a data-local-log>Cue log (JSON)</a></figcaption>
+              <figcaption>Placement · <a href="#motion-path-frame-8">Open frame 8 in the video</a></figcaption>
             </figure>
             <dl><dt>Task specification</dt><dd>The assembly step specifies the fully seated pose of the yellow 2×4 in the red brick’s coordinate frame. The authored approach specifies a lift to 18 mm above the seated height, a lateral carry, and a descent along the stud axis.</dd>
             <dt>Observations through frame 8</dt><dd>Yellow rests on the table. Its current pose gives the path origin, and red’s current pose locates the target seat.</dd>
             <dt>Preset cue and target</dt><dd><code>motion-path</code> · Remaining planned path from yellow’s current position to the seat on red.</dd>
             <dt>Computed geometry</dt><dd>Compute four 3D waypoints for the lift, carry and descent. At this frame their world heights are 0.0096, 0.0372, 0.0372 and 0.0192 m.</dd>
             <dt>Rendered overlay</dt><dd>Project the connected path into the image. Arrowheads indicate travel direction and a marker identifies the seat.</dd></dl>
+            <details class="training-code frame-output"><summary>Decision output (JSON)</summary>
+              <pre tabindex="0" aria-label="Decision JSON for Follow the carry route"><code>{
+  &quot;active&quot;: true,
+  &quot;reason&quot;: &quot;Pick up yellow. Follow the marked path to the red base.&quot;,
+  &quot;geometry&quot;: {
+    &quot;advance_instruction&quot;: &quot;Authored before playback for this open, three-brick setup. Lift parallel to the receiving studs, carry and turn above them, then lower at alignment.&quot;,
+    &quot;waypoint_policy&quot;: {
+      &quot;clearance_m&quot;: 0.018,
+      &quot;horizontal_step_m&quot;: 0.042,
+      &quot;downward_step_m&quot;: 0.02,
+      &quot;turn_step_deg&quot;: 42.0,
+      &quot;ghost_preview_frames&quot;: 6,
+      &quot;remove_incorrect_seat&quot;: false
+    },
+    &quot;observed_frame&quot;: 8,
+    &quot;subgoal&quot;: &quot;lift&quot;,
+    &quot;current_action&quot;: &quot;pick_up&quot;,
+    &quot;observed_pose_world_m&quot;: [
+      [
+        1e-07,
+        1.0,
+        0.0,
+        0.16
+      ],
+      [
+        -1.0,
+        1e-07,
+        0.0,
+        -0.064
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0096
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    &quot;target_pose_world_m&quot;: [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0192
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    &quot;planned_delta_world_m&quot;: [
+      0.0,
+      0.0,
+      0.0276
+    ],
+    &quot;planned_yaw_deg&quot;: 0.0,
+    &quot;remaining_yaw_deg&quot;: 90.0,
+    &quot;turn_direction_in_view&quot;: &quot;CCW&quot;,
+    &quot;turn_arrow&quot;: null,
+    &quot;path_world_m&quot;: [
+      [
+        0.16,
+        -0.064,
+        0.0096
+      ],
+      [
+        0.16,
+        -0.064,
+        0.0372
+      ],
+      [
+        0.0,
+        0.0,
+        0.0372
+      ],
+      [
+        0.0,
+        0.0,
+        0.0192
+      ]
+    ],
+    &quot;path_xy&quot;: [
+      [
+        461.16,
+        337.81
+      ],
+      [
+        487.82,
+        328.5
+      ],
+      [
+        125.73,
+        229.91
+      ],
+      [
+        131.85,
+        243.63
+      ]
+    ],
+    &quot;legs&quot;: [
+      {
+        &quot;kind&quot;: &quot;lift&quot;,
+        &quot;start_world_m&quot;: [
+          0.16,
+          -0.064,
+          0.0096
+        ],
+        &quot;end_world_m&quot;: [
+          0.16,
+          -0.064,
+          0.0372
+        ],
+        &quot;start_xy&quot;: [
+          461.16,
+          337.81
+        ],
+        &quot;end_xy&quot;: [
+          487.82,
+          328.5
+        ]
+      },
+      {
+        &quot;kind&quot;: &quot;carry&quot;,
+        &quot;start_world_m&quot;: [
+          0.16,
+          -0.064,
+          0.0372
+        ],
+        &quot;end_world_m&quot;: [
+          0.0,
+          0.0,
+          0.0372
+        ],
+        &quot;start_xy&quot;: [
+          487.82,
+          328.5
+        ],
+        &quot;end_xy&quot;: [
+          125.73,
+          229.91
+        ]
+      },
+      {
+        &quot;kind&quot;: &quot;lower&quot;,
+        &quot;start_world_m&quot;: [
+          0.0,
+          0.0,
+          0.0372
+        ],
+        &quot;end_world_m&quot;: [
+          0.0,
+          0.0,
+          0.0192
+        ],
+        &quot;start_xy&quot;: [
+          125.73,
+          229.91
+        ],
+        &quot;end_xy&quot;: [
+          131.85,
+          243.63
+        ]
+      }
+    ],
+    &quot;destination&quot;: {
+      &quot;pose_world_m&quot;: [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0192
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      &quot;center_xy&quot;: [
+        131.85,
+        243.63
+      ],
+      &quot;polygon_xy&quot;: [
+        [
+          95.67,
+          262.99
+        ],
+        [
+          168.22,
+          256.57
+        ],
+        [
+          166.12,
+          225.29
+        ],
+        [
+          95.06,
+          230.54
+        ]
+      ],
+      &quot;long_axis_xy&quot;: [
+        [
+          104.59,
+          245.84
+        ],
+        [
+          158.44,
+          241.48
+        ]
+      ]
+    },
+    &quot;display&quot;: &quot;remaining_path&quot;,
+    &quot;visible_receiving_studs&quot;: 8
+  }
+}</code></pre></details>
             <details class="training-code"><summary>Run this frame in Python</summary>
     <p>Replay source frames 8–8 in a LegoSim checkout with the recorded inputs.
     <code>decision()</code> evaluates this cue with <code>planned_cue()</code>.
@@ -1126,14 +1798,607 @@ guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
             <summary>Move and turn along the route</summary>
             <div class="example-content"><figure>
               <img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/5d70e7944b23d829ae0c3229bdf62dc36d9986585d5485912e70d151bfc45aca.jpg" width="400" height="250" loading="lazy" alt="Move and turn along the route drawn on the builder’s camera image">
-              <figcaption>Placement · <a href="#motion-pose-sequence-2d-frame-8">Open frame 8 in the video</a> ·
-                <a data-local-log>Cue log (JSON)</a></figcaption>
+              <figcaption>Placement · <a href="#motion-pose-sequence-2d-frame-8">Open frame 8 in the video</a></figcaption>
             </figure>
             <dl><dt>Task specification</dt><dd>The assembly step specifies the fully seated pose of the yellow 2×4 in the red brick’s coordinate frame. The authored approach specifies a lift to 18 mm above the seated height, a lateral carry, and a descent along the stud axis.</dd>
             <dt>Observations through frame 8</dt><dd>Yellow is on the table with a 90° heading error. The current pose of red locates the target seat.</dd>
             <dt>Preset cue and target</dt><dd><code>motion-pose-sequence-2d</code> · Planned positions and orientations of yellow along the remaining carry.</dd>
             <dt>Computed geometry</dt><dd>Place intermediate footprints at 32% and 68% of the carry. Their rotations from the current heading are 28.8° and 61.2°.</dd>
             <dt>Rendered overlay</dt><dd>Draw the path, both rotated footprints and the final footprint on red. The curved arrow reads “90° CCW”.</dd></dl>
+            <details class="training-code frame-output"><summary>Decision output (JSON)</summary>
+              <pre tabindex="0" aria-label="Decision JSON for Move and turn along the route"><code>{
+  &quot;active&quot;: true,
+  &quot;reason&quot;: &quot;Pick up yellow. Carry it to red and turn it 90° counterclockwise.&quot;,
+  &quot;geometry&quot;: {
+    &quot;advance_instruction&quot;: &quot;Authored before playback for this open, three-brick setup. Lift parallel to the receiving studs, carry and turn above them, then lower at alignment.&quot;,
+    &quot;waypoint_policy&quot;: {
+      &quot;clearance_m&quot;: 0.018,
+      &quot;horizontal_step_m&quot;: 0.042,
+      &quot;downward_step_m&quot;: 0.02,
+      &quot;turn_step_deg&quot;: 42.0,
+      &quot;ghost_preview_frames&quot;: 6,
+      &quot;remove_incorrect_seat&quot;: false
+    },
+    &quot;observed_frame&quot;: 8,
+    &quot;subgoal&quot;: &quot;lift&quot;,
+    &quot;current_action&quot;: &quot;pick_up&quot;,
+    &quot;observed_pose_world_m&quot;: [
+      [
+        1e-07,
+        1.0,
+        0.0,
+        0.16
+      ],
+      [
+        -1.0,
+        1e-07,
+        0.0,
+        -0.064
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0096
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    &quot;target_pose_world_m&quot;: [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0192
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    &quot;planned_delta_world_m&quot;: [
+      0.0,
+      0.0,
+      0.0276
+    ],
+    &quot;planned_yaw_deg&quot;: 0.0,
+    &quot;remaining_yaw_deg&quot;: 90.0,
+    &quot;turn_direction_in_view&quot;: &quot;CCW&quot;,
+    &quot;turn_arrow&quot;: {
+      &quot;signed_degrees&quot;: 90.0,
+      &quot;direction_in_view&quot;: &quot;CCW&quot;,
+      &quot;symmetric_long_end&quot;: -1,
+      &quot;pivot_world_m&quot;: [
+        0.16,
+        -0.064,
+        0.0096
+      ],
+      &quot;radius_m&quot;: 0.024,
+      &quot;arc_world_m&quot;: [
+        [
+          0.16,
+          -0.04,
+          0.0096
+        ],
+        [
+          0.1582879,
+          -0.0400612,
+          0.0096
+        ],
+        [
+          0.1565844,
+          -0.0402443,
+          0.0096
+        ],
+        [
+          0.1548984,
+          -0.0405485,
+          0.0096
+        ],
+        [
+          0.1532384,
+          -0.0409722,
+          0.0096
+        ],
+        [
+          0.1516129,
+          -0.0415132,
+          0.0096
+        ],
+        [
+          0.15003,
+          -0.0421688,
+          0.0096
+        ],
+        [
+          0.148498,
+          -0.0429357,
+          0.0096
+        ],
+        [
+          0.1470246,
+          -0.0438099,
+          0.0096
+        ],
+        [
+          0.1456173,
+          -0.044787,
+          0.0096
+        ],
+        [
+          0.1442833,
+          -0.045862,
+          0.0096
+        ],
+        [
+          0.1430294,
+          -0.0470294,
+          0.0096
+        ],
+        [
+          0.141862,
+          -0.0482833,
+          0.0096
+        ],
+        [
+          0.140787,
+          -0.0496173,
+          0.0096
+        ],
+        [
+          0.1398099,
+          -0.0510246,
+          0.0096
+        ],
+        [
+          0.1389357,
+          -0.052498,
+          0.0096
+        ],
+        [
+          0.1381688,
+          -0.05403,
+          0.0096
+        ],
+        [
+          0.1375132,
+          -0.0556129,
+          0.0096
+        ],
+        [
+          0.1369722,
+          -0.0572384,
+          0.0096
+        ],
+        [
+          0.1365485,
+          -0.0588984,
+          0.0096
+        ],
+        [
+          0.1362443,
+          -0.0605844,
+          0.0096
+        ],
+        [
+          0.1360611,
+          -0.0622879,
+          0.0096
+        ],
+        [
+          0.136,
+          -0.064,
+          0.0096
+        ]
+      ],
+      &quot;arc_xy&quot;: [
+        [
+          450.18,
+          293.57
+        ],
+        [
+          447.34,
+          294.03
+        ],
+        [
+          444.56,
+          294.7
+        ],
+        [
+          441.86,
+          295.6
+        ],
+        [
+          439.24,
+          296.71
+        ],
+        [
+          436.71,
+          298.02
+        ],
+        [
+          434.31,
+          299.55
+        ],
+        [
+          432.02,
+          301.27
+        ],
+        [
+          429.87,
+          303.18
+        ],
+        [
+          427.87,
+          305.28
+        ],
+        [
+          426.03,
+          307.55
+        ],
+        [
+          424.35,
+          309.99
+        ],
+        [
+          422.86,
+          312.58
+        ],
+        [
+          421.55,
+          315.32
+        ],
+        [
+          420.44,
+          318.18
+        ],
+        [
+          419.53,
+          321.16
+        ],
+        [
+          418.83,
+          324.24
+        ],
+        [
+          418.34,
+          327.4
+        ],
+        [
+          418.07,
+          330.64
+        ],
+        [
+          418.03,
+          333.92
+        ],
+        [
+          418.21,
+          337.25
+        ],
+        [
+          418.61,
+          340.59
+        ],
+        [
+          419.24,
+          343.93
+        ]
+      ]
+    },
+    &quot;path_world_m&quot;: [
+      [
+        0.16,
+        -0.064,
+        0.0096
+      ],
+      [
+        0.16,
+        -0.064,
+        0.0372
+      ],
+      [
+        0.0,
+        0.0,
+        0.0372
+      ],
+      [
+        0.0,
+        0.0,
+        0.0192
+      ]
+    ],
+    &quot;path_xy&quot;: [
+      [
+        461.16,
+        337.81
+      ],
+      [
+        487.82,
+        328.5
+      ],
+      [
+        125.73,
+        229.91
+      ],
+      [
+        131.85,
+        243.63
+      ]
+    ],
+    &quot;legs&quot;: [
+      {
+        &quot;kind&quot;: &quot;lift&quot;,
+        &quot;start_world_m&quot;: [
+          0.16,
+          -0.064,
+          0.0096
+        ],
+        &quot;end_world_m&quot;: [
+          0.16,
+          -0.064,
+          0.0372
+        ],
+        &quot;start_xy&quot;: [
+          461.16,
+          337.81
+        ],
+        &quot;end_xy&quot;: [
+          487.82,
+          328.5
+        ]
+      },
+      {
+        &quot;kind&quot;: &quot;carry&quot;,
+        &quot;start_world_m&quot;: [
+          0.16,
+          -0.064,
+          0.0372
+        ],
+        &quot;end_world_m&quot;: [
+          0.0,
+          0.0,
+          0.0372
+        ],
+        &quot;start_xy&quot;: [
+          487.82,
+          328.5
+        ],
+        &quot;end_xy&quot;: [
+          125.73,
+          229.91
+        ]
+      },
+      {
+        &quot;kind&quot;: &quot;lower&quot;,
+        &quot;start_world_m&quot;: [
+          0.0,
+          0.0,
+          0.0372
+        ],
+        &quot;end_world_m&quot;: [
+          0.0,
+          0.0,
+          0.0192
+        ],
+        &quot;start_xy&quot;: [
+          125.73,
+          229.91
+        ],
+        &quot;end_xy&quot;: [
+          131.85,
+          243.63
+        ]
+      }
+    ],
+    &quot;destination&quot;: {
+      &quot;pose_world_m&quot;: [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0192
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      &quot;center_xy&quot;: [
+        131.85,
+        243.63
+      ],
+      &quot;polygon_xy&quot;: [
+        [
+          95.67,
+          262.99
+        ],
+        [
+          168.22,
+          256.57
+        ],
+        [
+          166.12,
+          225.29
+        ],
+        [
+          95.06,
+          230.54
+        ]
+      ],
+      &quot;long_axis_xy&quot;: [
+        [
+          104.59,
+          245.84
+        ],
+        [
+          158.44,
+          241.48
+        ]
+      ]
+    },
+    &quot;display&quot;: &quot;next_footprints&quot;,
+    &quot;visible_receiving_studs&quot;: 8,
+    &quot;footprints&quot;: [
+      {
+        &quot;pose_world_m&quot;: [
+          [
+            0.4817537,
+            0.8763066,
+            0.0,
+            0.1088
+          ],
+          [
+            -0.8763066,
+            0.4817537,
+            0.0,
+            -0.04352
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0372
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        &quot;center_xy&quot;: [
+          378.23,
+          298.66
+        ],
+        &quot;polygon_xy&quot;: [
+          [
+            344.06,
+            280.85
+          ],
+          [
+            387.4,
+            336.93
+          ],
+          [
+            412.29,
+            316.42
+          ],
+          [
+            369.47,
+            262.15
+          ]
+        ],
+        &quot;long_axis_xy&quot;: [
+          [
+            362.21,
+            278.15
+          ],
+          [
+            394.51,
+            319.51
+          ]
+        ],
+        &quot;fraction_of_remaining_carry&quot;: 0.32,
+        &quot;signed_turn_from_observed_deg&quot;: 28.8
+      },
+      {
+        &quot;pose_world_m&quot;: [
+          [
+            0.8763067,
+            0.4817536,
+            0.0,
+            0.0512
+          ],
+          [
+            -0.4817536,
+            0.8763067,
+            0.0,
+            -0.02048
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0372
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        &quot;center_xy&quot;: [
+          248.06,
+          263.22
+        ],
+        &quot;polygon_xy&quot;: [
+          [
+            207.36,
+            265.57
+          ],
+          [
+            274.66,
+            292.44
+          ],
+          [
+            287.3,
+            260.95
+          ],
+          [
+            221.97,
+            234.55
+          ]
+        ],
+        &quot;long_axis_xy&quot;: [
+          [
+            223.12,
+            253.2
+          ],
+          [
+            272.84,
+            273.17
+          ]
+        ],
+        &quot;fraction_of_remaining_carry&quot;: 0.68,
+        &quot;signed_turn_from_observed_deg&quot;: 61.2
+      }
+    ]
+  }
+}</code></pre></details>
             <p><a href="#trajectory-example">Full trajectory calculation and frame 8 Python example</a></p></div>
           </details></section>
 <section class="example-group" id="examples-pose">
@@ -1143,14 +2408,50 @@ guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
             <summary>Static ghost brick</summary>
             <div class="example-content"><figure>
               <img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/f80b47c8c06c717864b86c185792185646a51cffeb2e3501165f661899881ca0.jpg" width="400" height="250" loading="lazy" alt="Static ghost brick drawn on the builder’s camera image">
-              <figcaption>Placement · <a href="#ghost-brick-frame-8">Open frame 8 in the video</a> ·
-                <a data-local-log>Cue log (JSON)</a></figcaption>
+              <figcaption>Placement · <a href="#ghost-brick-frame-8">Open frame 8 in the video</a></figcaption>
             </figure>
             <dl><dt>Task specification</dt><dd>The assembly step specifies the fully seated pose of the yellow 2×4 in the red brick’s coordinate frame. The CAD model supplies yellow’s triangle mesh.</dd>
             <dt>Observations through frame 8</dt><dd>Yellow is on the table. Red is trackable and depth samples at the target pose are visible from the current camera.</dd>
             <dt>Preset cue and target</dt><dd><code>ghost-brick</code> · Yellow’s 3D mesh at its fully seated pose on red.</dd>
             <dt>Computed geometry</dt><dd>Compose red’s current world pose with the receiver-relative target transform to obtain the ghost’s 4×4 world transform. Project its mesh using the current camera.</dd>
             <dt>Rendered overlay</dt><dd>Blend the depth-visible ghost surfaces over the RGB frame and label the seat “Seat here”.</dd></dl>
+            <details class="training-code frame-output"><summary>Decision output (JSON)</summary>
+              <pre tabindex="0" aria-label="Decision JSON for Static ghost brick"><code>{
+  &quot;active&quot;: true,
+  &quot;reason&quot;: &quot;Pick up yellow and match its length and orientation to the ghost on red.&quot;,
+  &quot;geometry&quot;: {
+    &quot;world_from_target&quot;: [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0192
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    &quot;visible_anchor_px&quot;: [
+      97.394,
+      241.994
+    ]
+  }
+}</code></pre></details>
             <details class="training-code"><summary>Run this frame in Python</summary>
     <p>Replay source frames 0–8 in a LegoSim checkout with the recorded inputs.
     <code>decision()</code> evaluates this cue with <code>pose_cue()</code>.
@@ -1173,14 +2474,157 @@ guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
             <summary>Animated ghost brick</summary>
             <div class="example-content"><figure>
               <img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/3a91b7ddcccd13dcbce7b0202084e8a4ec4872410e9f65d1f7806a0943becdbb.jpg" width="400" height="250" loading="lazy" alt="Animated ghost brick drawn on the builder’s camera image">
-              <figcaption>Wrong placement and recovery · <a href="#animated-ghost-brick-frame-50">Open frame 50 in the video</a> ·
-                <a data-local-log>Cue log (JSON)</a></figcaption>
+              <figcaption>Wrong placement and recovery · <a href="#animated-ghost-brick-frame-50">Open frame 50 in the video</a></figcaption>
             </figure>
             <dl><dt>Task specification</dt><dd>The assembly step specifies the fully seated pose of the yellow 2×4 in the red brick’s coordinate frame. The recovery rule permits removing a misaligned attachment and specifies 18 mm clearance before turning.</dd>
             <dt>Observations through frame 50</dt><dd>An earlier release left yellow crosswise on red. The right hand now holds it again at stud height.</dd>
             <dt>Preset cue and target</dt><dd><code>animated-ghost-brick</code> · Yellow’s next pose during recovery from a crosswise attachment.</dd>
             <dt>Computed geometry</dt><dd>The planned lift translates yellow 0.018 m along the stud axis with 0° rotation. The preview has reached the end of that lift in this frame.</dd>
             <dt>Rendered overlay</dt><dd>Render the translucent mesh at the lifted pose. An arrow labeled “Lift clear” shows the extraction direction.</dd></dl>
+            <details class="training-code frame-output"><summary>Decision output (JSON)</summary>
+              <pre tabindex="0" aria-label="Decision JSON for Animated ghost brick"><code>{
+  &quot;active&quot;: true,
+  &quot;reason&quot;: &quot;Lift yellow straight up until it clears the studs.&quot;,
+  &quot;geometry&quot;: {
+    &quot;advance_instruction&quot;: &quot;Authored before playback for this open, three-brick setup. Lift parallel to the receiving studs, carry and turn above them, then lower at alignment.&quot;,
+    &quot;waypoint_policy&quot;: {
+      &quot;clearance_m&quot;: 0.018,
+      &quot;horizontal_step_m&quot;: 0.042,
+      &quot;downward_step_m&quot;: 0.02,
+      &quot;turn_step_deg&quot;: 42.0,
+      &quot;ghost_preview_frames&quot;: 6,
+      &quot;remove_incorrect_seat&quot;: true
+    },
+    &quot;observed_frame&quot;: 50,
+    &quot;subgoal&quot;: &quot;lift&quot;,
+    &quot;current_action&quot;: &quot;lift&quot;,
+    &quot;observed_pose_world_m&quot;: [
+      [
+        1e-07,
+        1.0,
+        0.0,
+        -0.0
+      ],
+      [
+        -1.0,
+        1e-07,
+        0.0,
+        -0.008
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0192
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    &quot;target_pose_world_m&quot;: [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0192
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    &quot;planned_delta_world_m&quot;: [
+      0.0,
+      0.0,
+      0.018
+    ],
+    &quot;planned_yaw_deg&quot;: 0.0,
+    &quot;remaining_yaw_deg&quot;: 90.0,
+    &quot;turn_direction_in_view&quot;: &quot;CCW&quot;,
+    &quot;turn_arrow&quot;: null,
+    &quot;display&quot;: &quot;animated_ghost&quot;,
+    &quot;preview_fraction&quot;: 1.0,
+    &quot;pose_world_m&quot;: [
+      [
+        1e-07,
+        1.0,
+        0.0,
+        -0.0
+      ],
+      [
+        -1.0,
+        1e-07,
+        0.0,
+        -0.008
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0372
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    &quot;origin_xy&quot;: [
+      320.0,
+      297.64
+    ],
+    &quot;preview_xy&quot;: [
+      320.0,
+      286.35
+    ],
+    &quot;direction_glyph&quot;: {
+      &quot;verb&quot;: &quot;Lift clear&quot;,
+      &quot;leader_xy&quot;: [
+        [
+          288.5,
+          297.64
+        ],
+        [
+          320.0,
+          297.64
+        ]
+      ],
+      &quot;arrow_xy&quot;: [
+        [
+          288.5,
+          306.64
+        ],
+        [
+          288.5,
+          288.64
+        ]
+      ],
+      &quot;tag_xy&quot;: [
+        248.5,
+        260.64
+      ],
+      &quot;arrow_scale&quot;: &quot;illustrative direction in the current camera&quot;
+    }
+  }
+}</code></pre></details>
             <details class="training-code"><summary>Run this frame in Python</summary>
     <p>Replay source frames 27–50 in a LegoSim checkout with the recorded inputs.
     <code>decision()</code> evaluates this cue with <code>planned_cue()</code>.
@@ -1205,14 +2649,260 @@ guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
             <summary>Target footprint and heading</summary>
             <div class="example-content"><figure>
               <img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/2ff9d1e2bd5f477be085452446c98c4987c99ce389b88413c0d255137bc3f63c.jpg" width="400" height="250" loading="lazy" alt="Target footprint and heading drawn on the builder’s camera image">
-              <figcaption>Wrong placement and recovery · <a href="#pose-2d-frame-36">Open frame 36 in the video</a> ·
-                <a data-local-log>Cue log (JSON)</a></figcaption>
+              <figcaption>Wrong placement and recovery · <a href="#pose-2d-frame-36">Open frame 36 in the video</a></figcaption>
             </figure>
             <dl><dt>Task specification</dt><dd>Four corners and a longitudinal centerline define the target footprint in the red brick’s local frame.</dd>
             <dt>Observations through frame 36</dt><dd>Yellow rests crosswise on red. Scene depth exposes 4 receiving studs and part of the target perimeter.</dd>
             <dt>Preset cue and target</dt><dd><code>pose-2d</code> · Projected perimeter of the intended seat on red.</dd>
             <dt>Computed geometry</dt><dd>Project the four corners and depth-test the midpoint of each of 16 edge segments. The centerline is partly occluded.</dd>
             <dt>Rendered overlay</dt><dd>Draw visible segments as solid lines and covered segments as faint dashes. The label reads “Seat outline”.</dd></dl>
+            <details class="training-code frame-output"><summary>Decision output (JSON)</summary>
+              <pre tabindex="0" aria-label="Decision JSON for Target footprint and heading"><code>{
+  &quot;active&quot;: true,
+  &quot;reason&quot;: &quot;Lift yellow straight off the red studs before turning it lengthwise to fit the outline.&quot;,
+  &quot;geometry&quot;: {
+    &quot;corners_px&quot;: [
+      [
+        288.754,
+        302.348
+      ],
+      [
+        351.223,
+        302.347
+      ],
+      [
+        350.462,
+        272.868
+      ],
+      [
+        289.515,
+        272.868
+      ]
+    ],
+    &quot;segments&quot;: [
+      {
+        &quot;points_px&quot;: [
+          [
+            288.754,
+            302.348
+          ],
+          [
+            304.371,
+            302.348
+          ]
+        ],
+        &quot;visible&quot;: true
+      },
+      {
+        &quot;points_px&quot;: [
+          [
+            304.371,
+            302.348
+          ],
+          [
+            319.989,
+            302.348
+          ]
+        ],
+        &quot;visible&quot;: false
+      },
+      {
+        &quot;points_px&quot;: [
+          [
+            319.989,
+            302.348
+          ],
+          [
+            335.606,
+            302.347
+          ]
+        ],
+        &quot;visible&quot;: false
+      },
+      {
+        &quot;points_px&quot;: [
+          [
+            335.606,
+            302.347
+          ],
+          [
+            351.223,
+            302.347
+          ]
+        ],
+        &quot;visible&quot;: true
+      },
+      {
+        &quot;points_px&quot;: [
+          [
+            351.223,
+            302.347
+          ],
+          [
+            351.029,
+            294.84
+          ]
+        ],
+        &quot;visible&quot;: true
+      },
+      {
+        &quot;points_px&quot;: [
+          [
+            351.029,
+            294.84
+          ],
+          [
+            350.838,
+            287.426
+          ]
+        ],
+        &quot;visible&quot;: true
+      },
+      {
+        &quot;points_px&quot;: [
+          [
+            350.838,
+            287.426
+          ],
+          [
+            350.649,
+            280.102
+          ]
+        ],
+        &quot;visible&quot;: true
+      },
+      {
+        &quot;points_px&quot;: [
+          [
+            350.649,
+            280.102
+          ],
+          [
+            350.462,
+            272.868
+          ]
+        ],
+        &quot;visible&quot;: true
+      },
+      {
+        &quot;points_px&quot;: [
+          [
+            350.462,
+            272.868
+          ],
+          [
+            335.225,
+            272.868
+          ]
+        ],
+        &quot;visible&quot;: true
+      },
+      {
+        &quot;points_px&quot;: [
+          [
+            335.225,
+            272.868
+          ],
+          [
+            319.988,
+            272.868
+          ]
+        ],
+        &quot;visible&quot;: false
+      },
+      {
+        &quot;points_px&quot;: [
+          [
+            319.988,
+            272.868
+          ],
+          [
+            304.752,
+            272.868
+          ]
+        ],
+        &quot;visible&quot;: false
+      },
+      {
+        &quot;points_px&quot;: [
+          [
+            304.752,
+            272.868
+          ],
+          [
+            289.515,
+            272.868
+          ]
+        ],
+        &quot;visible&quot;: true
+      },
+      {
+        &quot;points_px&quot;: [
+          [
+            289.515,
+            272.868
+          ],
+          [
+            289.328,
+            280.103
+          ]
+        ],
+        &quot;visible&quot;: true
+      },
+      {
+        &quot;points_px&quot;: [
+          [
+            289.328,
+            280.103
+          ],
+          [
+            289.139,
+            287.426
+          ]
+        ],
+        &quot;visible&quot;: true
+      },
+      {
+        &quot;points_px&quot;: [
+          [
+            289.139,
+            287.426
+          ],
+          [
+            288.948,
+            294.841
+          ]
+        ],
+        &quot;visible&quot;: true
+      },
+      {
+        &quot;points_px&quot;: [
+          [
+            288.948,
+            294.841
+          ],
+          [
+            288.754,
+            302.348
+          ]
+        ],
+        &quot;visible&quot;: true
+      }
+    ],
+    &quot;visible_studs&quot;: 4,
+    &quot;heading_px&quot;: [
+      [
+        298.78,
+        287.426
+      ],
+      [
+        341.197,
+        287.426
+      ]
+    ],
+    &quot;heading_clear&quot;: false
+  }
+}</code></pre></details>
             <details class="training-code"><summary>Run this frame in Python</summary>
     <p>Replay source frames 31–36 in a LegoSim checkout with the recorded inputs.
     <code>decision()</code> evaluates this cue with <code>pose_cue()</code>.
@@ -1237,14 +2927,34 @@ guided_rgb = paint(slug, frame, cue)</code></pre></details></div>
             <summary>Mark the target studs</summary>
             <div class="example-content"><figure>
               <img src="https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/7b2d666f191e2a3451f5519ec51880c0f568065fdc9c11fdc3168d5783f383b2.jpg" width="400" height="250" loading="lazy" alt="Mark the target studs drawn on the builder’s camera image">
-              <figcaption>Placement · <a href="#pose-keypoints-frame-21">Open frame 21 in the video</a> ·
-                <a data-local-log>Cue log (JSON)</a></figcaption>
+              <figcaption>Placement · <a href="#pose-keypoints-frame-21">Open frame 21 in the video</a></figcaption>
             </figure>
             <dl><dt>Task specification</dt><dd>The first two front-row sockets on yellow correspond to named stud centers A and B on the red receiver.</dd>
             <dt>Observations through frame 21</dt><dd>Red’s pose locates both stud centers. Scene depth exposes A and occludes B.</dd>
             <dt>Preset cue and target</dt><dd><code>pose-keypoints</code> · Visible members of the named pair of receiving studs.</dd>
             <dt>Computed geometry</dt><dd>Project and depth-test both landmarks. The returned keypoint is A at (278.7, 298.2) px.</dd>
             <dt>Rendered overlay</dt><dd>Draw a ring centered on the exposed stud and label it “A”.</dd></dl>
+            <details class="training-code frame-output"><summary>Decision output (JSON)</summary>
+              <pre tabindex="0" aria-label="Decision JSON for Mark the target studs"><code>{
+  &quot;active&quot;: true,
+  &quot;reason&quot;: &quot;Line up yellow’s first front-row socket with stud A. The other stud is covered.&quot;,
+  &quot;geometry&quot;: {
+    &quot;keypoints&quot;: [
+      {
+        &quot;name&quot;: &quot;A&quot;,
+        &quot;target_px&quot;: [
+          278.736,
+          298.241
+        ],
+        &quot;receiver_stud_local_m&quot;: [
+          -0.012,
+          -0.004,
+          0.0016
+        ]
+      }
+    ]
+  }
+}</code></pre></details>
             <details class="training-code"><summary>Run this frame in Python</summary>
     <p>Replay source frames 5–21 in a LegoSim checkout with the recorded inputs.
     <code>decision()</code> evaluates this cue with <code>pose_cue()</code>.
