@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Real LEGO builds · Visual guidance dataset</title><style>
+:root{color-scheme:light;--ink:#192e2a;--green:#14664a;--line:#cbd4c8;--paper:#f6f5ed;--panel:#fffef8;--muted:#57635d}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 "Inter","Segoe UI",sans-serif}header{background:#183d34;color:#faf9ee;padding:32px max(5vw,20px) 24px;border-bottom:5px solid #c9dc66}main{max-width:1330px;margin:auto;padding:0 clamp(14px,4vw,52px) 60px}h1{font-size:clamp(32px,4vw,52px);letter-spacing:-.045em;line-height:1.08;margin:3px 0 9px}h2{font-size:27px;letter-spacing:-.025em;margin:0 0 15px}h3{font-size:18px;margin:16px 0 7px}p{margin:6px 0 13px}.muted,small{color:var(--muted)}header p{color:#d2e2d8}nav{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 27px}nav a,button,select,input{font:inherit}nav a,button{padding:7px 13px;border-radius:5px;background:var(--panel);color:var(--ink);border:1px solid var(--line);font-weight:600;cursor:pointer}nav a{text-decoration:none}button:hover,nav a:hover{border-color:var(--green)}a{color:var(--green)}section{padding:0 0 28px;margin:0 0 28px;border-bottom:1px solid var(--line);scroll-margin:12px}.counts{display:flex;flex-wrap:wrap;gap:10px 32px;margin:16px 0 0}.counts strong{font-size:24px;margin-right:6px}.counts span{color:#e5eddf}.row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 18px;margin:13px 0}label{display:grid;gap:3px;font-size:.86rem;font-weight:600}select,input{min-width:9em;max-width:min(90vw,400px);padding:7px;border:1px solid #9eada2;border-radius:4px;background:var(--panel);color:var(--ink)}.panels{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}.card,details,.empty{padding:13px;background:var(--panel);border:1px solid var(--line);border-radius:7px}.card video{width:100%;aspect-ratio:4/3;display:block;background:#14251f;border-radius:4px}.caption{font-weight:600;margin:0 0 6px}.status{margin:10px 0;font-size:.94rem}details{margin:7px 0}summary{cursor:pointer;font-weight:650}details .status{margin-bottom:8px}dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px}dt{color:var(--muted)}dd{margin:0}button:disabled{opacity:.55;cursor:default}.playerbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0}.playerbar input{flex:1;min-width:120px}.playerbar output{font-variant-numeric:tabular-nums}.links{display:flex;flex-wrap:wrap;gap:12px}.results{max-height:740px;overflow:auto}.pill{display:inline-block;color:#335d40;background:#e6efde;font-weight:600;font-size:.78rem;border-radius:4px;padding:2px 7px;margin-left:9px}button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #86a442}footer{color:var(--muted);font-size:.87rem}code{overflow-wrap:anywhere}@media(max-width:680px){.panels{grid-template-columns:1fr}.counts{gap:6px 18px}.row{gap:8px}h2{font-size:23px}dl{display:block}dd{margin-bottom:5px}}
+</style></head><body><header><h1>Real LEGO builds</h1><p>Visual guidance for a silent builder · <code>real_set_realism_v1</code></p><div id="counts" class="counts"></div></header><main><nav aria-label="Report sections"><a href="#builds">Complete builds</a><a href="#pieces">Piece clips</a><a href="#scenarios">Scenario attempts</a></nav>
+<section id="builds"><h2>Complete builds</h2><div class="row"><label>Set<select id="set"></select></label><label>Run<select id="run"></select></label><label>Guidance<select id="edition"><option value="raw">Off · raw</option><option value="guided">On · guided</option></select></label></div><div id="buildInfo" class="status"></div><div id="buildVideos"></div></section>
+<section id="pieces"><h2>Piece clips</h2><div id="pieceContext" class="muted"></div><div class="row"><label>Placement in build order<select id="piece"></select></label></div><div id="pieceInfo"></div><div id="pieceVideos"></div></section>
+<section id="scenarios"><h2>Scenario attempts</h2><div class="row"><label>Scenario<select id="scenario"></select></label><label>Set<select id="scset"></select></label><label>Piece instance<select id="scpiece"></select></label><label>Outcome<select id="outcome"></select></label></div><p id="resultCount" class="muted"></p><div class="results" id="attempts"></div></section>
+<footer><div class="links"><a>Dataset manifest</a><a>Piece labels</a><a>Scenario records</a><a>Cue events</a><a>Per-view targets</a><a>Prior Bat contact check</a><a id="browserLink" hidden>Browser checks</a></div><p id="updated"></p></footer></main>
+<script type="application/json" id="dataset">DATA_PLACEHOLDER</script><script>
+'use strict';
+const D=JSON.parse(document.getElementById('dataset').textContent),M=D.manifest,$=id=>document.getElementById(id),runs=M.runs;
+const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+function link(text,path){const a=node('a',text);a.href=path;return a}
+function options(el,items,all){el.replaceChildren();if(all)el.add(new Option(all,''));for(const x of items){const [val,label]=Array.isArray(x)?x:[x,x];el.add(new Option(label,val))}}
+function empty(el,message){el.replaceChildren(node('p',message,'empty'))}
+for(const [k,label] of Object.entries({physical_builds:'filmed runs',complete_physical_builds:'complete builds',piece_placements:'piece placements',scenario_attempts:'scenario attempts',mp4_files:'MP4 files'})){let cell=node('span');cell.append(node('strong',M.counts[k]),label);$('counts').append(cell)}
+$('updated').textContent='Index updated '+M.updated_utc;
+if(M.browser_checks)$('browserLink').hidden=false;
+const panels={expanded_head:'Expanded head',gaze_centered:'Gaze centered'};
+const names={};for(const r of runs)names[r.set]=r.name;
+let activeBuild=null,activePiece=null;
+function media(el,items,startFrame=0){
+ el.replaceChildren();let videos=[],timer,alive=true;const grid=node('div',undefined,'panels');el.append(grid);
+ for(const [label,path] of items){if(!path)continue;const box=node('div',undefined,'card'),v=node('video');v.muted=true;v.playsInline=true;v.preload='metadata';v.setAttribute('aria-label',label);v.addEventListener('loadedmetadata',()=>{if(startFrame)v.currentTime=Math.min(startFrame/30,v.duration-1/60)});v.src=path;box.append(node('p',label,'caption'),v);grid.append(box);videos.push(v)}
+ if(!videos.length)return null;
+ const bar=node('div',undefined,'playerbar'),toggle=node('button','Play together'),range=node('input'),clock=node('output','Frame '+startFrame);range.type='range';range.min=0;range.step=1;range.max=0;range.value=0;range.setAttribute('aria-label','Source frame');bar.append(toggle,range,clock);el.append(bar);
+ const lead=videos[0],frame=()=>Math.round(lead.currentTime*30);
+ function seek(f){f=Math.max(0,Number(f));for(const v of videos){if(v.readyState>=1)v.currentTime=Math.min(f/30,Math.max(0,v.duration-1/60))}range.value=f;clock.textContent='Frame '+f}
+ function pause(){for(const v of videos)v.pause();toggle.textContent='Play together';clearInterval(timer)}
+ function align(){if(!alive||!el.isConnected){pause();return}if(lead.ended){pause();return}for(const v of videos.slice(1)){if(Math.abs(v.currentTime-lead.currentTime)>1/30+.005)v.currentTime=lead.currentTime}range.value=frame();clock.textContent='Frame '+frame()}
+ lead.addEventListener('loadedmetadata',()=>{range.max=Math.max(0,Math.round(lead.duration*30)-1);range.value=startFrame});
+ toggle.onclick=async()=>{if(!lead.paused){pause();return}try{seek(frame());await Promise.all(videos.map(v=>v.play()));toggle.textContent='Pause';timer=setInterval(align,90)}catch(e){pause();clock.textContent='Playback failed. '+e.message}};
+ range.oninput=()=>{pause();seek(+range.value)};lead.onended=pause;
+ return {seek,frame,dispose(){alive=false;pause();for(const v of videos){v.removeAttribute('src');v.load()}},videos};
+}
+function entries(paths,edition){return Object.keys(panels).flatMap(v=>(edition?[edition]:['raw','guided']).map(e=>[panels[v]+' · '+e,paths?.[v+'_'+e]]))}
+function lookup(s,r){return runs.find(x=>x.set===s&&x.run===r)}
+const stageText=(r,k)=>{const st=r.stages[k];return st?(st.summary_status||st.status):'queued'};
+function renderBuild(preserve=false){
+ const r=lookup($('set').value,$('run').value);if(!r)return;const f=preserve&&activeBuild?activeBuild.frame():0;
+ activeBuild?.dispose();activeBuild=null;
+ const b=$('buildInfo');b.replaceChildren();const check=r.validation||{};b.append(node('p',r.role+' · seed '+r.seed+' · '+r.split+' split · '+r.expected_pieces+' pieces in the instructions'));
+ if(r.videos){b.append(node('p','Playback '+(check.playback||'pending')+' · Hand contact '+(r.hand_contact||'unreviewed')+' · Cue visibility '+(check.cue_visibility||'unreviewed')));activeBuild=media($('buildVideos'),entries(r.videos,$('edition').value),f)}
+ else{const st=r.stages.render||r.stages.engine;empty($('buildVideos'),'Fresh footage is pending. Engine '+stageText(r,'engine')+'. Render '+stageText(r,'render')+'.');if(st?.summary)b.append(link('Execution evidence',st.summary));else if(st?.receipt)b.append(link('Job receipt',st.receipt))}
+ if(preserve)return;const rows=D.placements.filter(p=>p.set===r.set&&p.run===r.run);options($('piece'),rows.map(p=>[p.piece_instance_id,p.order+' · '+p.printed_step+' · '+p.piece_instance_id+' · '+p.design]));$('piece').disabled=!rows.length;$('pieceContext').textContent=r.name+' '+r.set+' · '+r.run;renderPiece()
+}
+function renderPiece(){
+ activePiece?.dispose();activePiece=null;const p=D.placements.find(p=>p.set===$('set').value&&p.run===$('run').value&&p.piece_instance_id===$('piece').value);$('pieceInfo').replaceChildren();
+ if(!p){empty($('pieceVideos'),'This run has no exported piece clips yet.');return}
+ $('pieceInfo').append(node('p',p.printed_step+' · '+p.piece_instance_id+' · design '+p.design+' · LDraw color '+p.color+' · source frames ['+p.source_start_frame+', '+p.source_end_frame_exclusive+')'));activePiece=media($('pieceVideos'),entries(p.videos))
+}
+function changeSet(){const rs=runs.filter(r=>r.set===$('set').value);options($('run'),rs.map(r=>[r.run,r.run+' · '+r.role]));renderBuild()}
+options($('set'),[...new Set(runs.map(r=>r.set))].map(s=>[s,s+(names[s]!==s?' · '+names[s]:'')]));$('set').onchange=changeSet;$('run').onchange=()=>renderBuild();$('edition').onchange=()=>renderBuild(true);$('piece').onchange=renderPiece;changeSet();
+const status=a=>a.observed_outcome||a.engine_outcome?.status||a.attempt_status;
+options($('scenario'),Object.entries(M.registry).map(([k,v])=>[k,v.label+' · '+k]),'All scenarios');options($('scset'),[...new Set(D.attempts.map(x=>x.set))].sort(),'All sets');
+options($('scpiece'),[...new Set(D.attempts.map(x=>x.piece_instance_id).filter(Boolean))].sort(),'All pieces');options($('outcome'),[...new Set(D.attempts.map(status))].sort(),'All outcomes');
+function detail(parent,label,val){if(val!==null&&val!==undefined){parent.append(node('dt',label),node('dd',String(val)))}}
+function showAttempts(){
+ const result=D.attempts.filter(a=>[['scenario',a.scenario],['scset',a.set],['scpiece',a.piece_instance_id],['outcome',status(a)]].every(([id,x])=>!$(id).value||$(id).value===x));
+ $('resultCount').textContent=result.length+' target records · '+M.counts.registered_scenarios+' registered scenarios';const list=$('attempts');list.replaceChildren();
+ for(const a of result){const d=node('details'),h=node('summary',(M.registry[a.scenario]?.label||a.scenario)+' · '+a.set+' · '+(a.piece_instance_id||a.printed_step));h.append(node('span',status(a),'pill'));d.append(h);list.append(d);
+ d.addEventListener('toggle',()=>{if(!d.open||d.dataset.built)return;d.dataset.built='yes';const info=node('dl');detail(info,'Run',a.run);detail(info,'Instruction group',a.printed_step);detail(info,'Action',a.action_id);detail(info,'Piece instance',a.piece_instance_id);detail(info,'Observed outcome',a.observed_outcome);detail(info,'Reason',a.reason);detail(info,'Footage',a.footage_status);d.append(info);const citations=node('div',undefined,'links');for(const [k,title] of [['scenario_events','Engine events'],['recovery_records','Recovery evidence']])if(a.evidence[k])citations.append(link(title,a.evidence[k]));if(a.receipt)citations.append(link('Run receipt',a.receipt));d.append(citations);
+ const parent=lookup(a.set,a.parent_run), vids=a.videos, avail=vids.expanded_head_raw;
+ if(avail){const area=node('div');d.append(node('h3','Scenario execution'),area);const player=media(area,entries(vids,'guided'));const jump=node('div',undefined,'row');
+ for(const [k,title] of [['first_visible_evidence_frame','First visible evidence'],['physical_onset_frame','Engine onset'],['cue_frame','Cue on screen'],['recovery_frame','Recovery']]){const btn=node('button',title+(a[k]!=null?' · '+a[k]:''));btn.disabled=a[k]==null;btn.onclick=()=>player.seek(a[k]);jump.append(btn)}d.append(jump)}
+ if(parent?.videos){const area=node('div');d.append(node('h3','Clean comparison'),area);const cp=media(area,entries(parent.videos,'raw'));if(a.parent_comparison?.parent_anchor_frame!=null){const btn=node('button','Jump to matched action');btn.onclick=()=>cp.seek(a.parent_comparison.parent_anchor_frame);area.append(btn)}}else d.append(node('p','Clean comparison '+a.parent_run+' awaits fresh footage.','muted'));
+ });}
+ if(!result.length)empty(list,'No attempt matches these filters.')
+}
+for(const k of ['scenario','scset','scpiece','outcome'])$(k).onchange=showAttempts;showAttempts();
+</script></body></html>
