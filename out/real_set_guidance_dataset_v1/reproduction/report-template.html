@@ -14,7 +14,7 @@ function options(el,items,all){el.replaceChildren();if(all)el.add(new Option(all
 function empty(el,message){el.replaceChildren(node('p',message,'empty'))}
 for(const [k,label] of Object.entries({physical_builds:'filmed runs',complete_physical_builds:'complete builds',piece_placements:'piece placements',scenario_attempts:'scenario attempts',mp4_files:'MP4 files'})){let cell=node('span');cell.append(node('strong',M.counts[k]),label);$('counts').append(cell)}
 $('updated').textContent='Index updated '+M.updated_utc;
-if(M.browser_checks)$('browserLink').hidden=false;
+$('browserLink').hidden=false;
 const panels={expanded_head:'Expanded head',gaze_centered:'Gaze centered'};
 const names={};for(const r of runs)names[r.set]=r.name;
 let activeBuild=null,activePiece=null;
@@ -39,7 +39,7 @@ function renderBuild(preserve=false){
  const r=lookup($('set').value,$('run').value);if(!r)return;const f=preserve&&activeBuild?activeBuild.frame():0;
  activeBuild?.dispose();activeBuild=null;
  const b=$('buildInfo');b.replaceChildren();const check=r.validation||{};b.append(node('p',r.role+' · seed '+r.seed+' · '+r.split+' split · '+r.expected_pieces+' pieces in the instructions'));
- if(r.videos){b.append(node('p','Playback '+(check.playback||'pending')+' · Hand contact '+(r.hand_contact||'unreviewed')+' · Cue visibility '+(check.cue_visibility||'unreviewed')));activeBuild=media($('buildVideos'),entries(r.videos,$('edition').value),f)}
+ if(r.videos){b.append(node('p',(r.complete?'Finished model':'Partial assembly')+' · '+r.frames+' frames · '+(r.frames/30).toFixed(2)+' seconds'));b.append(node('p','Playback '+(check.playback||'pending')+' · Hand contact '+(r.hand_contact||'unreviewed')+' · Cue visibility '+(check.cue_visibility||'unreviewed')));const evidence=node('div',undefined,'links');for(const [title,src] of [['Decode evidence',r.evidence?.decoding],['Hand audit',r.evidence?.contacts],['Stud resize check',r.evidence?.resize],['Reviewed decisions',r.evidence?.visual_review],['Higher native resolution',r.evidence?.higher_resolution]])if(src)evidence.append(link(title,src));b.append(evidence);activeBuild=media($('buildVideos'),entries(r.videos,$('edition').value),f)}
  else{const st=r.stages.render||r.stages.engine;empty($('buildVideos'),'Fresh footage is pending. Engine '+stageText(r,'engine')+'. Render '+stageText(r,'render')+'.');if(st?.summary)b.append(link('Execution evidence',st.summary));else if(st?.receipt)b.append(link('Job receipt',st.receipt))}
  if(preserve)return;const rows=D.placements.filter(p=>p.set===r.set&&p.run===r.run);options($('piece'),rows.map(p=>[p.piece_instance_id,p.order+' · '+p.printed_step+' · '+p.piece_instance_id+' · '+p.design]));$('piece').disabled=!rows.length;$('pieceContext').textContent=r.name+' '+r.set+' · '+r.run;renderPiece()
 }
@@ -48,7 +48,7 @@ function renderPiece(){
  if(!p){empty($('pieceVideos'),'This run has no exported piece clips yet.');return}
  $('pieceInfo').append(node('p',p.printed_step+' · '+p.piece_instance_id+' · design '+p.design+' · LDraw color '+p.color+' · source frames ['+p.source_start_frame+', '+p.source_end_frame_exclusive+')'));activePiece=media($('pieceVideos'),entries(p.videos))
 }
-function changeSet(){const rs=runs.filter(r=>r.set===$('set').value);options($('run'),rs.map(r=>[r.run,r.run+' · '+r.role]));renderBuild()}
+function changeSet(){const rs=runs.filter(r=>r.set===$('set').value);options($('run'),rs.map(r=>[r.run,r.run+' · '+r.role+(r.videos?' · video':'')]));const first=rs.find(r=>r.videos&&r.complete&&r.role==='baseline')||rs.find(r=>r.videos&&r.complete)||rs.find(r=>r.videos);if(first)$('run').value=first.run;renderBuild()}
 options($('set'),[...new Set(runs.map(r=>r.set))].map(s=>[s,s+(names[s]!==s?' · '+names[s]:'')]));$('set').onchange=changeSet;$('run').onchange=()=>renderBuild();$('edition').onchange=()=>renderBuild(true);$('piece').onchange=renderPiece;changeSet();
 const status=a=>a.observed_outcome||a.engine_outcome?.status||a.attempt_status;
 options($('scenario'),Object.entries(M.registry).map(([k,v])=>[k,v.label+' · '+k]),'All scenarios');options($('scset'),[...new Set(D.attempts.map(x=>x.set))].sort(),'All sets');
