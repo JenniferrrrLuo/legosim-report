@@ -20,11 +20,11 @@ const names={};for(const r of runs)names[r.set]=r.name;
 let activeBuild=null,activePiece=null;
 function media(el,items,startFrame=0){
  el.replaceChildren();let videos=[],timer,alive=true;const grid=node('div',undefined,'panels');el.append(grid);
- for(const [label,path] of items){if(!path)continue;const box=node('div',undefined,'card'),v=node('video');v.muted=true;v.playsInline=true;v.preload='metadata';v.setAttribute('aria-label',label);v.addEventListener('loadedmetadata',()=>{if(startFrame)v.currentTime=Math.min(startFrame/30,v.duration-1/60)});v.src=path;box.append(node('p',label,'caption'),v);grid.append(box);videos.push(v)}
+ for(const [label,path] of items){if(!path)continue;const box=node('div',undefined,'card'),v=node('video');v.muted=true;v.playsInline=true;v.preload='metadata';v.setAttribute('aria-label',label);v.addEventListener('loadedmetadata',()=>{if(startFrame)v.currentTime=Math.min((startFrame+.1)/30,v.duration-1/60)});v.src=path;box.append(node('p',label,'caption'),v);grid.append(box);videos.push(v)}
  if(!videos.length)return null;
  const bar=node('div',undefined,'playerbar'),toggle=node('button','Play together'),range=node('input'),clock=node('output','Frame '+startFrame);range.type='range';range.min=0;range.step=1;range.max=0;range.value=0;range.setAttribute('aria-label','Source frame');bar.append(toggle,range,clock);el.append(bar);
- const lead=videos[0],frame=()=>Math.round(lead.currentTime*30);
- function seek(f){f=Math.max(0,Number(f));for(const v of videos){if(v.readyState>=1)v.currentTime=Math.min(f/30,Math.max(0,v.duration-1/60))}range.value=f;clock.textContent='Frame '+f}
+ const lead=videos[0],frame=()=>Math.floor(lead.currentTime*30+1e-6);
+ function seek(f){f=Math.max(0,Number(f));for(const v of videos){if(v.readyState>=1)v.currentTime=Math.min((f+.1)/30,Math.max(0,v.duration-1/60))}range.value=f;clock.textContent='Frame '+f}
  function pause(){for(const v of videos)v.pause();toggle.textContent='Play together';clearInterval(timer)}
  function align(){if(!alive||!el.isConnected){pause();return}if(lead.ended){pause();return}for(const v of videos.slice(1)){if(Math.abs(v.currentTime-lead.currentTime)>1/30+.005)v.currentTime=lead.currentTime}range.value=frame();clock.textContent='Frame '+frame()}
  lead.addEventListener('loadedmetadata',()=>{range.max=Math.max(0,Math.round(lead.duration*30)-1);range.value=startFrame});
