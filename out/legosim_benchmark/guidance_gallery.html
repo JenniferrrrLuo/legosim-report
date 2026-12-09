@@ -105,7 +105,14 @@ function showTiming(e,frame){
    if(!r.verified_frame_in_this_camera_clip)result+=" The source clock places that outcome outside this clip.";
  }else if(r.outcome==="source ended before verification")result+="The source ended after "+r.followup_s+" seconds with the local target unverified.";
  else result+=r.outcome+".";
+ const rec=r.scenario_recovery;
+ if(rec?.verified_restoration&&rec.repair_verified){const end=rec.verified_restoration;
+   result+=" The scenario evaluator verified restoration of the target and earlier work at "+(end.boundary_kind==="end_exclusive"?"the end boundary ":"frame ")+end.frame_index+".";
+   if(r.restoration_exposure_in_this_camera_clip===false)result+=" That exposure falls outside this camera clip.";
+ }
  elem.textContent=result;
+ if(rec?.source_evidence){const link=document.createElement("a");link.href=rec.source_evidence;link.textContent="Source scenario evidence";elem.append(" ",link);}
+ if(rec?.matched_actor_evidence){const link=document.createElement("a");link.href=rec.matched_actor_evidence;link.textContent="Evidence from this camera source";elem.append(" · ",link);}
 }
 window.legoCueTiming=(id,data)=>{timings.set(id,data);if(selected?.edition_id===id)showTiming(selected,currentFrame??selected.source_start)};
 function seekFrame(n){
