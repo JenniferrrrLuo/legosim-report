@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Visual guidance gallery | LegoSim Benchmark</title>
+<style>:root{font:16px/1.5 Inter,system-ui,sans-serif;color:#173437;background:#f2f6f5}*{box-sizing:border-box}body{margin:0}header{background:#133d3e;color:#fff;padding:1.8rem max(4vw,1rem)}header a{color:#b7efe2}main{width:min(1440px,100%);margin:auto;padding:1.2rem max(3vw,1rem)}h1{font-size:clamp(2rem,5vw,3.4rem);letter-spacing:-.045em;margin:.5rem 0}h2,h3{margin:.15rem 0 .65rem}a{color:#075968}button,select{font:inherit;padding:.3rem .45rem}button{cursor:pointer}label{margin-right:1rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:1rem}.panel{background:white;border:1px solid #d3dfdc;border-radius:.6rem;padding:1.2rem;margin-bottom:1rem}video{width:100%;background:#183436}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.83rem}#cues{display:flex;gap:.4rem;flex-wrap:wrap}#cues button{border:1px solid #94aaa7;background:#edf5f2;color:#164540;border-radius:4px}#cues button[aria-pressed=true]{background:#144e48;color:white}#cues button:disabled{background:#f6f6f5;color:#646b6a;cursor:default}#where{overflow-wrap:anywhere}.note{color:#486465}.output{background:#f1f5f4;padding:.6rem 1rem}#transport{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}</style></head>
+<body><header><a href="report.html#gallery">LegoSim Benchmark</a><h1>Visual guidance gallery</h1></header><main><section class="panel"><h2>Cues</h2><p id="status" role="status">Checking benchmark editions.</p><div id="cues"></div></section>
+<section id="inspect" class="panel" hidden><h2 id="heading">Example</h2><p id="where" class="note"></p><p id="reason"></p><label>Example <select id="case"></select></label><div class="grid"><div><h3>Raw frame</h3><video id="raw" muted preload="metadata" playsinline></video></div><div><h3>Guided frame</h3><video id="guided" muted preload="metadata" controls playsinline></video></div></div><div id="transport"><button id="prev" type="button">Previous frame</button><button id="next" type="button">Next frame</button><span id="clock"></span></div><h3>Expected model output</h3><div id="state"></div><div class="grid"><div class="output"><h3>Command</h3><pre id="command"></pre></div><div class="output"><h3>Visible overlay</h3><pre id="geometry"></pre></div></div><p id="links"></p></section>
+<section class="panel"><h2>Evaluation</h2><p>Each example uses a benchmark recording. The two players share the exposure clock. A clear command and a selected cue that the renderer withholds have separate entries. The visual demonstrations carry authored reference labels. <a href="model_interface.html">Model interface and scoring</a> · <a download>Download expected outputs</a></p></section></main>
+<script>
+"use strict";
+const q=id=>document.getElementById(id);
+let indexData=null, selected=null, chosenCue=null, editions=[], rows=new Map(), currentFrame=null, generation=0, requested=null;
+const raw=q("raw"),guided=q("guided");
+function label(cue){return cue==="withheld-point-ring"?"Point-ring withheld":cue}
+function exemplars(cue){return cue==="withheld-point-ring"?indexData.withheld_examples:(indexData.gallery[cue]||[])}
+function safe(name){return new URL(name,document.baseURI).href}
+function inject(src){const s=document.createElement("script");s.src=src;s.onload=s.onerror=()=>s.remove();document.head.append(s)}
+function updateIndex(data){
+  const previous=selected&&selected.edition_id;indexData=data;editions=data.editions;
+  q("status").textContent=data.coverage.verified_gallery_types+" of "+data.coverage.requested_types+" cue types have a verified example. "+(data.withheld_examples.length?"A separate example shows occlusion.":"The occlusion example awaits footage.");
+  const keys=[...Object.keys(data.gallery),"withheld-point-ring"];q("cues").replaceChildren();
+  for(const key of keys){const b=document.createElement("button");b.textContent=label(key);b.disabled=!exemplars(key).length;b.setAttribute("aria-pressed",String(chosenCue===key));b.onclick=()=>selectCue(key);q("cues").append(b)}
+  if(previous&&editions.some(e=>e.edition_id===previous))return;
+  const hash=new URLSearchParams(location.hash.slice(1));const desired=hash.get("cue");
+  const first=keys.find(c=>c===desired&&exemplars(c).length)||keys.find(c=>exemplars(c).length);
+  if(first)selectCue(first,hash.get("edition"),hash.get("frame"));
+}
+function selectCue(cue,editionId,frame){
+ chosenCue=cue;const samples=exemplars(cue);if(!samples.length)return;
+ const sel=q("case");sel.replaceChildren();
+ for(const sample of samples){const opt=document.createElement("option");opt.value=sample.edition_id;opt.textContent=sample.run_id+" · "+sample.camera_view+" · frame "+sample.frame;sel.append(opt)}
+ sel.value=samples.some(s=>s.edition_id===editionId)?editionId:samples[0].edition_id;
+ for(const b of q("cues").children)b.setAttribute("aria-pressed",String(b.textContent===label(cue)));
+ selectEdition(sel.value,frame);
+}
+function selectEdition(id,frame){
+ const e=editions.find(x=>x.edition_id===id);if(!e)return;generation++;guided.pause();selected=e;currentFrame=null;
+ q("inspect").hidden=false;q("heading").textContent=label(chosenCue);q("reason").textContent=e.example.reason;
+ q("where").textContent=e.run_id+" · "+e.camera_view+" · source frames ["+e.source_start+", "+e.source_end+")";
+ q("command").textContent=q("geometry").textContent="Loading frame labels…";q("state").textContent="";
+ const at=frame===null||frame===undefined?e.example.frame:Math.max(e.source_start,Math.min(e.source_end-1,+frame||e.source_start));
+ requested=at;const local=(at-e.source_start)/30;
+ const gen=generation;guided.onloadedmetadata=()=>{if(gen!==generation)return;guided.currentTime=local;display(at)};
+ raw.onloadedmetadata=()=>{if(gen!==generation)return;raw.currentTime=(at-e.raw_source_start)/30};
+ raw.src=safe(e.raw_video);guided.src=safe(e.video);raw.load();guided.load();
+ q("links").replaceChildren();
+ for(const [name,href] of [["Guided clip",e.video],["Raw source",e.raw_video],["Frame labels",e.labels],["Decision log",e.decisions],["Evaluator metadata",e.evaluator_only]]){let a=document.createElement("a");a.textContent=name;a.href=href;q("links").append(a,document.createTextNode("  "))}
+ if(!rows.has(id))inject(e.viewer_data);
+}
+function display(frame){
+ if(!selected)return;
+ const e=selected;frame=Math.max(e.source_start,Math.min(e.source_end-1,frame));currentFrame=frame;q("clock").textContent="Source frame "+frame+" · "+(frame/30).toFixed(6)+" s";
+ const record=rows.get(e.edition_id)?.[frame-e.source_start];
+ if(record){q("command").textContent=JSON.stringify(record.expected_command,null,2);q("geometry").textContent=JSON.stringify(record.expected_overlay,null,2);q("state").textContent="Decision frame "+record.decision_frame+" · "+record.reference_source+" · "+record.selection_reason}
+ const rawAt=(frame-e.raw_source_start)/30;if(raw.readyState>=1&&Math.abs(raw.currentTime-rawAt)>(guided.paused?.012:.075))raw.currentTime=rawAt;
+}
+window.legoGuidanceFrames=(id,data)=>{rows.set(id,data);if(selected?.edition_id===id)display(currentFrame??selected.source_start)};
+function tick(mediaTime){if(selected)display(selected.source_start+Math.floor(mediaTime*30+0.00001))}
+if(guided.requestVideoFrameCallback){const next=(_,meta)=>{tick(meta.mediaTime);guided.requestVideoFrameCallback(next)};guided.requestVideoFrameCallback(next)}
+guided.onseeked=()=>tick(guided.currentTime);guided.ontimeupdate=()=>{if(!guided.requestVideoFrameCallback||guided.paused)tick(guided.currentTime)};
+guided.onplay=()=>{raw.play().catch(()=>{})};guided.onpause=()=>raw.pause();guided.onended=()=>raw.pause();
+for(const [id,delta] of [["prev",-1],["next",1]])q(id).onclick=()=>{if(!selected)return;guided.pause();const n=Math.max(selected.source_start,Math.min(selected.source_end-1,(currentFrame??selected.source_start)+delta));guided.currentTime=(n-selected.source_start)/30;display(n)};
+q("case").onchange=e=>selectEdition(e.target.value,null);
+window.legoGuidanceUpdated=updateIndex;function poll(){inject("guidance/index.js?t="+Date.now())}poll();setInterval(poll,5000);
+</script></body></html>
