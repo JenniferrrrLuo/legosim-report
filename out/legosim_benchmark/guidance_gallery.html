@@ -6,7 +6,7 @@
 <section class="panel" id="physical-panel" hidden><h2>Physical checks</h2><p id="physical-status"></p><div id="warning-list"></div></section>
 <section class="panel"><details><summary>Why an example is still missing</summary><p>Counts describe inspected source frames in each camera. The two views can inspect the same physical action.</p><ul id="gaps"></ul></details></section>
 <section class="panel"><h2>Evaluation</h2><p>Each example uses a benchmark recording. The two players share the exposure clock. A clear command and a selected cue that the renderer withholds have separate entries. The frame panel identifies authored demonstrations and decisions that the current-state policy made. <a href="model_interface.html">Model interface and scoring</a> · <a download>Download expected outputs</a></p></section></main>
-<script>
+<script src="data:text/javascript;base64,InVzZSBzdHJpY3QiOwooKCkgPT4gewogIGNvbnN0IGN1cnJlbnQgPSBuZXcgVVJMKGRvY3VtZW50LmJhc2VVUkkpOwogIGNvbnN0IHdpbmRvd3NGaWxlID0gY3VycmVudC5wcm90b2NvbCA9PT0gImZpbGU6IiAmJgogICAgKC9eXC9bQS1aYS16XTpcLy8udGVzdChjdXJyZW50LnBhdGhuYW1lKSB8fCAoY3VycmVudC5ob3N0ICYmIC9XaW4vLnRlc3QobmF2aWdhdG9yLnBsYXRmb3JtKSkpOwogIGNvbnN0IG1hcHBpbmdzID0gbmV3IE1hcCgpOwogIHdpbmRvdy5sZWdvQmVuY2htYXJrRmlsZXMgPSB7CiAgICB1cGRhdGUoZW50cmllcykgewogICAgICBpZiAod2luZG93c0ZpbGUgJiYgZW50cmllcykgewogICAgICAgIGZvciAoY29uc3QgW29yaWdpbmFsLCBjb250ZW50XSBvZiBPYmplY3QuZW50cmllcyhlbnRyaWVzKSkgbWFwcGluZ3Muc2V0KG9yaWdpbmFsLCBjb250ZW50KTsKICAgICAgfQogICAgfSwKICAgIHVybChyZWxhdGl2ZSkgewogICAgICBpZiAoIXdpbmRvd3NGaWxlIHx8IHR5cGVvZiByZWxhdGl2ZSAhPT0gInN0cmluZyIpIHJldHVybiByZWxhdGl2ZTsKICAgICAgY29uc3QgY3V0ID0gcmVsYXRpdmUuc2VhcmNoKC9bPyNdLyk7CiAgICAgIGNvbnN0IG5hbWUgPSBjdXQgPT09IC0xID8gcmVsYXRpdmUgOiByZWxhdGl2ZS5zbGljZSgwLCBjdXQpOwogICAgICBjb25zdCBzaG9ydCA9IG1hcHBpbmdzLmdldChuYW1lKTsKICAgICAgaWYgKCFzaG9ydCkgcmV0dXJuIHJlbGF0aXZlOwogICAgICBjb25zdCB1cmwgPSBuZXcgVVJMKG5hbWUsIGN1cnJlbnQpOwogICAgICBjb25zdCBwYXRoID0gdXJsLmhvc3QgPyAiLy8iICsgdXJsLmhvc3QgKyBkZWNvZGVVUklDb21wb25lbnQodXJsLnBhdGhuYW1lKSA6IGRlY29kZVVSSUNvbXBvbmVudCh1cmwucGF0aG5hbWUpLnNsaWNlKDEpOwogICAgICByZXR1cm4gcGF0aC5sZW5ndGggPj0gMjYwID8gc2hvcnQgKyAoY3V0ID09PSAtMSA/ICIiIDogcmVsYXRpdmUuc2xpY2UoY3V0KSkgOiByZWxhdGl2ZTsKICAgIH0KICB9Owp9KSgpOwo="></script><script>
 "use strict";
 const q=id=>document.getElementById(id);
 let indexData=null, selected=null, chosenCue=null, editions=[], rows=new Map(), currentFrame=null, generation=0, requested=null;
@@ -14,9 +14,11 @@ const raw=q("raw"),guided=q("guided");
 const timings=new Map();
 function label(cue){return cue==="withheld-point-ring"?"Point-ring withheld":cue}
 function exemplars(cue){return cue==="withheld-point-ring"?indexData.withheld_examples:(indexData.gallery[cue]||[])}
-function safe(name){return new URL(name,document.baseURI).href}
-function inject(src){const s=document.createElement("script");s.src=src;s.onload=s.onerror=()=>s.remove();document.head.append(s)}
+function fileURL(name){return window.legoBenchmarkFiles?.url(name)??name}
+function safe(name){return new URL(fileURL(name),document.baseURI).href}
+function inject(src){const s=document.createElement("script");s.src=fileURL(src);s.onload=s.onerror=()=>s.remove();document.head.append(s)}
 function updateIndex(data){
+  window.legoBenchmarkFiles?.update(data.portable_files);
   const previous=selected&&selected.edition_id;indexData=data;editions=data.editions;
   const variety=data.gallery_sources;
   q("status").textContent=data.coverage.verified_gallery_types+" of "+data.coverage.requested_types+" cue types have a verified example. "+
@@ -61,7 +63,7 @@ function selectEdition(id,frame){
  raw.onloadedmetadata=()=>{if(gen!==generation)return;raw.currentTime=((requested??currentFrame??at)-e.raw_source_start+.5)/30};
  raw.src=safe(e.raw_video);guided.src=safe(e.video);raw.load();guided.load();
  q("links").replaceChildren();
- for(const [name,href] of [["Guided clip",e.video],["Raw source",e.raw_video],["Instruction context",e.instruction_context],["Frame labels",e.labels],["Decision log",e.decisions],["Visibility measurements",e.visibility_qa],["Decoded visibility",e.decoded_visibility],["Evaluator metadata",e.evaluator_only]]){if(!href)continue;let a=document.createElement("a");a.textContent=name;a.href=href;q("links").append(a,document.createTextNode("  "))}
+ for(const [name,href] of [["Guided clip",e.video],["Raw source",e.raw_video],["Instruction context",e.instruction_context],["Frame labels",e.labels],["Decision log",e.decisions],["Visibility measurements",e.visibility_qa],["Decoded visibility",e.decoded_visibility],["Evaluator metadata",e.evaluator_only]]){if(!href)continue;let a=document.createElement("a");a.textContent=name;a.href=fileURL(href);q("links").append(a,document.createTextNode("  "))}
  if(!rows.has(id))inject(e.viewer_data);
 }
 function physical(e){
@@ -83,7 +85,7 @@ function physical(e){
   sum.textContent=[w.check,w.hand,w.part,w.reason].filter(Boolean).join(" · ");
   const text=document.createElement("pre");text.textContent=JSON.stringify({measurement:w.measurement,limit:w.limit,native:w.native},null,2);
   if(Number.isInteger(w.start_frame)){const b=document.createElement("button");b.textContent="Seek to frame "+Math.max(e.source_start,w.start_frame);b.onclick=()=>seekFrame(Math.max(e.source_start,w.start_frame));head.append(b)}
-  desc.append(sum,text);if(w.evidence){const a=document.createElement("a");a.href=w.evidence;a.textContent="Native evidence";desc.append(a)}head.append(desc);panel.append(head);
+  desc.append(sum,text);if(w.evidence){const a=document.createElement("a");a.href=fileURL(w.evidence);a.textContent="Native evidence";desc.append(a)}head.append(desc);panel.append(head);
  }
 }
 function display(frame){
@@ -99,7 +101,7 @@ window.legoGuidanceFrames=(id,data)=>{rows.set(id,data);if(selected?.edition_id=
 function loadTiming(e){
  q("outcomes-panel").hidden=!e.decision_outcomes_js;
  if(!e.decision_outcomes_js)return;
- q("timing-download").href=e.decision_outcomes;
+ q("timing-download").href=fileURL(e.decision_outcomes);
  if(!timings.has(e.edition_id))inject(e.decision_outcomes_js);
  showTiming(e,currentFrame??e.source_start);
 }
@@ -122,8 +124,8 @@ function showTiming(e,frame){
    if(r.restoration_exposure_in_this_camera_clip===false)result+=" That exposure falls outside this camera clip.";
  }
  elem.textContent=result;
- if(rec?.source_evidence){const link=document.createElement("a");link.href=rec.source_evidence;link.textContent="Source scenario evidence";elem.append(" ",link);}
- if(rec?.matched_actor_evidence){const link=document.createElement("a");link.href=rec.matched_actor_evidence;link.textContent="Evidence from this camera source";elem.append(" · ",link);}
+ if(rec?.source_evidence){const link=document.createElement("a");link.href=fileURL(rec.source_evidence);link.textContent="Source scenario evidence";elem.append(" ",link);}
+ if(rec?.matched_actor_evidence){const link=document.createElement("a");link.href=fileURL(rec.matched_actor_evidence);link.textContent="Evidence from this camera source";elem.append(" · ",link);}
 }
 window.legoCueTiming=(id,data)=>{timings.set(id,data);if(selected?.edition_id===id)showTiming(selected,currentFrame??selected.source_start)};
 function seekFrame(n){
