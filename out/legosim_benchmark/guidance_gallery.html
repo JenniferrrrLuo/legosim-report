@@ -46,7 +46,7 @@ function selectCue(cue,editionId,frame){
 }
 function selectEdition(id,frame){
  const e=editions.find(x=>x.edition_id===id);if(!e)return;
- if(frame==null&&selected?.run_id===e.run_id&&Number.isInteger(currentFrame)&&currentFrame>=e.source_start&&currentFrame<e.source_end)frame=currentFrame;
+ if(frame==null&&selected?.source_execution===e.source_execution&&Number.isInteger(currentFrame)&&currentFrame>=e.source_start&&currentFrame<e.source_end)frame=currentFrame;
  generation++;guided.pause();selected=e;currentFrame=null;
  q("inspect").hidden=false;q("heading").textContent=label(chosenCue);q("reason").textContent=e.example.reason;physical(e);loadTiming(e);
  q("where").textContent=e.run_id+" · "+e.camera_view+" · source frames ["+e.source_start+", "+e.source_end+")";
@@ -121,6 +121,7 @@ function clockTick(){
  requested=null;display(n);
 }
 if(guided.requestVideoFrameCallback){const next=(_,meta)=>{if(selected&&!guided.paused&&!guided.seeking&&requested===null)display(selected.source_start+Math.round(meta.mediaTime*30));guided.requestVideoFrameCallback(next)};guided.requestVideoFrameCallback(next)}
+for(const event of ["pointerdown","keydown"])guided.addEventListener(event,()=>{requested=null},true);
 guided.onseeked=clockTick;guided.ontimeupdate=()=>{if(!guided.requestVideoFrameCallback||guided.paused)clockTick()};
 guided.onplay=()=>{requested=null;raw.play().catch(()=>{})};guided.onpause=()=>raw.pause();guided.onended=()=>raw.pause();
 for(const [id,delta] of [["prev",-1],["next",1]])q(id).onclick=()=>{if(selected)seekFrame((currentFrame??selected.source_start)+delta)};
