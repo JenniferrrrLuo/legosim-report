@@ -18,7 +18,10 @@ function safe(name){return new URL(name,document.baseURI).href}
 function inject(src){const s=document.createElement("script");s.src=src;s.onload=s.onerror=()=>s.remove();document.head.append(s)}
 function updateIndex(data){
   const previous=selected&&selected.edition_id;indexData=data;editions=data.editions;
-  q("status").textContent=data.coverage.verified_gallery_types+" of "+data.coverage.requested_types+" cue types have a verified example. "+(data.withheld_examples.length?"A separate example shows occlusion.":"The occlusion example awaits footage.");
+  const variety=data.gallery_sources;
+  q("status").textContent=data.coverage.verified_gallery_types+" of "+data.coverage.requested_types+" cue types have a verified example. "+
+    (variety?.cue_types?"The default examples use "+variety.distinct_source_intervals+" distinct source intervals from "+variety.source_trajectories+" trajectories. ":"")+
+    (data.withheld_examples.length?"A separate example shows occlusion.":"The occlusion example awaits footage.");
   const keys=[...Object.keys(data.gallery),"withheld-point-ring"];q("cues").replaceChildren();
   for(const key of keys){const b=document.createElement("button");b.textContent=label(key);b.disabled=!exemplars(key).length;b.setAttribute("aria-pressed",String(chosenCue===key));b.onclick=()=>selectCue(key);q("cues").append(b)}
   const gaps=q("gaps");gaps.replaceChildren();for(const key of keys.filter(k=>!exemplars(k).length)){
@@ -67,6 +70,14 @@ function physical(e){
  const h=e.both_hand_meshes===true?"Both hand meshes rendered.":e.both_hand_meshes===false?"The renderer did not record both hand meshes.":"Hand-mesh inclusion is unknown.";
  q("physical-status").textContent=status+". "+h+(failures.length?" Checks that failed include "+failures.join(", ")+".":"");
  const panel=q("warning-list");panel.replaceChildren();
+ if(e.source_physical_status==="failed"&&e.physical_status!=="failed"){
+  const p=document.createElement("p");p.textContent="The source trajectory has a physical warning. No recorded warning interval overlaps this example.";panel.append(p);
+ }
+ if(e.untimed_source_warnings?.length){
+  const details=document.createElement("details"),summary=document.createElement("summary");summary.textContent="Source warnings with unknown timing ("+e.untimed_source_warnings.length+")";details.append(summary);
+  for(const w of e.untimed_source_warnings){const p=document.createElement("p");p.textContent=[w.check,w.hand,w.part,w.reason].filter(Boolean).join(" · ");details.append(p)}
+  panel.append(details);
+ }
  for(const w of e.overlapping_warnings||[]){
   const head=document.createElement("div"),desc=document.createElement("details"),sum=document.createElement("summary");
   sum.textContent=[w.check,w.hand,w.part,w.reason].filter(Boolean).join(" · ");
