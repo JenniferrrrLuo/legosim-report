@@ -2,6 +2,7 @@
 <style>:root{font:16px/1.5 Inter,system-ui,sans-serif;color:#173437;background:#f2f6f5}*{box-sizing:border-box}body{margin:0}header{background:#133d3e;color:#fff;padding:1.8rem max(4vw,1rem)}header a{color:#b7efe2}main{width:min(1440px,100%);margin:auto;padding:1.2rem max(3vw,1rem)}h1{font-size:clamp(2rem,5vw,3.4rem);letter-spacing:-.045em;margin:.5rem 0}h2,h3{margin:.15rem 0 .65rem}a{color:#075968}button,select{font:inherit;padding:.3rem .45rem}button{cursor:pointer}label{margin-right:1rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:1rem}.panel{background:white;border:1px solid #d3dfdc;border-radius:.6rem;padding:1.2rem;margin-bottom:1rem}video{width:100%;background:#183436}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.83rem}#cues{display:flex;gap:.4rem;flex-wrap:wrap}#cues button{border:1px solid #94aaa7;background:#edf5f2;color:#164540;border-radius:4px}#cues button[aria-pressed=true]{background:#144e48;color:white}#cues button:disabled{background:#f6f6f5;color:#646b6a;cursor:default}#where{overflow-wrap:anywhere}.note{color:#486465}.output{background:#f1f5f4;padding:.6rem 1rem}#transport{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}</style></head>
 <body><header><a href="report.html#gallery">LegoSim Benchmark</a><h1>Visual guidance gallery</h1></header><main><section class="panel"><h2>Cues</h2><p id="status" role="status">Checking benchmark editions.</p><div id="cues"></div></section>
 <section id="inspect" class="panel" hidden><h2 id="heading">Example</h2><p id="where" class="note"></p><p id="reason"></p><label>Example <select id="case"></select></label><div class="grid"><div><h3>Raw frame</h3><video id="raw" muted preload="metadata" playsinline></video></div><div><h3>Guided frame</h3><video id="guided" muted preload="metadata" controls playsinline></video></div></div><div id="transport"><button id="prev" type="button">Previous frame</button><button id="next" type="button">Next frame</button><span id="clock"></span></div><h3>Expected model output</h3><div id="state"></div><div class="grid"><div class="output"><h3>Command</h3><pre id="command"></pre></div><div class="output"><h3>Visible overlay</h3><pre id="geometry"></pre></div></div><p id="links"></p></section>
+<section class="panel" id="outcomes-panel" hidden><h2>Timing in this replay</h2><p id="outcome"></p><p><a id="timing-download" download>Download the recorded decision outcomes</a></p></section>
 <section class="panel" id="physical-panel" hidden><h2>Physical checks</h2><p id="physical-status"></p><div id="warning-list"></div></section>
 <section class="panel"><details><summary>Why an example is still missing</summary><p>Counts describe inspected source frames in each camera. The two views can inspect the same physical action.</p><ul id="gaps"></ul></details></section>
 <section class="panel"><h2>Evaluation</h2><p>Each example uses a benchmark recording. The two players share the exposure clock. A clear command and a selected cue that the renderer withholds have separate entries. The frame panel identifies authored demonstrations and decisions that the current-state policy made. <a href="model_interface.html">Model interface and scoring</a> · <a download>Download expected outputs</a></p></section></main>
@@ -10,6 +11,7 @@
 const q=id=>document.getElementById(id);
 let indexData=null, selected=null, chosenCue=null, editions=[], rows=new Map(), currentFrame=null, generation=0, requested=null;
 const raw=q("raw"),guided=q("guided");
+const timings=new Map();
 function label(cue){return cue==="withheld-point-ring"?"Point-ring withheld":cue}
 function exemplars(cue){return cue==="withheld-point-ring"?indexData.withheld_examples:(indexData.gallery[cue]||[])}
 function safe(name){return new URL(name,document.baseURI).href}
@@ -24,10 +26,11 @@ function updateIndex(data){
     const details=audit?Object.entries(audit.observations).sort((a,b)=>b[1]-a[1]).map(([why,n])=>why+" ("+n+")").join(", "):"";
     li.textContent=label(key)+" · "+(details||"No eligible view has supplied a verified example.");gaps.append(li);
   }
-  if(previous&&editions.some(e=>e.edition_id===previous)){selected=editions.find(e=>e.edition_id===previous);fillCases(exemplars(chosenCue),previous);physical(selected);return}
+  if(previous&&exemplars(chosenCue).some(s=>s.edition_id===previous)){selected=editions.find(e=>e.edition_id===previous);fillCases(exemplars(chosenCue),previous);physical(selected);loadTiming(selected);return}
   const hash=new URLSearchParams(location.hash.slice(1));const desired=hash.get("cue");
   const first=keys.find(c=>c===desired&&exemplars(c).length)||keys.find(c=>exemplars(c).length);
   if(first)selectCue(first,hash.get("edition"),hash.get("frame"));
+  else {selected=null;for(const id of ["inspect","outcomes-panel","physical-panel"])q(id).hidden=true;}
 }
 function fillCases(samples,editionId){
  const sel=q("case");sel.replaceChildren();
@@ -45,7 +48,7 @@ function selectEdition(id,frame){
  const e=editions.find(x=>x.edition_id===id);if(!e)return;
  if(frame==null&&selected?.run_id===e.run_id&&Number.isInteger(currentFrame)&&currentFrame>=e.source_start&&currentFrame<e.source_end)frame=currentFrame;
  generation++;guided.pause();selected=e;currentFrame=null;
- q("inspect").hidden=false;q("heading").textContent=label(chosenCue);q("reason").textContent=e.example.reason;physical(e);
+ q("inspect").hidden=false;q("heading").textContent=label(chosenCue);q("reason").textContent=e.example.reason;physical(e);loadTiming(e);
  q("where").textContent=e.run_id+" · "+e.camera_view+" · source frames ["+e.source_start+", "+e.source_end+")";
  q("command").textContent=q("geometry").textContent="Loading frame labels…";q("state").textContent="";
  const at=frame===null||frame===undefined?e.example.frame:Math.max(e.source_start,Math.min(e.source_end-1,+frame||e.source_start));
@@ -76,11 +79,35 @@ function display(frame){
  if(!selected)return;
  const e=selected;frame=Math.max(e.source_start,Math.min(e.source_end-1,frame));currentFrame=frame;q("clock").textContent="Source frame "+frame+" · "+(frame/30).toFixed(6)+" s";
  const record=rows.get(e.edition_id)?.[frame-e.source_start];
+ showTiming(e,frame);
  if(record){q("command").textContent=JSON.stringify(record.expected_command,null,2);q("geometry").textContent=JSON.stringify(record.expected_overlay,null,2);q("state").textContent="Decision frame "+record.decision_frame+" · "+record.reference_source+" · "+record.selection_reason}
  const rawAt=(frame-e.raw_source_start)/30;if(raw.readyState>=1&&Math.abs(raw.currentTime-rawAt)>(guided.paused?.012:.075))raw.currentTime=rawAt;
  if(guided.paused||frame%30===0){try{history.replaceState(null,"","#"+new URLSearchParams({cue:chosenCue,edition:e.edition_id,frame:String(frame)}))}catch(_){}}
 }
 window.legoGuidanceFrames=(id,data)=>{rows.set(id,data);if(selected?.edition_id===id)display(currentFrame??selected.source_start)};
+function loadTiming(e){
+ q("outcomes-panel").hidden=!e.decision_outcomes_js;
+ if(!e.decision_outcomes_js)return;
+ q("timing-download").href=e.decision_outcomes;
+ if(!timings.has(e.edition_id))inject(e.decision_outcomes_js);
+ showTiming(e,currentFrame??e.source_start);
+}
+function showTiming(e,frame){
+ if(!e.decision_outcomes_js)return;
+ const r=timings.get(e.edition_id)?.find(o=>o.exposure_interval[0]<=frame&&frame<o.exposure_interval[1]);
+ const elem=q("outcome");if(!r){elem.textContent="Waiting for the recorded outcome.";return}
+ let result="Decision at frame "+r.decision_frame+". ";
+ if(r.outcome==="already correct")result+="The committed graph and tracked state already satisfied the local target.";
+ else if(r.outcome==="verified local target"){
+   if(r.first_attempt_wrong===true)result+="The first attempt was wrong at frame "+r.first_attempt_frame+". ";
+   result+="The local target was verified at frame "+r.verified_correct_frame+", "+r.decision_to_verified_correct_s+" seconds after the decision.";
+   if(r.additional_s_after_wrong_attempt!==null)result+=" Correction took "+r.additional_s_after_wrong_attempt+" additional seconds.";
+   if(!r.verified_frame_in_this_camera_clip)result+=" The source clock places that outcome outside this clip.";
+ }else if(r.outcome==="source ended before verification")result+="The source ended after "+r.followup_s+" seconds with the local target unverified.";
+ else result+=r.outcome+".";
+ elem.textContent=result;
+}
+window.legoCueTiming=(id,data)=>{timings.set(id,data);if(selected?.edition_id===id)showTiming(selected,currentFrame??selected.source_start)};
 function tick(mediaTime){if(selected)display(selected.source_start+Math.floor(mediaTime*30+0.00001))}
 if(guided.requestVideoFrameCallback){const next=(_,meta)=>{tick(meta.mediaTime);guided.requestVideoFrameCallback(next)};guided.requestVideoFrameCallback(next)}
 guided.onseeked=()=>tick(guided.currentTime);guided.ontimeupdate=()=>{if(!guided.requestVideoFrameCallback||guided.paused)tick(guided.currentTime)};
