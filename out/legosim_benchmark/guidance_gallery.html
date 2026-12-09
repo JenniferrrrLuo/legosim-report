@@ -53,9 +53,9 @@ function selectEdition(id,frame){
  q("command").textContent=q("geometry").textContent="Loading frame labels…";q("state").textContent="";
  const at=frame===null||frame===undefined?e.example.frame:Math.max(e.source_start,Math.min(e.source_end-1,+frame||e.source_start));
  try{history.replaceState(null,"","#"+new URLSearchParams({cue:chosenCue,edition:id,frame:String(at)}))}catch(_){}
- requested=at;const local=(at-e.source_start)/30;
- const gen=generation;guided.onloadedmetadata=()=>{if(gen!==generation)return;guided.currentTime=local;display(at)};
- raw.onloadedmetadata=()=>{if(gen!==generation)return;raw.currentTime=(at-e.raw_source_start)/30};
+ requested=at;currentFrame=at;
+ const gen=generation;guided.onloadedmetadata=()=>{if(gen!==generation)return;seekFrame(requested??currentFrame??at)};
+ raw.onloadedmetadata=()=>{if(gen!==generation)return;raw.currentTime=((requested??currentFrame??at)-e.raw_source_start+.5)/30};
  raw.src=safe(e.raw_video);guided.src=safe(e.video);raw.load();guided.load();
  q("links").replaceChildren();
  for(const [name,href] of [["Guided clip",e.video],["Raw source",e.raw_video],["Instruction context",e.instruction_context],["Frame labels",e.labels],["Decision log",e.decisions],["Visibility measurements",e.visibility_qa],["Decoded visibility",e.decoded_visibility],["Evaluator metadata",e.evaluator_only]]){if(!href)continue;let a=document.createElement("a");a.textContent=name;a.href=href;q("links").append(a,document.createTextNode("  "))}
@@ -71,7 +71,7 @@ function physical(e){
   const head=document.createElement("div"),desc=document.createElement("details"),sum=document.createElement("summary");
   sum.textContent=[w.check,w.hand,w.part,w.reason].filter(Boolean).join(" · ");
   const text=document.createElement("pre");text.textContent=JSON.stringify({measurement:w.measurement,limit:w.limit,native:w.native},null,2);
-  if(Number.isInteger(w.start_frame)){const b=document.createElement("button");b.textContent="Seek to frame "+Math.max(e.source_start,w.start_frame);b.onclick=()=>{guided.pause();const n=Math.max(e.source_start,w.start_frame);guided.currentTime=(n-e.source_start)/30;display(n)};head.append(b)}
+  if(Number.isInteger(w.start_frame)){const b=document.createElement("button");b.textContent="Seek to frame "+Math.max(e.source_start,w.start_frame);b.onclick=()=>seekFrame(Math.max(e.source_start,w.start_frame));head.append(b)}
   desc.append(sum,text);if(w.evidence){const a=document.createElement("a");a.href=w.evidence;a.textContent="Native evidence";desc.append(a)}head.append(desc);panel.append(head);
  }
 }
@@ -81,10 +81,10 @@ function display(frame){
  const record=rows.get(e.edition_id)?.[frame-e.source_start];
  showTiming(e,frame);
  if(record){q("command").textContent=JSON.stringify(record.expected_command,null,2);q("geometry").textContent=JSON.stringify(record.expected_overlay,null,2);q("state").textContent="Decision frame "+record.decision_frame+" · "+record.reference_source+" · "+record.selection_reason}
- const rawAt=(frame-e.raw_source_start)/30;if(raw.readyState>=1&&Math.abs(raw.currentTime-rawAt)>(guided.paused?.012:.075))raw.currentTime=rawAt;
+ const rawAt=(frame-e.raw_source_start+(guided.paused?.5:0))/30;if(raw.readyState>=1&&Math.abs(raw.currentTime-rawAt)>(guided.paused?.008:.075))raw.currentTime=rawAt;
  if(guided.paused||frame%30===0){try{history.replaceState(null,"","#"+new URLSearchParams({cue:chosenCue,edition:e.edition_id,frame:String(frame)}))}catch(_){}}
 }
-window.legoGuidanceFrames=(id,data)=>{rows.set(id,data);if(selected?.edition_id===id)display(currentFrame??selected.source_start)};
+window.legoGuidanceFrames=(id,data)=>{rows.set(id,data);if(selected?.edition_id===id)display(requested??currentFrame??selected.source_start)};
 function loadTiming(e){
  q("outcomes-panel").hidden=!e.decision_outcomes_js;
  if(!e.decision_outcomes_js)return;
@@ -108,11 +108,22 @@ function showTiming(e,frame){
  elem.textContent=result;
 }
 window.legoCueTiming=(id,data)=>{timings.set(id,data);if(selected?.edition_id===id)showTiming(selected,currentFrame??selected.source_start)};
-function tick(mediaTime){if(selected)display(selected.source_start+Math.floor(mediaTime*30+0.00001))}
-if(guided.requestVideoFrameCallback){const next=(_,meta)=>{tick(meta.mediaTime);guided.requestVideoFrameCallback(next)};guided.requestVideoFrameCallback(next)}
-guided.onseeked=()=>tick(guided.currentTime);guided.ontimeupdate=()=>{if(!guided.requestVideoFrameCallback||guided.paused)tick(guided.currentTime)};
-guided.onplay=()=>{raw.play().catch(()=>{})};guided.onpause=()=>raw.pause();guided.onended=()=>raw.pause();
-for(const [id,delta] of [["prev",-1],["next",1]])q(id).onclick=()=>{if(!selected)return;guided.pause();const n=Math.max(selected.source_start,Math.min(selected.source_end-1,(currentFrame??selected.source_start)+delta));guided.currentTime=(n-selected.source_start)/30;display(n)};
+function seekFrame(n){
+ if(!selected)return;guided.pause();
+ n=Math.max(selected.source_start,Math.min(selected.source_end-1,n));requested=n;
+ if(guided.readyState>=1)guided.currentTime=(n-selected.source_start+.5)/30;
+ display(n);
+}
+function clockTick(){
+ if(!selected||guided.readyState<1||guided.seeking)return;
+ const n=Math.min(selected.source_end-1,selected.source_start+Math.floor(guided.currentTime*30+1e-5));
+ if(requested!==null&&requested!==n)return;
+ requested=null;display(n);
+}
+if(guided.requestVideoFrameCallback){const next=(_,meta)=>{if(selected&&!guided.paused&&!guided.seeking&&requested===null)display(selected.source_start+Math.round(meta.mediaTime*30));guided.requestVideoFrameCallback(next)};guided.requestVideoFrameCallback(next)}
+guided.onseeked=clockTick;guided.ontimeupdate=()=>{if(!guided.requestVideoFrameCallback||guided.paused)clockTick()};
+guided.onplay=()=>{requested=null;raw.play().catch(()=>{})};guided.onpause=()=>raw.pause();guided.onended=()=>raw.pause();
+for(const [id,delta] of [["prev",-1],["next",1]])q(id).onclick=()=>{if(selected)seekFrame((currentFrame??selected.source_start)+delta)};
 q("case").onchange=e=>selectEdition(e.target.value,null);
 window.legoGuidanceUpdated=updateIndex;function poll(){inject("guidance/index.js?t="+Date.now())}poll();setInterval(poll,5000);
 </script></body></html>
