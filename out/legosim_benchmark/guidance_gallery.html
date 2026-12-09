@@ -55,7 +55,7 @@ function selectEdition(id,frame){
  raw.onloadedmetadata=()=>{if(gen!==generation)return;raw.currentTime=(at-e.raw_source_start)/30};
  raw.src=safe(e.raw_video);guided.src=safe(e.video);raw.load();guided.load();
  q("links").replaceChildren();
- for(const [name,href] of [["Guided clip",e.video],["Raw source",e.raw_video],["Instruction context",e.instruction_context],["Frame labels",e.labels],["Decision log",e.decisions],["Visibility measurements",e.visibility_qa],["Evaluator metadata",e.evaluator_only]]){if(!href)continue;let a=document.createElement("a");a.textContent=name;a.href=href;q("links").append(a,document.createTextNode("  "))}
+ for(const [name,href] of [["Guided clip",e.video],["Raw source",e.raw_video],["Instruction context",e.instruction_context],["Frame labels",e.labels],["Decision log",e.decisions],["Visibility measurements",e.visibility_qa],["Decoded visibility",e.decoded_visibility],["Evaluator metadata",e.evaluator_only]]){if(!href)continue;let a=document.createElement("a");a.textContent=name;a.href=href;q("links").append(a,document.createTextNode("  "))}
  if(!rows.has(id))inject(e.viewer_data);
 }
 function physical(e){
