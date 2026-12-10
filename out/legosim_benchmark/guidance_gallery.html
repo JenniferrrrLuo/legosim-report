@@ -1,161 +1,241 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Visual guidance gallery | LegoSim Benchmark</title>
-<style>:root{font:16px/1.5 Inter,system-ui,sans-serif;color:#173437;background:#f2f6f5}*{box-sizing:border-box}body{margin:0}header{background:#133d3e;color:#fff;padding:1.8rem max(4vw,1rem)}header a{color:#b7efe2}main{width:min(1440px,100%);margin:auto;padding:1.2rem max(3vw,1rem)}h1{font-size:clamp(2rem,5vw,3.4rem);letter-spacing:-.045em;margin:.5rem 0}h2,h3{margin:.15rem 0 .65rem}a{color:#075968}button,select{font:inherit;padding:.3rem .45rem}button{cursor:pointer}label{margin-right:1rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:1rem}.panel{background:white;border:1px solid #d3dfdc;border-radius:.6rem;padding:1.2rem;margin-bottom:1rem}video{width:100%;background:#183436}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.83rem}#cues{display:flex;gap:.4rem;flex-wrap:wrap}#cues button{border:1px solid #94aaa7;background:#edf5f2;color:#164540;border-radius:4px}#cues button[aria-pressed=true]{background:#144e48;color:white}#cues button:disabled{background:#f6f6f5;color:#646b6a;cursor:default}#where{overflow-wrap:anywhere}.note{color:#486465}.output{background:#f1f5f4;padding:.6rem 1rem}#transport{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}</style></head>
-<body><header><a href="report.html#gallery">LegoSim Benchmark</a><h1>Visual guidance gallery</h1></header><main><section class="panel"><h2>Cues</h2><p id="status" role="status">Checking benchmark editions.</p><div id="cues"></div></section>
-<section id="inspect" class="panel" hidden><h2 id="heading">Example</h2><p id="where" class="note"></p><p id="reason"></p><label>Example <select id="case"></select></label><div class="grid"><div><h3>Raw video</h3><video id="raw" muted preload="metadata" playsinline></video></div><div><h3>Guided video</h3><video id="guided" muted preload="metadata" controls playsinline></video></div></div><div id="transport"><button id="playStart" type="button">Play from start</button><button id="focus" type="button">Jump to example</button><button id="visible" type="button">Play longest visible interval</button><button id="prev" type="button">Previous frame</button><button id="next" type="button">Next frame</button><span id="clock"></span></div><h3>Expected model output</h3><div id="state"></div><div class="grid"><div class="output"><h3>Command</h3><pre id="command"></pre></div><div class="output"><h3>Visible overlay</h3><pre id="geometry"></pre></div></div><p id="links"></p></section>
-<section class="panel" id="outcomes-panel" hidden><h2>Timing in this replay</h2><p id="outcome"></p><p><a id="timing-download" download>Download the recorded decision outcomes</a></p></section>
-<section class="panel" id="physical-panel" hidden><h2>Physical checks</h2><p id="physical-status"></p><div id="warning-list"></div></section>
-<section class="panel"><details><summary>Why an example is still missing</summary><p>Counts describe inspected source frames in each camera. The two views can inspect the same physical action.</p><ul id="gaps"></ul></details></section>
-<section class="panel"><h2>Evaluation</h2><p>Each example uses a benchmark recording. The two players share the exposure clock. A clear command and a selected cue that the renderer withholds have separate entries. The frame panel identifies authored demonstrations and decisions that the current-state policy made. <a href="model_interface.html">Model interface and scoring</a> · <a download>Download expected outputs</a></p></section></main>
-<script src="data:text/javascript;base64,InVzZSBzdHJpY3QiOwooKCkgPT4gewogIGNvbnN0IGN1cnJlbnQgPSBuZXcgVVJMKGRvY3VtZW50LmJhc2VVUkkpOwogIGNvbnN0IHdpbmRvd3NGaWxlID0gY3VycmVudC5wcm90b2NvbCA9PT0gImZpbGU6IiAmJgogICAgKC9eXC9bQS1aYS16XTpcLy8udGVzdChjdXJyZW50LnBhdGhuYW1lKSB8fCAoY3VycmVudC5ob3N0ICYmIC9XaW4vLnRlc3QobmF2aWdhdG9yLnBsYXRmb3JtKSkpOwogIGNvbnN0IG1hcHBpbmdzID0gbmV3IE1hcCgpOwogIHdpbmRvdy5sZWdvQmVuY2htYXJrRmlsZXMgPSB7CiAgICB1cGRhdGUoZW50cmllcykgewogICAgICBpZiAod2luZG93c0ZpbGUgJiYgZW50cmllcykgewogICAgICAgIGZvciAoY29uc3QgW29yaWdpbmFsLCBjb250ZW50XSBvZiBPYmplY3QuZW50cmllcyhlbnRyaWVzKSkgbWFwcGluZ3Muc2V0KG9yaWdpbmFsLCBjb250ZW50KTsKICAgICAgfQogICAgfSwKICAgIHVybChyZWxhdGl2ZSkgewogICAgICBpZiAoIXdpbmRvd3NGaWxlIHx8IHR5cGVvZiByZWxhdGl2ZSAhPT0gInN0cmluZyIpIHJldHVybiByZWxhdGl2ZTsKICAgICAgY29uc3QgY3V0ID0gcmVsYXRpdmUuc2VhcmNoKC9bPyNdLyk7CiAgICAgIGNvbnN0IG5hbWUgPSBjdXQgPT09IC0xID8gcmVsYXRpdmUgOiByZWxhdGl2ZS5zbGljZSgwLCBjdXQpOwogICAgICBjb25zdCBzaG9ydCA9IG1hcHBpbmdzLmdldChuYW1lKTsKICAgICAgaWYgKCFzaG9ydCkgcmV0dXJuIHJlbGF0aXZlOwogICAgICBjb25zdCB1cmwgPSBuZXcgVVJMKG5hbWUsIGN1cnJlbnQpOwogICAgICBjb25zdCBwYXRoID0gdXJsLmhvc3QgPyAiLy8iICsgdXJsLmhvc3QgKyBkZWNvZGVVUklDb21wb25lbnQodXJsLnBhdGhuYW1lKSA6IGRlY29kZVVSSUNvbXBvbmVudCh1cmwucGF0aG5hbWUpLnNsaWNlKDEpOwogICAgICByZXR1cm4gcGF0aC5sZW5ndGggPj0gMjYwID8gc2hvcnQgKyAoY3V0ID09PSAtMSA/ICIiIDogcmVsYXRpdmUuc2xpY2UoY3V0KSkgOiByZWxhdGl2ZTsKICAgIH0KICB9Owp9KSgpOwo="></script><script>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Visual guidance gallery | LegoSim Benchmark</title>
+<style>
+:root{color-scheme:light;font:16px/1.5 Inter,system-ui,sans-serif;color:#17382e;background:#f3f6f3}*{box-sizing:border-box}body{margin:0}header{background:#103b37;color:white;border-bottom:4px solid #83cbb1}header>div,main{max-width:1280px;padding:1.3rem clamp(1rem,4vw,3rem);margin:auto}header a{color:#d6f7e7}h1,h2,h3{line-height:1.15;letter-spacing:-.025em}h1{font-size:clamp(1.9rem,4vw,3.1rem);margin:.5rem 0}h2,h3{margin:.4rem 0 .65rem}nav,.links,.controls,#cues{display:flex;gap:.5rem 1rem;align-items:center;flex-wrap:wrap}a{color:#075844;text-underline-offset:.18em}button,select{font:inherit;border:1px solid #a4bcae;background:white;color:#17392e;border-radius:.35rem;padding:.3rem .55rem;max-width:100%}button{cursor:pointer}button[aria-pressed=true]{background:#14574a;color:#fff}button:disabled{color:#7d8982}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #34977b;outline-offset:2px}.panel{background:white;border:1px solid #cfdbd2;border-radius:.7rem;padding:clamp(.75rem,2vw,1.4rem);margin-bottom:1rem}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.meta{font-size:.9rem;color:#4b6458;overflow-wrap:anywhere}pre{font: .83rem/1.45 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#eff5f1;max-height:19rem;overflow:auto;padding:.8rem}video{width:100%;aspect-ratio:4/3;display:block;background:#102820;border-radius:.3rem}.warn{color:#873e12}[hidden]{display:none!important}details{margin:.6rem 0}p{margin:.35rem 0 .8rem}.controls{margin:.75rem 0}.controls label{color:#3d594a}.warning{margin:.3rem 0}footer{font-size:.9rem}@media(max-width:730px){.grid{grid-template-columns:1fr}}
+</style></head><body><header><div><nav><a href="recordings.html">LegoSim Benchmark</a><a href="model_interface.html">Model interface</a></nav><h1>Visual guidance gallery</h1></div></header>
+<main><section class="panel"><h2>Cues</h2><p id="summary" role="status">Loading the published guidance examples.</p><div id="cues" aria-label="Cue types"></div></section>
+<section class="panel" id="player" hidden><h2 id="heading"></h2><div class="controls"><label>Camera <select id="camera"></select></label><label>Example <select id="example"></select></label></div>
+<p id="source" class="meta"></p><p id="reason"></p>
+<div class="grid"><div><h3>Raw video</h3><video id="raw" muted playsinline preload="metadata"></video></div><div><h3>Guided video</h3><video id="guided" controls muted playsinline preload="metadata"></video></div></div>
+<div class="controls"><button type="button" id="play-start">Play from start</button><button type="button" id="longest" hidden>Play longest visible interval</button><label>Playback speed <select id="speed"><option value="1">1×</option><option value="0.5">0.5×</option><option value="0.25">0.25×</option></select></label><button type="button" id="prev">Previous frame</button><button type="button" id="next">Next frame</button><button type="button" id="focus">Example frame</button><a id="permalink">Link to this frame</a></div>
+<label for="scrub">Source frame</label> <input type="range" id="scrub" step="1" style="width:min(36rem,95%);vertical-align:middle">
+<p id="coverage"></p><p id="frame-state"></p><details id="activity" hidden><summary>Cue intervals</summary><div id="intervals" class="controls"></div></details>
+<h3>Expected model output</h3><p id="clock"></p><p id="decision" class="meta"></p><div class="grid"><div><h3>Executable command</h3><pre id="command"></pre></div><div><h3>Visible overlay</h3><pre id="geometry"></pre></div></div>
+<details><summary>Complete frame record</summary><pre id="full-record"></pre></details>
+<p class="links"><a id="raw-link">Raw source video</a><a id="guided-link">Guided video</a><a id="labels" hidden>Download clip labels</a><a id="context">Instruction context</a></p>
+<h3>Physical checks</h3><p id="physical"></p><div id="warnings"></div>
+<h3>Timing in this replay</h3><p id="timing"></p><details><summary>Decoded visibility at this frame</summary><pre id="proof"></pre><a id="visibility-link" hidden>Download visibility checks for every frame</a></details></section>
+<footer class="panel"><h2>Downloads</h2><p class="links"><a id="archive" hidden>Download gallery frame labels</a><a id="index">Gallery index</a><a href="guidance/expected-frame-v1.schema.json">Frame schema</a><a href="model_interface.html">Model interface and scoring</a></p><p>The example frame identifies the gallery choice. Other frames can show a different instruction decision or visibility state. Each frame record identifies its selected command, visible geometry and reference source. Human cue benefit remains unmeasured in these replays.</p></footer>
+</main><script type="application/json" id="initial">{"url":"guidance_gallery.html","index_url":"guidance/gallery/data/8de2d450058ccbd42be45745ff5df3e8626c893f3fb888b5211a12a2972d128b.json","sha256":"8de2d450058ccbd42be45745ff5df3e8626c893f3fb888b5211a12a2972d128b","cue_types":19,"withheld":true,"examples":154,"label_records":2315,"complete_camera_recordings":62,"generation":111}</script>
+<script>
 "use strict";
-const q=id=>document.getElementById(id);
-let indexData=null, selected=null, chosenCue=null, editions=[], rows=new Map(), currentFrame=null, generation=0, requested=null;
-const raw=q("raw"),guided=q("guided");
-let playUntil=null;
-const timings=new Map();
-function label(cue){return cue==="withheld-point-ring"?"Point-ring withheld":cue}
-function exemplars(cue){return cue==="withheld-point-ring"?indexData.withheld_examples:(indexData.gallery[cue]||[])}
-function fileURL(name){return window.legoBenchmarkFiles?.url(name)??name}
-function safe(name){return new URL(fileURL(name),document.baseURI).href}
-function inject(src){const s=document.createElement("script");s.src=fileURL(src);s.onload=s.onerror=()=>s.remove();document.head.append(s)}
-function updateIndex(data){
-  window.legoBenchmarkFiles?.update(data.portable_files);
-  const previous=selected&&selected.edition_id;indexData=data;editions=data.editions;
-  const variety=data.gallery_sources;
-  q("status").textContent=data.coverage.verified_gallery_types+" of "+data.coverage.requested_types+" cue types have a verified example. "+
-    (variety?.cue_types?"The default examples use "+variety.distinct_source_intervals+" distinct source intervals from "+variety.source_trajectories+" trajectories. ":"")+
-    (data.withheld_examples.length?"A separate example shows occlusion.":"The occlusion example awaits footage.");
-  const keys=[...Object.keys(data.gallery),"withheld-point-ring"];q("cues").replaceChildren();
-  for(const key of keys){const b=document.createElement("button");b.textContent=label(key);b.disabled=!exemplars(key).length;b.setAttribute("aria-pressed",String(chosenCue===key));b.onclick=()=>selectCue(key);q("cues").append(b)}
-  const gaps=q("gaps");gaps.replaceChildren();for(const key of keys.filter(k=>!exemplars(k).length)){
-    const li=document.createElement("li"),audit=data.gallery_audit?.[key];
-    const details=audit?Object.entries(audit.observations).sort((a,b)=>b[1]-a[1]).map(([why,n])=>why+" ("+n+")").join(", "):"";
-    li.textContent=label(key)+" · "+(details||"No eligible view has supplied a verified example.");gaps.append(li);
+(() => {
+  const $=id=>document.getElementById(id), raw=$("raw"), guided=$("guided"), site=new URL("./",location.href);
+  const feed=location.origin==="https://jenniferrrrluo.github.io"&&site.pathname==="/legosim-report/out/legosim_benchmark/"
+    ? new URL("https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/out/legosim_benchmark/"):null;
+  const starts=JSON.parse($("initial").textContent), memory=new Map(), comparisons=new Map(), hashes=new Map(), blobs=new Map();
+  let catalog=null,release=null,base=site,kind=null,row=null,frame=null,drawn=null,sequence=0,polling=false;
+  let requested=new URLSearchParams(location.hash.slice(1)||location.search.slice(1)),previousRequest=null,playOnLoad=false,rangeEnd=null;
+  const title=k=>k==="withheld-point-ring"?"Point-ring withheld":k==="none"?"None (clear view)":k;
+  const cameraName=c=>c==="gaze_centered"?"Gaze-centered":"Expanded head";
+  const address=(name,origin=base)=>new URL(name,origin).href;
+  async function fetchBytes(name,expected,origin){
+    const response=await fetch(address(name,origin),{cache:"no-cache",signal:AbortSignal.timeout(18000)});
+    if(!response.ok)throw Error("HTTP "+response.status);
+    const bytes=await response.arrayBuffer(),digest=await crypto.subtle.digest("SHA-256",bytes);
+    const hex=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,"0")).join("");
+    if(hex!==expected)throw Error("The downloaded bytes do not match their published SHA-256.");
+    return bytes;
   }
-  if(previous&&exemplars(chosenCue).some(s=>s.edition_id===previous)){selected=editions.find(e=>e.edition_id===previous);fillCases(exemplars(chosenCue),previous);physical(selected);loadTiming(selected);return}
-  const replacement=previous&&exemplars(chosenCue).find(s=>s.previous_edition_id===previous);
-  if(replacement){const playing=!guided.paused; selectCue(chosenCue,replacement.edition_id,currentFrame,playing);return}
-  const hash=new URLSearchParams(location.hash.slice(1));const desired=hash.get("cue");
-  const first=keys.find(c=>c===desired&&exemplars(c).length)||["point-ring",...keys].find(c=>exemplars(c).length);
-  if(first)selectCue(first,hash.get("edition"),hash.get("frame"));
-  else {selected=null;for(const id of ["inspect","outcomes-panel","physical-panel"])q(id).hidden=true;}
-}
-function fillCases(samples,editionId){
- const sel=q("case");sel.replaceChildren();
- for(const sample of samples){const opt=document.createElement("option");opt.value=sample.edition_id;opt.textContent=sample.run_id+" · "+sample.camera_view+" · frame "+sample.frame;sel.append(opt)}
- sel.value=samples.some(s=>s.edition_id===editionId)?editionId:samples[0].edition_id;
- return sel.value;
-}
-function selectCue(cue,editionId,frame,resume=false){
- chosenCue=cue;const samples=exemplars(cue);if(!samples.length)return;
- const mapped=samples.find(s=>s.previous_edition_id===editionId);
- const id=fillCases(samples,mapped?.edition_id||editionId);
- for(const b of q("cues").children)b.setAttribute("aria-pressed",String(b.textContent===label(cue)));
- selectEdition(id,frame,resume);
-}
-function selectEdition(id,frame,resume=false){
- const e=editions.find(x=>x.edition_id===id);if(!e)return;
- if(frame==null&&selected?.source_execution===e.source_execution&&Number.isInteger(currentFrame)&&currentFrame>=e.source_start&&currentFrame<e.source_end)frame=currentFrame;
- generation++;playUntil=null;guided.pause();selected=e;currentFrame=null;
- q("inspect").hidden=false;q("heading").textContent=label(chosenCue);q("reason").textContent=e.example.reason;physical(e);loadTiming(e);
- q("where").textContent=e.run_id+" · "+e.camera_view+" · source frames ["+e.source_start+", "+e.source_end+")";
- q("command").textContent=q("geometry").textContent="Loading frame labels…";q("state").textContent="";
- const span=e.example.longest_visible_interval;
- q("visible").disabled=!span;
- if(e.example.full_duration)q("where").textContent+=" · Full camera recording · "+e.example.active_frames+" of "+e.records+" frames show a cue";
- const at=frame===null||frame===undefined?(e.example.full_duration?e.source_start:e.example.frame):Math.max(e.source_start,Math.min(e.source_end-1,+frame||e.source_start));
- try{history.replaceState(null,"","#"+new URLSearchParams({cue:chosenCue,edition:id,frame:String(at)}))}catch(_){}
- requested=at;currentFrame=at;
- const gen=generation;guided.onloadedmetadata=()=>{if(gen!==generation)return;seekFrame(requested??currentFrame??at);if(resume)guided.play().catch(()=>{})};
- raw.onloadedmetadata=()=>{if(gen!==generation)return;raw.currentTime=((requested??currentFrame??at)-e.raw_source_start+.5)/30};
- raw.src=safe(e.raw_video);guided.src=safe(e.video);raw.load();guided.load();
- q("links").replaceChildren();
- for(const [name,href] of [["Guided clip",e.video],["Raw source",e.raw_video],["Instruction context",e.instruction_context],["Frame labels",e.labels],["Decision log",e.decisions],["Visibility measurements",e.visibility_qa],["Decoded visibility",e.decoded_visibility],["Evaluator metadata",e.evaluator_only]]){if(!href)continue;let a=document.createElement("a");a.textContent=name;a.href=fileURL(href);q("links").append(a,document.createTextNode("  "))}
- if(!rows.has(id))inject(e.viewer_data);
-}
-function physical(e){
- q("physical-panel").hidden=false;const failures=Object.entries(e.physical_checks||{}).filter(([,s])=>s==="failed").map(([name])=>name);
- const status=failures.length||(e.overlapping_warnings||[]).length||e.physical_status==="failed"?"Playable with physical warnings":(e.physical_status==="passed"?"Physically validated":"Physical validation "+(e.physical_status||"unevaluated"));
- const h=e.both_hand_meshes===true?"Both hand meshes rendered.":e.both_hand_meshes===false?"The renderer did not record both hand meshes.":"Hand-mesh inclusion is unknown.";
- q("physical-status").textContent=status+". "+h+(failures.length?" Checks that failed include "+failures.join(", ")+".":"");
- const panel=q("warning-list");panel.replaceChildren();
- if(e.source_physical_status==="failed"&&e.physical_status!=="failed"){
-  const p=document.createElement("p");p.textContent="The source trajectory has a physical warning. No recorded warning interval overlaps this example.";panel.append(p);
- }
- if(e.untimed_source_warnings?.length){
-  const details=document.createElement("details"),summary=document.createElement("summary");summary.textContent="Source warnings with unknown timing ("+e.untimed_source_warnings.length+")";details.append(summary);
-  for(const w of e.untimed_source_warnings){const p=document.createElement("p");p.textContent=[w.check,w.hand,w.part,w.reason].filter(Boolean).join(" · ");details.append(p)}
-  panel.append(details);
- }
- for(const w of e.overlapping_warnings||[]){
-  const head=document.createElement("div"),desc=document.createElement("details"),sum=document.createElement("summary");
-  sum.textContent=[w.check,w.hand,w.part,w.reason].filter(Boolean).join(" · ");
-  const text=document.createElement("pre");text.textContent=JSON.stringify({measurement:w.measurement,limit:w.limit,native:w.native},null,2);
-  if(Number.isInteger(w.start_frame)){const b=document.createElement("button");b.textContent="Seek to frame "+Math.max(e.source_start,w.start_frame);b.onclick=()=>seekFrame(Math.max(e.source_start,w.start_frame));head.append(b)}
-  desc.append(sum,text);if(w.evidence){const a=document.createElement("a");a.href=fileURL(w.evidence);a.textContent="Native evidence";desc.append(a)}head.append(desc);panel.append(head);
- }
-}
-function display(frame){
- if(playUntil!==null&&frame>=playUntil&&!guided.paused){const stop=playUntil-1;playUntil=null;seekFrame(stop);return}
- if(!selected)return;
- const e=selected;frame=Math.max(e.source_start,Math.min(e.source_end-1,frame));currentFrame=frame;q("clock").textContent="Source frame "+frame+" · "+(frame/30).toFixed(6)+" s";
- const record=rows.get(e.edition_id)?.[frame-e.source_start];
- showTiming(e,frame);
- if(record){q("command").textContent=JSON.stringify(record.expected_command,null,2);q("geometry").textContent=JSON.stringify(record.expected_overlay,null,2);q("state").textContent="Decision frame "+record.decision_frame+" · "+record.reference_source+" · "+record.selection_reason}
- const rawAt=(frame-e.raw_source_start+(guided.paused?.5:0))/30;if(raw.readyState>=1&&Math.abs(raw.currentTime-rawAt)>(guided.paused?.008:.075))raw.currentTime=rawAt;
- if(guided.paused||frame%30===0){try{history.replaceState(null,"","#"+new URLSearchParams({cue:chosenCue,edition:e.edition_id,frame:String(frame)}))}catch(_){}}
-}
-window.legoGuidanceFrames=(id,data)=>{rows.set(id,data);if(selected?.edition_id===id)display(requested??currentFrame??selected.source_start)};
-function loadTiming(e){
- q("outcomes-panel").hidden=!e.decision_outcomes_js;
- if(!e.decision_outcomes_js)return;
- q("timing-download").href=fileURL(e.decision_outcomes);
- if(!timings.has(e.edition_id))inject(e.decision_outcomes_js);
- showTiming(e,currentFrame??e.source_start);
-}
-function showTiming(e,frame){
- if(!e.decision_outcomes_js)return;
- const r=timings.get(e.edition_id)?.find(o=>o.exposure_interval[0]<=frame&&frame<o.exposure_interval[1]);
- const elem=q("outcome");if(!r){elem.textContent="Waiting for the recorded outcome.";return}
- let result="Decision at frame "+r.decision_frame+". ";
- if(r.outcome==="already correct")result+="The committed graph and tracked state already satisfied the local target.";
- else if(r.outcome==="verified local target"){
-   if(r.first_attempt_wrong===true)result+="The first attempt was wrong at frame "+r.first_attempt_frame+". ";
-   result+="The local target was verified at frame "+r.verified_correct_frame+", "+r.decision_to_verified_correct_s+" seconds after the decision.";
-   if(r.additional_s_after_wrong_attempt!==null)result+=" Correction took "+r.additional_s_after_wrong_attempt+" additional seconds.";
-   if(!r.verified_frame_in_this_camera_clip)result+=" The source clock places that outcome outside this clip.";
- }else if(r.outcome==="source ended before verification")result+="The source ended after "+r.followup_s+" seconds with the local target unverified.";
- else result+=r.outcome+".";
- const rec=r.scenario_recovery;
- if(rec?.verified_restoration&&rec.repair_verified){const end=rec.verified_restoration;
-   result+=" The scenario evaluator verified restoration of the target and earlier work at "+(end.boundary_kind==="end_exclusive"?"the end boundary ":"frame ")+end.frame_index+".";
-   if(r.restoration_exposure_in_this_camera_clip===false)result+=" That exposure falls outside this camera clip.";
- }
- elem.textContent=result;
- if(rec?.source_evidence){const link=document.createElement("a");link.href=fileURL(rec.source_evidence);link.textContent="Source scenario evidence";elem.append(" ",link);}
- if(rec?.matched_actor_evidence){const link=document.createElement("a");link.href=fileURL(rec.matched_actor_evidence);link.textContent="Evidence from this camera source";elem.append(" · ",link);}
-}
-window.legoCueTiming=(id,data)=>{timings.set(id,data);if(selected?.edition_id===id)showTiming(selected,currentFrame??selected.source_start)};
-function seekFrame(n){
- if(!selected)return;playUntil=null;guided.pause();
- n=Math.max(selected.source_start,Math.min(selected.source_end-1,n));requested=n;
- if(guided.readyState>=1)guided.currentTime=(n-selected.source_start+.5)/30;
- display(n);
-}
-function clockTick(){
- if(!selected||guided.readyState<1||guided.seeking)return;
- const n=Math.min(selected.source_end-1,selected.source_start+Math.floor(guided.currentTime*30+1e-5));
- if(requested!==null&&requested!==n)return;
- requested=null;display(n);
-}
-if(guided.requestVideoFrameCallback){const next=(_,meta)=>{if(selected&&!guided.paused&&!guided.seeking&&requested===null)display(selected.source_start+Math.round(meta.mediaTime*30));guided.requestVideoFrameCallback(next)};guided.requestVideoFrameCallback(next)}
-for(const event of ["pointerdown","keydown"])guided.addEventListener(event,()=>{requested=null},true);
-guided.onseeked=clockTick;guided.ontimeupdate=()=>{if(!guided.requestVideoFrameCallback||guided.paused)clockTick()};
-guided.onplay=()=>{requested=null;raw.play().catch(()=>{})};guided.onpause=()=>raw.pause();guided.onended=()=>raw.pause();
-for(const [id,delta] of [["prev",-1],["next",1]])q(id).onclick=()=>{if(selected)seekFrame((currentFrame??selected.source_start)+delta)};
-q("playStart").onclick=()=>{if(selected){seekFrame(selected.source_start);guided.play().catch(()=>{})}};
-q("focus").onclick=()=>{if(selected)seekFrame(selected.example.frame)};
-q("visible").onclick=()=>{const span=selected?.example.longest_visible_interval;if(span){seekFrame(span[0]);playUntil=span[1];guided.play().catch(()=>{})}};
-q("case").onchange=e=>selectEdition(e.target.value,null);
-window.legoGuidanceUpdated=updateIndex;function poll(){inject("guidance/index.js?t="+Date.now())}poll();setInterval(poll,5000);
+  async function verified(name,sha,origin=base){
+    const key=name+"|"+sha;
+    if(hashes.has(key))return hashes.get(key);
+    const job=(async()=>{let last;for(const item of new Set([origin,site,feed].filter(Boolean))){
+      try{return await fetchBytes(name,sha,item)}catch(err){last=err}
+    }throw last})();
+    hashes.set(key,job);
+    try{return await job}catch(error){hashes.delete(key);throw error}
+  }
+  function download(id,name,hash,filename){
+    const anchor=$(id);anchor.hidden=false;anchor.href=address(name);anchor.download=filename;
+    anchor.onclick=async event=>{
+      event.preventDefault();const requestedLink=anchor.href;
+      try{
+        let href=blobs.get(hash);
+        if(!href){const bytes=await verified(name,hash);href=URL.createObjectURL(new Blob([bytes]));blobs.set(hash,href)}
+        const link=document.createElement("a");link.href=href;link.download=filename;document.body.append(link);link.click();link.remove();
+      }catch(error){if(anchor.href===requestedLink)$("summary").textContent="The download could not be verified. "+error.message}
+    };
+  }
+  function items(){return (catalog.groups[kind]||[]).map(id=>catalog.examples[id])}
+  function selectOptions(el,options,value){el.replaceChildren();for(const [id,label] of options){el.add(new Option(label,id))}el.value=value}
+  function controls(){
+    const all=items(), cameras=[...new Set(all.map(e=>e.camera_view))];selectOptions($("camera"),cameras.map(c=>[c,cameraName(c)]),row.camera_view);
+    const choices=all.filter(e=>e.camera_view===row.camera_view);
+    selectOptions($("example"),choices.map(e=>[e.id,"Set "+e.set+" · "+(e.selector||e.source_kind).replaceAll("_"," ")+" · frame "+e.focus]),row.id);
+    for(const b of $("cues").children)b.setAttribute("aria-pressed",String(b.dataset.cue===kind));
+  }
+  function physical(){
+    const names=Object.entries(row.physical_checks||{}).filter(([,v])=>v==="failed").map(([k])=>k);
+    const hasWarning=row.physical_status==="failed"||row.warnings.length||row.untimed_warnings.length;
+    $("physical").className=hasWarning?"warn":"";
+    const hands=row.both_hand_meshes===true?"Both hand meshes rendered.":row.both_hand_meshes===false?"The renderer reported fewer than two hand meshes.":"Hand mesh inclusion is unknown.";
+    const status=hasWarning?"Playable with physical warnings":row.physical_status==="passed"?"Physically validated":"Physical checks "+(row.physical_status||"unevaluated");
+    $("physical").textContent=status+". "+hands+(names.length?" Failed checks include "+names.join(", ")+".":"");
+    if(row.source_physical_status==="failed"&&!hasWarning)$("physical").textContent+=" The source trajectory has warnings outside this clip.";
+    $("warnings").replaceChildren();
+    for(const w of [...row.warnings,...row.untimed_warnings]){
+      const details=document.createElement("details"), summary=document.createElement("summary"), p=document.createElement("pre");
+      summary.textContent=[w.check,w.hand,w.part,w.reason].filter(Boolean).join(" · ")+(Number.isInteger(w.start_frame)?" · ["+w.start_frame+", "+w.end_frame+")":" · timing unknown");
+      p.textContent=JSON.stringify({measurement:w.measurement??null,limit:w.limit??null},null,2);details.append(summary,p);
+      if(Number.isInteger(w.start_frame)){const button=document.createElement("button");const target=Math.max(row.source_start,w.start_frame);button.textContent="Seek to frame "+target;button.onclick=()=>seek(target);details.append(button)}
+      $("warnings").append(details);
+    }
+  }
+  function frameLink(n){const url=new URL(location.href);url.hash=new URLSearchParams({cue:kind,example:row.id,frame:n}).toString();return url}
+  function timeRange(a,b){return "["+a+", "+b+")";}
+  function coverage(e){
+    const size=e.source_end-e.source_start,full=e.source_start===e.raw_start&&e.source_end===e.raw_end,v=e.visibility,span=e.longest_visible_interval;
+    $("scrub").min=e.source_start;$("scrub").max=e.source_end-1;
+    $("coverage").textContent=(full?"This guided video covers all ":"This guided excerpt covers ")+size+(full?" recorded camera frames":" of "+(e.raw_end-e.raw_start)+" recorded camera frames")+" ("+(size/30).toFixed(2)+" s).";
+    if(v)$("coverage").textContent+=" The renderer displayed a cue on "+v.visible+" frames, withheld a selected cue on "+v.withheld+", and selected none on "+v.clear+".";
+    if(span)$("coverage").textContent+=" Longest uninterrupted display of "+(kind==="withheld-point-ring"?"point-ring":kind)+" spans "+(span[1]-span[0])+" frames "+timeRange(...span)+".";
+    $("longest").hidden=!span;$("activity").hidden=!e.activity?.length;$("intervals").replaceChildren();
+    for(const segment of e.activity||[]){
+      const b=document.createElement("button");b.type="button";b.textContent=timeRange(segment.start_frame,segment.end_frame)+" · "+segment.cue+" · "+segment.state;
+      b.onclick=()=>seek(segment.start_frame);$("intervals").append(b);
+    }
+  }
+  function draw(n){
+    if(!row)return;
+    frame=Math.max(row.source_start,Math.min(row.source_end-1,n));
+    const target=(frame-row.raw_start+(guided.paused?.5:0))/30;
+    if(raw.readyState>0&&Math.abs(raw.currentTime-target)>(guided.paused?.006:.065))raw.currentTime=target;
+    if(drawn===frame)return;drawn=frame;
+    $("scrub").value=frame;$("clock").textContent="Source frame "+frame+" · "+(frame/30).toFixed(6)+" s · "+cameraName(row.camera_view)+" · 640 × 480";
+    const url=frameLink(frame);$("permalink").href=url;if(guided.paused||frame%30===0)history.replaceState(null,"",url);
+    const labels=memory.get(row.labels_sha256),r=labels?.[frame-row.source_start];
+    if(r){$("full-record").textContent=JSON.stringify(r,null,2);$("command").textContent=JSON.stringify(r.expected_command,null,2);$("geometry").textContent=JSON.stringify(r.expected_overlay,null,2);
+      $("decision").textContent="Decision frame "+r.decision_frame+" · "+r.reference_source+". "+r.selection_reason;
+      const cue=r.expected_command.cue,overlay=r.expected_overlay;
+      $("frame-state").textContent=overlay.active?cue+" is visible at frame "+frame+".":cue==="none"?"No cue was selected at frame "+frame+".":cue+" is withheld at frame "+frame+". "+(overlay.withholding_reason||"");
+    }
+    const evidence=comparisons.get(row.visibility_sha256)?.[frame-row.source_start]||(frame===row.focus?row.focus_check:null);
+    $("proof").textContent=evidence?JSON.stringify(evidence,null,2):"A decoded comparison for this frame has not been published.";
+    const t=row.timing.find(t=>t.exposure_interval[0]<=frame&&frame<t.exposure_interval[1]);
+    $("timing").textContent=t?(t.outcome+(t.decision_to_verified_correct_s==null?
+      ". Observed for "+t.followup_s+" s.":". Verified at frame "+t.verified_correct_frame+", "+t.decision_to_verified_correct_s+" s after the decision.")+
+      (t.first_attempt_wrong===true?" The first attempt was wrong at frame "+t.first_attempt_frame+".":"")):"This frame has no recorded decision outcome.";
+  }
+  function seek(n){if(!row)return;playOnLoad=false;rangeEnd=null;guided.pause();frame=Math.max(row.source_start,Math.min(row.source_end-1,n));
+    previousRequest=frame;if(guided.readyState>0)guided.currentTime=(frame-row.source_start+.5)/30;draw(frame)}
+  function playFrom(n,stop=null){
+    seek(n);rangeEnd=stop;
+    if(guided.readyState===0){playOnLoad=true;return}
+    guided.play().catch(error=>{if(error.name!=="AbortError")$("frame-state").textContent="Playback could not start. "+error.message});
+  }
+  async function loadProof(e){
+    $("visibility-link").hidden=true;
+    if(!e.visibility_url||!e.visibility_sha256)return;
+    try{
+      if(!comparisons.has(e.visibility_sha256)){
+        const data=JSON.parse(new TextDecoder().decode(await verified(e.visibility_url,e.visibility_sha256)));
+        if(data.length!==e.label_count||data.some((r,i)=>r.source_frame!==e.source_start+i))throw Error("The comparison clock differs from the video.");
+        comparisons.set(e.visibility_sha256,data);
+      }
+      if(row.visibility_sha256!==e.visibility_sha256)return;
+      download("visibility-link",e.visibility_url,e.visibility_sha256,e.id+"-visibility.json");drawn=null;draw(frame);
+    }catch(error){if(row.visibility_sha256===e.visibility_sha256)$("proof").textContent="The decoded comparison could not be verified. "+error.message}
+  }
+  async function loadLabels(e){
+    const token=++sequence;$("labels").hidden=true;$("full-record").textContent="";$("command").textContent=$("geometry").textContent="Loading verified frame labels."; $("decision").textContent="";$("frame-state").textContent="";
+    try{
+      if(!memory.has(e.labels_sha256)){
+        const body=await verified(e.labels_url,e.labels_sha256);
+        const rows=new TextDecoder().decode(body).trimEnd().split("\n").map(JSON.parse);
+        if(rows.length!==e.label_count||rows.some((r,i)=>r.frame_index!==e.source_start+i||r.run_id!==e.run_id||r.camera_view!==e.camera_view||r.guidance_variant!==e.guidance_variant))
+          throw Error("The labels do not match the selected source clock.");
+        memory.set(e.labels_sha256,rows);
+      }
+      if(token!==sequence||row.id!==e.id)return;
+      download("labels",e.labels_url,e.labels_sha256,e.id+".jsonl");drawn=null;draw(frame);
+    }catch(error){if(token===sequence)$("command").textContent=$("geometry").textContent="Frame labels could not be verified. "+error.message}
+  }
+  function describe(e){
+    $("heading").textContent=title(kind);$("reason").textContent="Example frame "+e.focus+". "+e.reason;physical();coverage(e);
+    $("source").textContent="Set "+e.set+" · "+cameraName(e.camera_view)+" · source frames ["+e.source_start+", "+e.source_end+") · split "+e.split+" · "+e.run_id;
+    if(catalog.batches?.[e.batch]?.profile)$("source").textContent+=" · "+catalog.batches[e.batch].profile;
+    if(e.raw_start!==e.source_start||e.raw_end!==e.source_end)$("source").textContent+=" · raw source frames ["+e.raw_start+", "+e.raw_end+")";
+    $("raw-link").href=address(e.raw_url);$("guided-link").href=address(e.guided_url);$("context").href=address(e.instruction_url);
+  }
+  function select(e,at,resume=false){
+    if(!e)return;row=e;$("player").hidden=false;controls();describe(e);
+    guided.pause();raw.pause();rangeEnd=null;drawn=null;frame=Math.max(e.source_start,Math.min(e.source_end-1,Number.isInteger(at)?at:e.focus));previousRequest=frame;playOnLoad=resume;
+    raw.src=address(e.raw_url);guided.src=address(e.guided_url);raw.load();guided.load();speed();draw(frame);loadLabels(e);loadProof(e);
+  }
+  function choose(cue,id,at){const options=catalog.groups[cue];if(!options?.length)return;kind=cue;select(catalog.examples[options.includes(id)?id:options[0]],at)}
+  function paint(rev,data,origin){
+    const previous=row;release=rev;catalog=data;base=origin;
+    $("summary").textContent=(Object.keys(data.groups).filter(k=>k!=="withheld-point-ring"&&data.groups[k].length).length)+
+      " cue types have a verified example. "+Object.keys(data.examples).length+" camera clips are available. The default examples use "+
+      data.default_sources.intervals+" source intervals across "+data.default_sources.trajectories+" trajectories. "+
+      Object.values(data.examples).filter(e=>e.source_start===e.raw_start&&e.source_end===e.raw_end).length+" guided videos cover every recorded frame from their camera.";
+    $("cues").replaceChildren();
+    for(const [k,ids] of Object.entries(data.groups)){const b=document.createElement("button");b.type="button";b.textContent=title(k);b.dataset.cue=k;b.disabled=!ids.length;b.onclick=()=>choose(k);$("cues").append(b)}
+    const file=data.frame_labels;download("archive",file.url,file.sha256,"legosim-gallery-frames.jsonl.gz");$("index").href=address(rev.index_url);
+    if(previous&&data.groups[kind]?.includes(previous.id)){
+      const updated=data.examples[previous.id];
+      if(previous.guided_sha256!==updated.guided_sha256||previous.raw_sha256!==updated.raw_sha256||previous.source_start!==updated.source_start||previous.source_end!==updated.source_end){
+        select(updated,frame,!guided.paused);return;
+      }
+      row=updated;controls();describe(row);drawn=null;draw(frame);
+      if(previous.labels_sha256!==row.labels_sha256)loadLabels(row);
+      if(previous.visibility_sha256!==row.visibility_sha256)loadProof(row);
+      return;
+    }
+    const first=requested.get("cue")||"point-ring", found=data.groups[first]?.length?first:Object.keys(data.groups).find(k=>data.groups[k].length);
+    if(found){const f=requested.get("frame");choose(found,requested.get("example"),f!==null&&/^\d+$/.test(f)?Number(f):null)}
+  }
+  async function adopt(rev,origin){
+    if(!rev||!rev.sha256||!rev.index_url)return;
+    if(release&&(rev.generation<release.generation||rev.sha256===release.sha256))return;
+    const bytes=await verified(rev.index_url,rev.sha256,origin);const next=JSON.parse(new TextDecoder().decode(bytes));
+    if(release&&(rev.generation<release.generation||rev.sha256===release.sha256))return;
+    paint(rev,next,origin);
+  }
+  async function refresh(){
+    if(polling)return;polling=true;
+    try{await Promise.allSettled([site,feed].filter(Boolean).map(async origin=>{
+      const marker=new URL("guidance/gallery/revision.json",origin);marker.searchParams.set("poll",Math.floor(Date.now()/15000));
+      const response=await fetch(marker,{cache:"no-cache",signal:AbortSignal.timeout(10000)});
+      if(response.ok)await adopt(await response.json(),origin);
+    }))}finally{polling=false}
+  }
+  raw.onloadedmetadata=()=>{if(row)raw.currentTime=(frame-row.raw_start+.5)/30};
+  guided.onloadedmetadata=()=>{if(row){const resume=playOnLoad,stop=rangeEnd;seek(previousRequest??frame);if(resume)playFrom(frame,stop)}};
+  function showPlaybackFrame(n){
+    if(rangeEnd!==null&&!guided.paused&&n>=rangeEnd-1){seek(rangeEnd-1);return}
+    draw(n);
+  }
+  function tick(){
+    if(!row||guided.readyState<1||guided.seeking)return;
+    const n=Math.min(row.source_end-1,row.source_start+Math.floor(guided.currentTime*30+.00001));
+    if(previousRequest!==null&&previousRequest!==n)return;previousRequest=null;showPlaybackFrame(n);
+  }
+  guided.onseeked=tick;guided.ontimeupdate=()=>{if(guided.paused||!guided.requestVideoFrameCallback)tick()};
+  if(guided.requestVideoFrameCallback){const next=(_,m)=>{if(row&&!guided.paused&&!guided.seeking&&previousRequest===null)showPlaybackFrame(row.source_start+Math.round(m.mediaTime*30));guided.requestVideoFrameCallback(next)};guided.requestVideoFrameCallback(next)}
+  for(const event of ["pointerdown","keydown"])guided.addEventListener(event,()=>{previousRequest=null;rangeEnd=null},true);
+  guided.onplay=()=>{previousRequest=null;raw.play().catch(()=>{})};guided.onpause=()=>raw.pause();
+  guided.onended=()=>{raw.pause();if(row)draw(row.source_end-1)};
+  $("play-start").onclick=()=>playFrom(row.source_start);$("scrub").oninput=event=>seek(Number(event.target.value));
+  function speed(){const rate=Number($("speed").value);for(const v of [raw,guided]){v.defaultPlaybackRate=rate;v.playbackRate=rate}}
+  $("speed").onchange=speed;
+  $("prev").onclick=()=>seek(frame-1);$("next").onclick=()=>seek(frame+1);$("focus").onclick=()=>seek(row.focus);
+  $("longest").onclick=()=>{if(row.longest_visible_interval)playFrom(...row.longest_visible_interval)};
+  $("example").onchange=event=>select(catalog.examples[event.target.value]);
+  $("camera").onchange=event=>{
+    const matches=items().filter(e=>e.camera_view===event.target.value),paired=matches.find(e=>e.source_execution===row.source_execution&&frame>=e.source_start&&frame<e.source_end);
+    select(paired||matches[0],paired?frame:undefined);
+  };
+  window.addEventListener("hashchange",()=>{
+    requested=new URLSearchParams(location.hash.slice(1));
+    const cue=requested.get("cue"),id=requested.get("example"),n=requested.get("frame");
+    if(!catalog||!catalog.groups[cue]?.length)return;
+    const at=n!==null&&/^\d+$/.test(n)?Number(n):undefined;
+    if(kind===cue&&row?.id===id){if(Number.isInteger(at))seek(at);return}
+    choose(cue,id,at);
+  });
+  adopt(starts,site).catch(error=>{$("summary").textContent="The published gallery index could not be verified. "+error.message}).finally(refresh);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});setInterval(refresh,20000);
+})();
 </script></body></html>
