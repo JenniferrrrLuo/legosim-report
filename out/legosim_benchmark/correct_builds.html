@@ -36,7 +36,7 @@
 .inline-stage .inline-play{cursor:pointer;color:white;background:linear-gradient(180deg,#081f2233,transparent 25%,transparent 72%,#081f2226)}
 .inline-stage .inline-play:focus-visible{outline:4px solid #75ecd3;outline-offset:-5px}
 .inline-play span{display:inline-flex;align-items:center;gap:.55rem;padding:.65rem 1.15rem;background:#0d302dee;border:1px solid #ffffffa6;box-shadow:0 2px 10px #10201c33;border-radius:2rem;font-weight:650;font-size:1.02rem}
-.inline-play span:before{content:\"\";width:0;height:0;border-style:solid;border-width:.4rem 0 .4rem .67rem;border-color:transparent transparent transparent currentColor}
+.inline-play span:before{content:"";width:0;height:0;border-style:solid;border-width:.4rem 0 .4rem .67rem;border-color:transparent transparent transparent currentColor}
 .inline-play:hover span{background:#00604f}
 .inline-tag{position:absolute;z-index:1;left:.65rem;top:.65rem;padding:.22rem .6rem;border-radius:.26rem;background:#0b272ce6;color:#fff;pointer-events:none;font-weight:600;font-size:.88rem}
 .inline-tag[data-guided=true]{background:#075d48}
@@ -61,7 +61,32 @@
  .inline-heading h2 span{display:block;margin:.25rem 0 0}
  .inline-meta,.inline-tools{gap:.25rem}
  .inline-edition+.inline-edition{margin-top:.35rem}
-}</style><script>/* A player owns its source clock. Never recycle a mounted player for another row. */
+}
+.inline-comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.inline-comparison>.inline-example{min-width:0;padding:clamp(.7rem,1.1vw,1rem)}
+.inline-comparison>.inline-example:only-child{grid-column:1/-1}
+.inline-comparison .inline-camera{order:-1;font-size:1.08rem}
+.inline-comparison h3{font-size:.95rem}
+.inline-comparison .inline-pair{gap:.65rem .8rem}
+.inline-comparison .inline-track .inline-status{flex-basis:100%}
+.inline-comparison .inline-clock{flex-basis:100%}
+.inline-comparison .inline-controls{gap:.32rem}
+.inline-comparison .inline-controls button,.inline-comparison .inline-controls select{padding:.24rem .4rem}
+.inline-comparison .inline-links{gap:.25rem .65rem;font-size:.82rem}
+.inline-comparison .inline-edition.inline-wide{grid-column:1/-1}
+.inline-comparison .inline-edition.inline-wide .inline-stage{max-width:740px;margin:auto}
+.inline-more{border:1px solid #83ac9f!important;background:#e4f3ec!important;color:#104d3f!important;font-weight:600!important;border-radius:.45rem!important;padding:.55rem 1rem!important;cursor:pointer}
+.inline-more:before{content:"+";margin-right:.5rem}
+.inline-more[aria-expanded=true]:before{content:"−"}
+.inline-more[aria-expanded=true]{margin-bottom:1rem}
+.inline-more:hover{background:#cfeade!important}
+@media(max-width:1070px){.inline-comparison{grid-template-columns:minmax(0,1fr);gap:0}}
+@media(max-width:720px){.inline-heading h2 span{white-space:normal}.inline-comparison .inline-controls button[aria-pressed]{display:none}}
+
+/* Keep the middle of the frame clear for the cue. The entire preview remains clickable. */
+.inline-comparison .inline-play span{position:absolute;bottom:.55rem;left:.55rem;font-size:.88rem;padding:.36rem .72rem;gap:.37rem}
+.inline-comparison .inline-play span:before{border-width:.32rem 0 .32rem .52rem}
+</style><script>/* A player owns its source clock. Never recycle a mounted player for another row. */
 "use strict";
 window.createLegoInline = function createLegoInline(options) {
   const {mode, url, explore, refresh} = options;
@@ -178,6 +203,15 @@ window.createLegoInline = function createLegoInline(options) {
     for (const n of [1,.5,.25,.1]) speed.add(new Option(n+"×",n));
     speed.onchange = () => { if (video) video.playbackRate = Number(speed.value); };
     controls.append(clock,button("−1",()=>seek(frame-1)),button("+1",()=>seek(frame+1)),speed);
+    if (gallery) {
+      const enlarge = button("Enlarge",()=>{
+        const wide = box.classList.toggle("inline-wide");
+        enlarge.textContent = wide ? "Reduce" : "Enlarge";
+        enlarge.setAttribute("aria-pressed",String(wide));
+        stage.scrollIntoView({block:"nearest"});
+      });
+      enlarge.setAttribute("aria-pressed","false"); controls.append(enlarge);
+    }
     const file = link(name+" MP4", url(asset[variant+"_url"]));
     file.download = "";
     links.append(file,bookmark);
@@ -391,7 +425,7 @@ window.createLegoInline = function createLegoInline(options) {
     }));
     if (r.instruction_url) links.append(link("Instruction context",url(r.instruction_url)));
     const switcher = button("Switch camera",() => {
-      const p = card.current || card.pairs.get("full")?.players.at(-1);
+      const p = card.current || card.pairs.get("continuous")?.players.at(-1) || card.pairs.get("full")?.players.at(-1);
       if (!p) return;
       const next = card.mates.map(x => findPlayer(x,p.variant,p.frame,p.kind)).find(Boolean);
       if (next) {
@@ -405,6 +439,71 @@ window.createLegoInline = function createLegoInline(options) {
     node.append(meta,description,links,more);
     return card;
   }
+  // Two cameras count as one example only when they share the original action and clock.
+  function sameAction(a,b) {
+    return a.camera !== b.camera && !!a.isPolicy === !!b.isPolicy &&
+      a.run_id === b.run_id && a.batch === b.batch && a.source_execution === b.source_execution &&
+      a.guidance_variant === b.guidance_variant &&
+      (a.source_start ?? a.source_interval?.[0]) === (b.source_start ?? b.source_interval?.[0]) &&
+      (a.source_end ?? a.source_interval?.[1]) === (b.source_end ?? b.source_interval?.[1]);
+  }
+  function comparisonScore(a,b) {
+    const span = r => r.longest_visible_interval || r.visible_interval || [r.focus,r.focus+1];
+    const [s,t] = span(a), [u,v] = span(b);
+    const overlap = Math.max(0,Math.min(t,v)-Math.max(s,u));
+    return overlap*100000 + (a.source_end-a.source_start || 0) + (s===u && t===v ? .5 : 0);
+  }
+  function groupCameras(data) {
+    const pending = new Map();
+    for (const r of data) {
+      if (cards.has(idFor(r))) continue;
+      const g = groups.get(r.cue) || addGroup(r.cue);
+      if (!pending.has(g)) pending.set(g,[]);
+      pending.get(g).push(r);
+    }
+    for (const [g,rows] of pending) {
+      // A late camera joins its existing example. Never move or replace a playing card.
+      for (const example of g.examples) if (example.rows.length === 1) {
+        const mate = rows.findIndex(r => sameAction(example.rows[0],r));
+        if (mate !== -1) {
+          const [r] = rows.splice(mate,1);
+          example.rows.push(r); g.byId.set(idFor(r),example);
+        }
+      }
+      const pairs = [];
+      for (const a of rows) if (a.camera === "expanded_head") {
+        for (const b of rows) if (sameAction(a,b)) pairs.push({a,b,score:comparisonScore(a,b)});
+      }
+      function add(rows) {
+        const node = el("div","inline-comparison");
+        const example = {node,rows};
+        for (const r of rows) g.byId.set(idFor(r),example);
+        if (!g.examples.length) {
+          node.classList.add("inline-featured");
+          g.toggle.before(node);
+        } else g.extra.append(node);
+        g.examples.push(example);
+      }
+      // Prefer the longest shared view of a cue. Break ties with the amount of recorded context.
+      for (const {a,b} of pairs.sort((x,y)=>y.score-x.score))
+        if (!g.byId.has(idFor(a)) && !g.byId.has(idFor(b))) add([a,b]);
+      for (const r of rows) if (!g.byId.has(idFor(r))) add([r]);
+    }
+  }
+  function expand(g,open) {
+    if (!open && g.extra.contains(active)) active.pause();
+    g.extra.hidden = !open;
+    g.toggle.setAttribute("aria-expanded",String(open));
+    const n = g.examples.length-1;
+    g.toggle.hidden = n < 1;
+    g.toggle.setAttribute("aria-label",(open ? "Show fewer examples of " : "Show more examples of ")+heading(g.key));
+    g.toggle.textContent = open ? "Show fewer examples" : "Show more examples ("+n+")";
+  }
+  function reveal(card) {
+    const g = card.group;
+    if (g.section.hidden) { filter.value = "all"; applyFilter(); }
+    if (gallery && g.extra.contains(card.node)) expand(g,true);
+  }
   function addGroup(key) {
     const section = el("section","inline-group"), head = el("div","inline-heading"), h2 = el("h2");
     section.id = "group-" + encodeURIComponent(key).replaceAll("%","-");
@@ -414,6 +513,15 @@ window.createLegoInline = function createLegoInline(options) {
     h2.append(link(heading(key),href),total); head.append(h2,link("Back to groups ↑","#inline-nav"));
     section.append(head);
     const g = {key,section,head,jump,n,total,cards:new Map()};
+    if (gallery) {
+      g.examples = []; g.byId = new Map();
+      g.extra = el("div","inline-extra");
+      g.extra.id = section.id + "-more";
+      g.toggle = button("",()=>expand(g,g.extra.hidden),"inline-more");
+      g.toggle.setAttribute("aria-controls",g.extra.id);
+      section.append(g.toggle,g.extra);
+      expand(g,false);
+    }
     groups.set(key,g); list.append(section); jumps.append(jump); filter.add(new Option(heading(key),key));
     return g;
   }
@@ -431,8 +539,12 @@ window.createLegoInline = function createLegoInline(options) {
         }
       }
       g.section.hidden = !selected || !matches; g.jump.hidden = !matches;
-      if (selected) visible += matches;
-      g.n.textContent = matches; g.total.textContent = matches+" example"+(matches === 1 ? "" : "s");
+      const size = gallery ? g.examples.length : matches;
+      if (selected) visible += size;
+      g.n.textContent = size;
+      g.total.textContent = size+" example"+(size === 1 ? "" : "s")+
+        (gallery ? " · "+matches+" camera recording"+(matches===1?"":"s") : "");
+      if (gallery) expand(g,!g.extra.hidden);
     }
     count.textContent = visible+" examples · "+editions+" videos";
   }
@@ -448,6 +560,7 @@ window.createLegoInline = function createLegoInline(options) {
     }
     const card = cards.get(id) || [...cards.values()].find(c => c.row.previous_edition_id === id);
     if (!card) return;
+    reveal(card);
     const at = q.has("frame") ? Number(q.get("frame")) : card.row.focus ?? card.row.source_interval?.[0];
     if (!Number.isInteger(at)) return;
     if (gallery && !q.has("frame")) { card.node.scrollIntoView(); pendingLink = false; return; }
@@ -458,7 +571,6 @@ window.createLegoInline = function createLegoInline(options) {
     if (!p) return;
     if (q.get("variant") === "guided" && p.variant !== "guided") return;
     pendingLink = false;
-    if (card.group.section.hidden) { filter.value = "all"; applyFilter(); }
     p.seek(at);
     const center = () => p.box.scrollIntoView({block:"center"});
     center();
@@ -472,6 +584,7 @@ window.createLegoInline = function createLegoInline(options) {
     const top = !initial && document.elementFromPoint(innerWidth/2,Math.min(innerHeight/3,180))?.closest(".inline-edition,.inline-example,.inline-group");
     const y = top && top.getBoundingClientRect().top;
     const related = new Map();
+    if (gallery) groupCameras(data);
     for (const r of data) {
       const key = gallery ? r.cue : correct ? "Set "+r.set+" · Plan "+(r.plan || "unspecified") : r.selector;
       const g = groups.get(key) || addGroup(key), id = idFor(r);
@@ -483,7 +596,11 @@ window.createLegoInline = function createLegoInline(options) {
           c = createCard(r,g);
           const matching = r.source_run_id && [...g.cards.values()].filter(other => other.row.source_run_id === r.source_run_id &&
             other.row.source_attempt === r.source_attempt).at(-1);
-          if (matching) matching.node.after(c.node); else g.section.append(c.node);
+          if (gallery) {
+            const comparison = g.byId.get(id).node;
+            if (r.camera === "expanded_head") comparison.prepend(c.node);
+            else comparison.append(c.node);
+          } else if (matching) matching.node.after(c.node); else g.section.append(c.node);
           g.cards.set(id,c); cards.set(id,c);
         }
         c.sig = sig; c.row = r;
@@ -523,6 +640,7 @@ window.createLegoInline = function createLegoInline(options) {
     }
     for (const siblings of related.values()) for (const c of siblings) {
       c.mates = siblings.filter(other => other.row.camera !== c.row.camera);
+      if (gallery) c.mates = c.mates.filter(other => other.node.parentElement === c.node.parentElement);
       c.switcher.hidden = !c.mates.length;
     }
     applyFilter();
@@ -541,7 +659,7 @@ window.createLegoInline = function createLegoInline(options) {
 <section id="assembly" class="panel" hidden><h2>Assembly state and action timing</h2><p id="state-caption"></p><div class="grid"><div><h3>Connections</h3><ul id="edges"></ul><details><summary>Bricks, copies and hand ownership</summary><pre id="parts"></pre></details></div><div><h3>Source events</h3><p id="phases"></p><div id="events" class="controls"></div></div></div></section>
 <section class="panel"><h2>Available recordings</h2><p id="filtered"></p><div class="scroll"><table><thead><tr><th>Action</th><th>Set</th><th>Plan</th><th>Camera</th><th>Source frames</th><th>Footage</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <section class="panel"><h2>Downloads</h2><p class="controls"><a id="index">Correct-build index</a><a id="archive">All correct-build frame labels</a><a href="guidance/expected-frame-v1.schema.json">Frame schema</a></p></section></main>
-<script type="application/json" id="initial">{"url":"correct_builds.html","index_url":"correct-builds/data/e9149314fc1aed3ba0b2810a6117109b98a63851ee182aab82afc374181b8861.json","sha256":"e9149314fc1aed3ba0b2810a6117109b98a63851ee182aab82afc374181b8861","recordings":364,"by_kind":{"bag":36,"brick":60,"step":48,"control":220},"sets":["10348","10349"],"guided":362,"both_hands":362,"label_records":23376,"planned":16,"completed":0,"generation":136,"asset_base":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/64a94b10d33815f5aa7d09f04750c2f45bb0e0a3/out/legosim_benchmark/"}</script><script>
+<script type="application/json" id="initial">{"url":"correct_builds.html","index_url":"correct-builds/data/e9149314fc1aed3ba0b2810a6117109b98a63851ee182aab82afc374181b8861.json","sha256":"e9149314fc1aed3ba0b2810a6117109b98a63851ee182aab82afc374181b8861","recordings":364,"by_kind":{"bag":36,"brick":60,"step":48,"control":220},"sets":["10348","10349"],"guided":362,"both_hands":362,"label_records":23376,"planned":16,"completed":0,"generation":137,"asset_base":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/78c2c897de44cb4cbeb92b435afe536c3e9baaeb/out/legosim_benchmark/"}</script><script>
 "use strict";(()=>{
 const $=id=>document.getElementById(id),film=$("film"),ref=$("raw-reference"),site=new URL("./",location.href),feed=site.origin==="https://jenniferrrrluo.github.io"?new URL("https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/out/legosim_benchmark/"):null;
 const title=k=>({bag:"Bag opening and pour",brick:"Brick placement",step:"Printed step",join:"Subassembly join",control:"Control camera recording"})[k]||k;
