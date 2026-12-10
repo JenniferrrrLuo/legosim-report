@@ -1,1 +1,1 @@
-(function(){var u=new URL("recordings.html",location.href);u.search=location.search;u.hash=location.hash==="#viewer"?"#player":location.hash;location.replace(u.href);})();
+(function(){var g=location.hash==="#gallery";var u=new URL(g?"guidance_gallery.html":"recordings.html",location.href);u.search=location.search;u.hash=g?"":location.hash==="#viewer"?"#player":location.hash;location.replace(u.href);})();

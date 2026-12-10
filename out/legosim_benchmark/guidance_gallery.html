@@ -9,11 +9,12 @@
 <div class="grid"><div><h3>Raw frame</h3><video id="raw" muted playsinline preload="metadata"></video></div><div><h3>Guided frame</h3><video id="guided" controls muted playsinline preload="metadata"></video></div></div>
 <div class="controls"><button type="button" id="prev">Previous frame</button><button type="button" id="next">Next frame</button><button type="button" id="focus">Example frame</button><a id="permalink">Link to this frame</a></div>
 <h3>Expected model output</h3><p id="clock"></p><p id="decision" class="meta"></p><div class="grid"><div><h3>Executable command</h3><pre id="command"></pre></div><div><h3>Visible overlay</h3><pre id="geometry"></pre></div></div>
-<p class="links"><a id="raw-link">Raw video</a><a id="guided-link">Guided video</a><a id="labels" hidden>Download clip labels</a><a id="context">Instruction context</a></p>
+<details><summary>Complete frame record</summary><pre id="full-record"></pre></details>
+<p class="links"><a id="raw-link">Raw source video</a><a id="guided-link">Guided video</a><a id="labels" hidden>Download clip labels</a><a id="context">Instruction context</a></p>
 <h3>Physical checks</h3><p id="physical"></p><div id="warnings"></div>
 <h3>Timing in this replay</h3><p id="timing"></p><details><summary>Visibility at the example frame</summary><pre id="proof"></pre></details></section>
 <footer class="panel"><h2>Downloads</h2><p class="links"><a id="archive" hidden>Download gallery frame labels</a><a id="index">Gallery index</a><a href="guidance/expected-frame-v1.schema.json">Frame schema</a><a href="model_interface.html">Model interface and scoring</a></p><p>Each example shares a source clock with its raw footage. Authored cues demonstrate a display. The current-state policy supplies the no-cue and withheld decisions. These fixed replays have no measured human cue benefit.</p></footer>
-</main><script type="application/json" id="initial">{"url":"guidance_gallery.html","index_url":"guidance/gallery/data/b9893adfd12146816b82a8fc7c938c74e7c0705c9d8fe5f932f22d3f2c592aeb.json","sha256":"b9893adfd12146816b82a8fc7c938c74e7c0705c9d8fe5f932f22d3f2c592aeb","cue_types":19,"withheld":true,"examples":154,"label_records":2175,"generation":13}</script>
+</main><script type="application/json" id="initial">{"url":"guidance_gallery.html","index_url":"guidance/gallery/data/dabb4fdf4a1014382ca0d497faf1be0a9b96df210115b2d0aee6cccedf0e7f8f.json","sha256":"dabb4fdf4a1014382ca0d497faf1be0a9b96df210115b2d0aee6cccedf0e7f8f","cue_types":19,"withheld":true,"examples":154,"label_records":2175,"generation":15}</script>
 <script>
 "use strict";
 (() => {
@@ -21,7 +22,7 @@
   const feed=location.origin==="https://jenniferrrrluo.github.io"&&site.pathname==="/legosim-report/out/legosim_benchmark/"
     ? new URL("https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/out/legosim_benchmark/"):null;
   const starts=JSON.parse($("initial").textContent), memory=new Map(), hashes=new Map(), blobs=new Map();
-  let catalog=null,release=null,base=site,kind=null,row=null,frame=null,drawn=null,loading=null,sequence=0,polling=false;
+  let catalog=null,release=null,base=site,kind=null,row=null,frame=null,drawn=null,sequence=0,polling=false;
   let requested=new URLSearchParams(location.hash.slice(1)||location.search.slice(1)),previousRequest=null;
   const title=k=>k==="withheld-point-ring"?"Point-ring withheld":k==="none"?"None (clear view)":k;
   const cameraName=c=>c==="gaze_centered"?"Gaze-centered":"Expanded head";
@@ -69,6 +70,7 @@
     const hands=row.both_hand_meshes===true?"Both hand meshes rendered.":row.both_hand_meshes===false?"The renderer reported fewer than two hand meshes.":"Hand mesh inclusion is unknown.";
     const status=hasWarning?"Playable with physical warnings":row.physical_status==="passed"?"Physically validated":"Physical checks "+(row.physical_status||"unevaluated");
     $("physical").textContent=status+". "+hands+(names.length?" Failed checks include "+names.join(", ")+".":"");
+    if(row.source_physical_status==="failed"&&!hasWarning)$("physical").textContent+=" The source trajectory has warnings outside this clip.";
     $("warnings").replaceChildren();
     for(const w of [...row.warnings,...row.untimed_warnings]){
       const details=document.createElement("details"), summary=document.createElement("summary"), p=document.createElement("pre");
@@ -88,7 +90,7 @@
     $("clock").textContent="Source frame "+frame+" · "+(frame/30).toFixed(6)+" s · "+cameraName(row.camera_view)+" · 640 × 480";
     const url=frameLink(frame);$("permalink").href=url;if(guided.paused||frame%30===0)history.replaceState(null,"",url);
     const labels=memory.get(row.labels_sha256),r=labels?.[frame-row.source_start];
-    if(r){$("command").textContent=JSON.stringify(r.expected_command,null,2);$("geometry").textContent=JSON.stringify(r.expected_overlay,null,2);
+    if(r){$("full-record").textContent=JSON.stringify(r,null,2);$("command").textContent=JSON.stringify(r.expected_command,null,2);$("geometry").textContent=JSON.stringify(r.expected_overlay,null,2);
       $("decision").textContent="Decision frame "+r.decision_frame+" · "+r.reference_source+". "+r.selection_reason;
     }
     const t=row.timing.find(t=>t.exposure_interval[0]<=frame&&frame<t.exposure_interval[1]);
@@ -99,7 +101,7 @@
   function seek(n){if(!row)return;guided.pause();frame=Math.max(row.source_start,Math.min(row.source_end-1,n));
     previousRequest=frame;if(guided.readyState>0)guided.currentTime=(frame-row.source_start+.5)/30;draw(frame)}
   async function loadLabels(e){
-    const token=++sequence;$("labels").hidden=true;$("command").textContent=$("geometry").textContent="Loading verified frame labels."; $("decision").textContent="";
+    const token=++sequence;$("labels").hidden=true;$("full-record").textContent="";$("command").textContent=$("geometry").textContent="Loading verified frame labels."; $("decision").textContent="";
     try{
       if(!memory.has(e.labels_sha256)){
         const body=await verified(e.labels_url,e.labels_sha256);
@@ -112,10 +114,15 @@
       download("labels",e.labels_url,e.labels_sha256,e.id+".jsonl");drawn=null;draw(frame);
     }catch(error){if(token===sequence)$("command").textContent=$("geometry").textContent="Frame labels could not be verified. "+error.message}
   }
-  function select(e,at){
-    if(!e)return;row=e;$("player").hidden=false;controls();$("heading").textContent=title(kind);$("reason").textContent=e.reason;physical();
+  function describe(e){
+    $("heading").textContent=title(kind);$("reason").textContent=e.reason;physical();
     $("source").textContent="Set "+e.set+" · "+cameraName(e.camera_view)+" · source frames ["+e.source_start+", "+e.source_end+") · split "+e.split+" · "+e.run_id;
+    if(catalog.batches?.[e.batch]?.profile)$("source").textContent+=" · "+catalog.batches[e.batch].profile;
+    if(e.raw_start!==e.source_start||e.raw_end!==e.source_end)$("source").textContent+=" · raw source frames ["+e.raw_start+", "+e.raw_end+")";
     $("proof").textContent=JSON.stringify(e.focus_check,null,2);$("raw-link").href=address(e.raw_url);$("guided-link").href=address(e.guided_url);$("context").href=address(e.instruction_url);
+  }
+  function select(e,at){
+    if(!e)return;row=e;$("player").hidden=false;controls();describe(e);
     guided.pause();raw.pause();drawn=null;frame=Math.max(e.source_start,Math.min(e.source_end-1,Number.isInteger(at)?at:e.focus));previousRequest=frame;
     raw.src=address(e.raw_url);guided.src=address(e.guided_url);raw.load();guided.load();draw(frame);loadLabels(e);
   }
@@ -129,7 +136,7 @@
     for(const [k,ids] of Object.entries(data.groups)){const b=document.createElement("button");b.type="button";b.textContent=title(k);b.dataset.cue=k;b.disabled=!ids.length;b.onclick=()=>choose(k);$("cues").append(b)}
     const file=data.frame_labels;download("archive",file.url,file.sha256,"legosim-gallery-frames.jsonl.gz");$("index").href=address(rev.index_url);
     if(previous&&data.groups[kind]?.includes(previous.id)){
-      row=data.examples[previous.id];controls();physical();drawn=null;draw(frame);
+      row=data.examples[previous.id];controls();describe(row);drawn=null;draw(frame);
       if(previous.labels_sha256!==row.labels_sha256)loadLabels(row);
       return;
     }
