@@ -1,0 +1,132 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Correct builds | LegoSim Benchmark</title>
+<style>
+:root{font:16px/1.5 Inter,system-ui,sans-serif;color:#17382e;background:#f0f5f2}*{box-sizing:border-box}body{margin:0}header{color:white;background:#103b37;border-bottom:4px solid #83cbb1}header>div,main{max-width:1240px;margin:auto;padding:1.2rem clamp(1rem,4vw,3rem)}header a{color:#d6f7e7}h1,h2,h3{line-height:1.2;letter-spacing:-.025em;margin:.35rem 0 .65rem}h1{font-size:clamp(2rem,4vw,3rem)}a{color:#075844;text-underline-offset:.18em}.panel{background:white;border:1px solid #cfdbd2;border-radius:.65rem;padding:clamp(.8rem,2vw,1.4rem);margin-bottom:1rem}.controls,nav{display:flex;align-items:center;gap:.65rem 1rem;flex-wrap:wrap}button,select{font:inherit;background:white;color:#17382e;border:1px solid #a2b7a8;border-radius:.35rem;padding:.3rem .55rem;max-width:100%}button{cursor:pointer}button[aria-pressed=true]{background:#155648;color:white}video{display:block;width:100%;aspect-ratio:4/3;background:#102820;border-radius:.4rem}.grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:1rem}.scroll{overflow:auto;max-height:24rem}th,td{padding:.32rem .55rem;border-bottom:1px solid #d9e2db;text-align:left}table{border-collapse:collapse;width:100%}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:18rem;overflow:auto;background:#eff5f1;padding:.7rem}.meta{color:#52695b;overflow-wrap:anywhere}.warn{color:#873e12}[hidden]{display:none!important}input[type=range]{width:100%}p{margin:.35rem 0 .75rem}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+</style></head><body><header><div><nav><a href="recordings.html#correct-builds">LegoSim Benchmark</a><a href="guidance_gallery.html">Visual guidance gallery</a><a href="model_interface.html">Model interface</a></nav><h1>Correct builds</h1></div></header>
+<main><section class="panel"><h2>Full builds and independent recordings</h2><p id="summary" role="status">Loading the verified camera index.</p><p>Each independent control has its own inventory, starting state and source clock. The report gives the recorded portion of each action.</p>
+<div class="controls"><label>Set <select id="set"></select></label><label>Action <select id="kind"></select></label><label>Recording <select id="recording"></select></label></div></section>
+<section class="panel" id="player" hidden><h2 id="title"></h2><p id="context" class="meta"></p><div class="controls"><label>Camera <select id="camera"></select></label><button id="raw">Raw</button><button id="guided">Guided</button><a id="bookmark">Link to this frame</a></div>
+<div class="grid"><div><video id="film" muted controls playsinline preload="metadata"></video><input id="scrub" type="range" step="1" aria-label="Source frame"><p id="clock"></p></div><div><h3>Recording and physical checks</h3><p id="scope"></p><p id="outcome"></p><p id="hands"></p><p id="physics"></p><details><summary>Checks and warnings</summary><pre id="checks"></pre><ul id="warnings"></ul></details><p class="controls"><a id="raw-file">Raw MP4</a><a id="guided-file">Guided MP4</a><a id="labels">Frame JSONL</a><a id="state-file">States and action timing</a></p></div></div>
+<section id="expected" hidden><h3>Expected model output</h3><details><summary>Raw reference frame</summary><video id="raw-reference" muted playsinline preload="none"></video></details><pre id="command"></pre><pre id="geometry"></pre></section></section>
+<section id="assembly" class="panel" hidden><h2>Assembly state and action timing</h2><p id="state-caption"></p><div class="grid"><div><h3>Connections</h3><ul id="edges"></ul><details><summary>Bricks, copies and hand ownership</summary><pre id="parts"></pre></details></div><div><h3>Source events</h3><p id="phases"></p><div id="events" class="controls"></div></div></div></section>
+<section class="panel"><h2>Available recordings</h2><p id="filtered"></p><div class="scroll"><table><thead><tr><th>Action</th><th>Set</th><th>Plan</th><th>Camera</th><th>Source frames</th><th>Footage</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section class="panel"><h2>Downloads</h2><p class="controls"><a id="index">Correct-build index</a><a id="archive">All correct-build frame labels</a><a href="guidance/expected-frame-v1.schema.json">Frame schema</a></p></section></main>
+<script type="application/json" id="initial">{"url":"correct_builds.html","index_url":"correct-builds/data/9a2fbd647a4b6ac82c00c2f51da1f69f384d8e59e12c571480bee0d6f7cc0540.json","sha256":"9a2fbd647a4b6ac82c00c2f51da1f69f384d8e59e12c571480bee0d6f7cc0540","recordings":344,"by_kind":{"bag":32,"brick":58,"step":46,"control":208},"sets":["10348","10349"],"guided":342,"both_hands":342,"label_records":22416,"planned":16,"completed":0,"generation":116}</script><script>
+"use strict";(()=>{
+const $=id=>document.getElementById(id),film=$("film"),ref=$("raw-reference"),site=new URL("./",location.href),feed=site.origin==="https://jenniferrrrluo.github.io"?new URL("https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/out/legosim_benchmark/"):null;
+const title=k=>({bag:"Bag opening and pour",brick:"Brick placement",step:"Printed step",join:"Subassembly join",control:"Control camera recording"})[k]||k;
+const cam=c=>c==="expanded_head"?"Expanded head":"Gaze-centered",range=s=>"["+s.join(", ")+")",round=f=>String((f/30).toFixed(6)),byId=new Map(),cache=new Map();
+let data=null,release=null,row=null,base=site,frame=null,edition="raw",desired=null,seen="",records=null,graph=null,loading=false,token=0,atStart=new URLSearchParams(location.hash.slice(1)||location.search.slice(1));
+const publicFeed=(()=>{ // Resolve the existing public media branch without depending on a cached branch alias.
+let pinned=null,refMemory={};
+const refKey="legosim-benchmark-public-ref-v1";
+function mediaAddress(name,origin){
+  const u=new URL(name,origin);
+  if(feed&&origin.origin===feed.origin){
+    const branch=new URL("../../",feed);
+    if(u.href.startsWith(branch.href))return new URL(u.href.slice(branch.href.length),new URL("../../",origin)).href;
+  }
+  return u.href;
+}
+async function pinnedFeed(){
+  if(!feed||document.hidden)return null;
+  function cached(){try{const v=JSON.parse(localStorage.getItem(refKey));if(v?.checked>=(refMemory.checked||0))refMemory=v}catch{}return refMemory}
+  function save(v){refMemory=v;try{localStorage.setItem(refKey,JSON.stringify(v))}catch{}}
+  async function resolve(){
+    const old=cached();if(Date.now()-(old.checked||0)<90000)return;
+    save({...old,checked:Date.now()});
+    try{const res=await fetch("https://api.github.com/repos/JenniferrrrLuo/legosim-report/git/ref/heads/report-media",{cache:"no-cache",signal:AbortSignal.timeout(8000)});
+      if(res.ok){const obj=(await res.json()).object;if(obj?.type==="commit"&&/^[0-9a-f]{40}$/.test(obj.sha))save({checked:Date.now(),sha:obj.sha})}
+    }catch{}
+  }
+  if(navigator.locks)await navigator.locks.request(refKey,{ifAvailable:true},l=>l?resolve():undefined);else await resolve();
+  const {sha}=cached();if(/^[0-9a-f]{40}$/.test(sha||""))pinned=new URL(feed.href.replace("/report-media/","/"+sha+"/"));
+  return pinned;
+}
+
+return {url:mediaAddress,resolve:pinnedFeed,get pinned(){return pinned}};
+ return {url:(n,o)=>new URL(n,o).href,resolve:async()=>null,pinned:null}; })();
+const url=(x,origin=base)=>publicFeed.url(x,origin);
+function options(el,entries,value){el.replaceChildren(...entries.map(([v,t])=>new Option(t,v)));if(entries.some(e=>e[0]===value))el.value=value}
+async function payload(name,sha,origin=base){
+ if(cache.has(sha))return cache.get(sha);
+ const job=(async()=>{let last;for(const b of new Set([origin,publicFeed.pinned,site,feed].filter(Boolean))){try{const r=await fetch(url(name,b),{cache:"no-cache",signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error("HTTP "+r.status);const bytes=await r.arrayBuffer(),digest=new Uint8Array(await crypto.subtle.digest("SHA-256",bytes));if(Array.from(digest,x=>x.toString(16).padStart(2,"0")).join("")!==sha)throw Error("Checksum mismatch");return bytes}catch(e){last=e}}throw last})();
+ cache.set(sha,job);try{return await job}catch(e){cache.delete(sha);throw e}
+}
+const content=b=>new TextDecoder().decode(b);
+function download(id,name,sha,file){const link=$(id);link.hidden=!name;if(!name){link.removeAttribute("href");return}link.href=url(name);link.download=file;
+ link.onclick=async e=>{e.preventDefault();const b=await payload(name,sha);const a=document.createElement("a"),u=URL.createObjectURL(new Blob([b]));a.href=u;a.download=file;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}}
+function filtered(){return data.recordings.filter(r=>($("set").value==="all"||r.set===$("set").value)&&($("kind").value==="all"||r.kind===$("kind").value))}
+function label(r){return [title(r.kind),r.printed_step==null?null:"step "+r.printed_step,r.set,cam(r.camera),range(r.source_interval),r.run_id+" / "+r.attempt].filter(Boolean).join(" · ")}
+function listings(){
+ const items=filtered();options($("recording"),items.map(r=>[r.id,label(r)]),row?.id);$("filtered").textContent=items.length+" camera recordings match these filters.";$("rows").replaceChildren();
+ for(const r of items){const tr=$("rows").insertRow();for(const s of [title(r.kind)+(r.printed_step==null?"":" "+r.printed_step),r.set,r.plan,cam(r.camera),range(r.source_interval)])tr.insertCell().textContent=s;
+ const a=document.createElement("a");a.href="#"+new URLSearchParams({recording:r.id,frame:r.source_interval[0]});a.textContent="Open";tr.insertCell().append(a)}
+}
+function siblings(r){return data.recordings.filter(x=>x.run_id===r.run_id&&x.attempt===r.attempt&&x.clip_id===r.clip_id&&
+ x.source_interval[0]===r.source_interval[0]&&x.source_interval[1]===r.source_interval[1]&&x.pose_signature===r.pose_signature&&x.timeline_sha256===r.timeline_sha256)}
+function showInfo(){
+ const r=row;$("title").textContent=title(r.kind)+(r.printed_step==null?"":" · printed step "+r.printed_step);$("context").textContent=[r.set,r.booklet?"booklet "+r.booklet:null,"plan "+r.plan,"seed "+r.seed,"attempt "+r.attempt,r.run_id].filter(Boolean).join(" · ");
+ $("scope").textContent=(r.counts_as_full_build?"Planned full build. ":"Independent "+r.source_kind.replaceAll("_"," ")+". ")+(r.preconditions||"");
+ $("outcome").textContent=(r.complete_interval?"Complete ":"Partial ")+(r.kind==="control"?"camera coverage":"action coverage")+" "+range(r.source_interval)+". "+
+ (r.action_interval[1]!=null?"Requested interval "+range(r.action_interval)+". ":"")+(r.requested_outcome_reached==null?"Source outcome unevaluated.":r.requested_outcome_reached?"The source reached its requested outcome.":"The source ended before its requested outcome.");
+ $("hands").textContent=r.hand_meshes===true?"Both hand meshes rendered. Left "+r.hand_triangles.left+" triangles, right "+r.hand_triangles.right+".":r.hand_meshes===false?"The renderer reported fewer than two hand meshes.":"Hand inclusion unevaluated.";
+ const warning=r.warnings.length>0||r.physical_status==="failed";$("physics").className=warning?"warn":"";$("physics").textContent=warning?"Playable with physical warnings":r.physical_status==="passed"?"Physically validated":"Physical checks "+(r.physical_status||"unevaluated");$("checks").textContent=JSON.stringify(r.physical_checks,null,2);$("warnings").replaceChildren();
+ for(const w of r.warnings){const li=document.createElement("li");li.textContent=[w.check,w.hand,w.part,w.reason].filter(Boolean).join(" · ")+(w.measurement==null?"":" · measured "+JSON.stringify(w.measurement))+(w.limit==null?"":" · limit "+JSON.stringify(w.limit));
+ if(w.source_interval){const b=document.createElement("button");b.textContent=range(w.source_interval);b.onclick=()=>seek(w.source_interval[0]);li.append(" ",b)}$("warnings").append(li)}
+ $("raw-file").href=url(r.raw_url);$("guided-file").hidden=!r.guided_url;if(r.guided_url)$("guided-file").href=url(r.guided_url);
+ $("labels").hidden=!r.labels_url;download("labels",r.labels_url,r.labels_sha256,r.id+".jsonl");download("state-file",r.graph?.url,r.graph?.sha256,r.run_id+"-states.json");
+ const pair=[...new Set(siblings(r).map(x=>x.camera))];options($("camera"),pair.map(v=>[v,cam(v)]),r.camera);$("scope").textContent+=pair.length===2?" This interval has paired head and gaze cameras.":" Only the "+cam(r.camera).toLowerCase()+" camera has verified footage for this interval and pose.";
+ $("guided").disabled=!r.guided_url;$("guided").setAttribute("aria-pressed",String(edition==="guided"));$("raw").setAttribute("aria-pressed",String(edition==="raw"));
+ $("expected").hidden=edition!=="guided";$("player").hidden=false;$("scrub").min=r.source_interval[0];$("scrub").max=r.source_interval[1]-1;
+}
+function draw(n){
+ if(!row)return;const r=row;frame=Math.max(r.source_interval[0],Math.min(n,r.source_interval[1]-1));const marker=r.id+edition+frame;if(marker===seen)return;seen=marker;
+ $("scrub").value=frame;$("clock").textContent="Source frame "+frame+" · "+round(frame)+" s · "+cam(r.camera)+" · 640 × 480 at 30 fps";
+ const u=new URL(location.href);u.hash=new URLSearchParams({recording:r.id,variant:edition,frame:String(frame)});$("bookmark").href=u;if(film.paused||frame%30===0)history.replaceState(null,"",u);
+ if(edition==="guided"){
+ const rec=records?.[frame-r.source_interval[0]];$("command").textContent=rec?JSON.stringify(rec.expected_command,null,2):"Loading frame labels.";$("geometry").textContent=rec?JSON.stringify(rec.expected_overlay,null,2):"";
+ if(ref.readyState&&Math.abs(ref.currentTime-(frame-r.source_interval[0]+.5)/30)>(film.paused?.008:.065))ref.currentTime=(frame-r.source_interval[0]+.5)/30;
+ }
+ $("assembly").hidden=!graph;if(graph){const s=graph.states.filter(s=>Number.isInteger(s.frame)&&s.frame<=frame).at(-1);
+ $("state-caption").textContent=s?"Committed at source frame "+s.frame+" · "+s.action+" · "+s.state_sha256:"The journal has no committed state on this source clock yet.";$("edges").replaceChildren();
+ if(s){for(const e of s.graph.edges){const li=document.createElement("li");li.textContent=e.a+" ("+e.ia+") ↔ "+e.b+" ("+e.ib+") · seating "+e.seat;$("edges").append(li)}if(!s.graph.edges.length)$("edges").textContent="No connections at this frame."; $("parts").textContent=JSON.stringify({nodes:s.graph.nodes,hands:s.graph.hands,bags:s.graph.bags},null,2)}
+ $("phases").textContent=Object.entries(graph.tracks).flatMap(([t,rows])=>rows.filter(x=>x.start_frame<=frame&&frame<x.end_frame).map(x=>t+" · "+(x.phase||x.kind||x.action||"activity"))).join(" / ");
+ }
+}
+function seek(n){if(!row||!Number.isInteger(n))return;film.pause();desired=Math.max(row.source_interval[0],Math.min(row.source_interval[1]-1,n));if(film.readyState)film.currentTime=(desired-row.source_interval[0]+.5)/30;draw(desired)}
+async function details(r){const id=++token;records=null;graph=null;const jobs=[];
+ if(r.graph)jobs.push(payload(r.graph.url,r.graph.sha256).then(b=>{if(id!==token)return;graph=JSON.parse(content(b));$("events").replaceChildren();for(const g of [...graph.states.map(s=>({n:s.frame,t:s.action})),...graph.events.map(e=>({n:e.start_frame,t:e.action||e.kind}))]){
+ if(!Number.isInteger(g.n)||g.n<r.source_interval[0]||g.n>=r.source_interval[1])continue;const btn=document.createElement("button");btn.textContent=g.n+" · "+g.t;btn.onclick=()=>seek(g.n);$("events").append(btn)}seen="";draw(frame)}));
+ if(edition==="guided")jobs.push(payload(r.labels_url,r.labels_sha256).then(b=>{if(id!==token)return;records=content(b).trimEnd().split("\n").map(JSON.parse);
+ if(records.length!==r.label_count||records.some((x,i)=>x.run_id!==r.run_id||x.camera_view!==r.camera||x.frame_index!==r.source_interval[0]+i||x.guidance_variant!==r.guidance_variant))throw Error("Frame labels do not match the selected recording");seen="";draw(frame)}));
+ await Promise.all(jobs).catch(e=>{$("scope").textContent+=" Data check failed. "+e.message});
+}
+function select(r,variant,n){if(!r){film.pause();ref.pause();row=null;graph=null;token++;$("player").hidden=$("assembly").hidden=true;return}film.pause();ref.pause();row=r;edition=variant==="guided"&&r.guided_url?"guided":"raw";desired=Number.isInteger(n)?n:r.source_interval[0];desired=Math.max(r.source_interval[0],Math.min(r.source_interval[1]-1,desired));seen="";rowsFor(r);showInfo();
+ film.src=url(edition==="guided"?r.guided_url:r.raw_url);film.load();if(edition==="guided"){ref.src=url(r.raw_url);ref.load()}else{ref.removeAttribute("src");ref.load()}
+ records=null;graph=null;draw(desired);details(r);
+}
+function rowsFor(r){if(!filtered().some(x=>x.id===r.id)){$("set").value="all";$("kind").value="all";listings()}$("recording").value=r.id}
+function navigate(q){const id=q.get("recording");if(id&&byId.has(id)){const r=byId.get(id),v=q.get("variant")||"raw",n=q.has("frame")?Number(q.get("frame")):r.source_interval[0];if(row?.id===r.id&&edition===v){seek(n);return}select(r,v,n);return}
+ if(q.has("set"))$("set").value=q.get("set");if(q.has("kind"))$("kind").value=q.get("kind");listings();select(filtered()[0],"raw")}
+async function adopt(marker,origin){if(!marker?.sha256||release&&(marker.generation<release.generation||marker.sha256===release.sha256))return;
+ const next=JSON.parse(content(await payload(marker.index_url,marker.sha256,origin)));if(release&&(marker.generation<release.generation||marker.sha256===release.sha256))return;
+ const old=row,ss=$("set").value,kk=$("kind").value;data=next;base=origin;release=marker;byId.clear();for(const r of data.recordings)byId.set(r.id,r);
+ options($("set"),[["all","All sets"],...marker.sets.map(s=>[s,s])],ss);options($("kind"),[["all","All actions"],...Object.keys(marker.by_kind).map(k=>[k,title(k)])],kk);listings();
+ $("summary").textContent=marker.completed+" of "+marker.planned+" planned full builds reached their target. "+marker.recordings+" verified camera recordings are available, with "+marker.guided+" matched guided videos.";
+ $("index").href=url(marker.index_url);download("archive",data.frame_labels.url,data.frame_labels.sha256,"legosim-correct-builds.jsonl.gz");
+ if(old&&byId.has(old.id)){row=byId.get(old.id);rowsFor(row);showInfo();if(row.labels_sha256!==old.labels_sha256||row.graph?.sha256!==old.graph?.sha256)details(row);return}
+ navigate(atStart);
+}
+async function refresh(){if(loading)return;loading=true;async function fetchRelease(b){if(!b)return;
+ const u=new URL("correct-builds/revision.json",b);u.searchParams.set("v",Math.floor(Date.now()/15000));const r=await fetch(u,{cache:"no-cache",signal:AbortSignal.timeout(10000)});if(r.ok)await adopt(await r.json(),b);
+ }try{await Promise.allSettled([fetchRelease(site),fetchRelease(feed),publicFeed.resolve().then(fetchRelease)])}finally{loading=false}}
+film.onloadedmetadata=()=>seek(desired??frame);function tick(){if(!row||film.seeking||!film.readyState)return;const n=Math.min(row.source_interval[1]-1,row.source_interval[0]+Math.floor(film.currentTime*30+.00001));if(desired!==null&&n!==desired)return;desired=null;draw(n)}
+film.onseeked=tick;film.ontimeupdate=()=>{if(film.paused||!film.requestVideoFrameCallback)tick()};film.onplay=()=>{desired=null;if(edition==="guided")ref.play().catch(()=>{})};film.onpause=()=>ref.pause();film.onended=()=>{ref.pause();draw(row.source_interval[1]-1)};
+if(film.requestVideoFrameCallback){const tick=(_,m)=>{if(row&&!film.paused&&!film.seeking&&desired===null)draw(row.source_interval[0]+Math.round(m.mediaTime*30));film.requestVideoFrameCallback(tick)};film.requestVideoFrameCallback(tick)}
+ref.onloadedmetadata=()=>{if(row)ref.currentTime=(frame-row.source_interval[0]+.5)/30};
+for(const e of ["pointerdown","keydown"])film.addEventListener(e,()=>desired=null,true);
+$("set").onchange=$("kind").onchange=()=>{listings();select(filtered()[0],"raw")};$("recording").onchange=e=>select(byId.get(e.target.value),edition);$("camera").onchange=e=>select(siblings(row).find(x=>x.camera===e.target.value),edition,frame);
+$("raw").onclick=()=>select(row,"raw",frame);$("guided").onclick=()=>select(row,"guided",frame);$("scrub").oninput=e=>seek(Number(e.target.value));
+window.addEventListener("hashchange",()=>{if(data)navigate(new URLSearchParams(location.hash.slice(1)))});document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
+adopt(JSON.parse($("initial").textContent),site).catch(e=>{$("summary").textContent="The correct-build index could not be verified. "+e.message}).finally(refresh);setInterval(refresh,20000);
+})();</script></body></html>
