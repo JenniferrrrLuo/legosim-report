@@ -1,0 +1,1316 @@
+{
+  "version": "1.0.0",
+  "cues": [
+    {
+      "cue": "none",
+      "arguments": [],
+      "visible_geometry": "The decision explicitly clears the display. The overlay is inactive and its geometry is empty.",
+      "visible_geometry_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "cue": "point-dot",
+      "arguments": [
+        {
+          "name": "socket",
+          "type": "SocketRef",
+          "required": true
+        },
+        {
+          "name": "stud",
+          "type": "StudRef",
+          "required": true
+        }
+      ],
+      "visible_geometry": "Receiving stud centre and visible source mark above the moving socket, both in image pixels.",
+      "visible_geometry_schema": {
+        "type": "object",
+        "properties": {
+          "center_px": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "source_mark_px": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "required": [
+          "center_px",
+          "source_mark_px"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "cue": "point-ring",
+      "arguments": [
+        {
+          "name": "socket",
+          "type": "SocketRef",
+          "required": true
+        },
+        {
+          "name": "stud",
+          "type": "StudRef",
+          "required": true
+        }
+      ],
+      "visible_geometry": "Receiving stud centre and visible source mark above the moving socket, both in image pixels.",
+      "visible_geometry_schema": {
+        "type": "object",
+        "properties": {
+          "center_px": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "source_mark_px": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "required": [
+          "center_px",
+          "source_mark_px"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "cue": "point-crosshair",
+      "arguments": [
+        {
+          "name": "socket",
+          "type": "SocketRef",
+          "required": true
+        },
+        {
+          "name": "stud",
+          "type": "StudRef",
+          "required": true
+        }
+      ],
+      "visible_geometry": "Receiving stud centre and visible source mark above the moving socket, both in image pixels.",
+      "visible_geometry_schema": {
+        "type": "object",
+        "properties": {
+          "center_px": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "source_mark_px": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "required": [
+          "center_px",
+          "source_mark_px"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "cue": "point-target-marker",
+      "arguments": [
+        {
+          "name": "socket",
+          "type": "SocketRef",
+          "required": true
+        },
+        {
+          "name": "stud",
+          "type": "StudRef",
+          "required": true
+        }
+      ],
+      "visible_geometry": "Receiving stud centre and visible source mark above the moving socket, both in image pixels.",
+      "visible_geometry_schema": {
+        "type": "object",
+        "properties": {
+          "center_px": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "source_mark_px": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "required": [
+          "center_px",
+          "source_mark_px"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "cue": "region-box",
+      "arguments": [
+        {
+          "name": "part",
+          "type": "PartId",
+          "required": true
+        }
+      ],
+      "visible_geometry": "The tight half-open bounding box of the visible target pixels.",
+      "visible_geometry_schema": {
+        "type": "object",
+        "properties": {
+          "bounds_ltrb_exclusive": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 4,
+            "maxItems": 4
+          }
+        },
+        "required": [
+          "bounds_ltrb_exclusive"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "cue": "region-mask-spotlight",
+      "arguments": [
+        {
+          "name": "part",
+          "type": "PartId",
+          "required": true
+        }
+      ],
+      "visible_geometry": "The visible foreground mask and its half-open crop.",
+      "visible_geometry_schema": {
+        "type": "object",
+        "properties": {
+          "bounds_ltrb_exclusive": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "mask_msb_base64": {
+            "type": "string",
+            "contentEncoding": "base64"
+          }
+        },
+        "required": [
+          "bounds_ltrb_exclusive",
+          "mask_msb_base64"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "cue": "region-polygon",
+      "arguments": [
+        {
+          "name": "surface",
+          "type": "SurfaceRef",
+          "required": true
+        }
+      ],
+      "visible_geometry": "The support patch perimeter in display order and the flag for a partially covered patch.",
+      "visible_geometry_schema": {
+        "type": "object",
+        "properties": {
+          "polygon_px": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 3
+          },
+          "covered": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "polygon_px",
+          "covered"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "cue": "relation-correspondence",
+      "arguments": [
+        {
+          "name": "pairs",
+          "type": "[PointRef, PointRef][]",
+          "required": true
+        }
+      ],
+      "visible_geometry": "Visible ordered source and receiving endpoints grouped by correspondence ID.",
+      "visible_geometry_schema": {
+        "type": "object",
+        "properties": {
+          "pairs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "pair": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "endpoints_px": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "required": [
+                "pair",
+                "endpoints_px"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "pairs"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "cue": "relation-angle",
+      "arguments": [
+        {
+          "name": "from",
+          "type": "AxisRef",
+          "required": true
+        },
+        {
+          "name": "to",
+          "type": "AxisRef",
+          "required": true
+        },
+        {
+          "name": "axis",
+          "type": "AxisRef",
+          "required": true
+        }
+      ],
+      "visible_geometry": "Three displayed ray points, 18 ordered arc samples, and the remaining turn in degrees.",
+      "visible_geometry_schema": {
+        "type": "object",
+        "properties": {
+          "rays_px": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "arc_px": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 18,
+            "maxItems": 18
+          },
+          "remaining_degrees": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "rays_px",
+          "arc_px",
+          "remaining_degrees"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "cue": "relation-distance",
+      "arguments": [
+        {
+          "name": "point",
+          "type": "PointRef",
+          "required": true
+        },
+        {
+          "name": "target",
+          "type": "PointRef",
+          "required": true
+        },
+        {
+          "name": "axis",
+          "type": "AxisRef",
+          "required": true
+        }
+      ],
+      "visible_geometry": "The visible witness segment, the displayed bracket endpoints, its label anchor and the gap in millimetres.",
+      "visible_geometry_schema": {
+        "type": "object",
+        "properties": {
+          "witness_px": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "dimension_px": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "label_anchor_px": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "calibrated_gap_mm": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "witness_px",
+          "dimension_px",
+          "label_anchor_px",
+          "calibrated_gap_mm"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "cue": "motion-translation",
+      "arguments": [
+        {
+          "name": "part",
+          "type": "PartId",
+          "required": true
+        },
+        {
+          "name": "target",
+          "type": "PoseRef",
+          "required": true
+        },
+        {
+          "name": "axis",
+          "type": "AxisRef",
+          "required": true
+        }
+      ],
+      "visible_geometry": "The shaft base and arrow tip, in display order.",
+      "visible_geometry_schema": {
+        "type": "object",
+        "properties": {
+          "arrow_px": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "required": [
+          "arrow_px"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "cue": "motion-rotation",
+      "arguments": [
+        {
+          "name": "from",
+          "type": "AxisRef",
+          "required": true
+        },
+        {
+          "name": "to",
+          "type": "AxisRef",
+          "required": true
+        },
+        {
+          "name": "axis",
+          "type": "AxisRef",
+          "required": true
+        }
+      ],
+      "visible_geometry": "Three displayed ray points, 18 ordered arc samples, and the remaining turn in degrees.",
+      "visible_geometry_schema": {
+        "type": "object",
+        "properties": {
+          "rays_px": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "arc_px": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 18,
+            "maxItems": 18
+          },
+          "remaining_degrees": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "rays_px",
+          "arc_px",
+          "remaining_degrees"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "cue": "motion-path",
+      "arguments": [
+        {
+          "name": "part",
+          "type": "PartId",
+          "required": true
+        },
+        {
+          "name": "target",
+          "type": "PoseRef",
+          "required": true
+        },
+        {
+          "name": "plan",
+          "type": "PlanRef",
+          "required": false
+        }
+      ],
+      "visible_geometry": "The projected route, ordered legs and destination footprint. Goal-only display contains the footprint.",
+      "visible_geometry_schema": {
+        "type": "object",
+        "properties": {
+          "display": {
+            "enum": [
+              "goal_only",
+              "remaining_path"
+            ]
+          },
+          "destination": {
+            "type": "object",
+            "properties": {
+              "polygon_xy": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "minItems": 3
+              },
+              "long_axis_xy": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "required": [
+              "polygon_xy",
+              "long_axis_xy"
+            ],
+            "additionalProperties": false
+          },
+          "path_xy": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 2
+          },
+          "footprints": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "polygon_xy": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "minItems": 3
+                },
+                "long_axis_xy": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "required": [
+                "polygon_xy",
+                "long_axis_xy"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0
+          },
+          "legs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "start_xy": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "end_xy": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "required": [
+                "start_xy",
+                "end_xy"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0
+          }
+        },
+        "required": [
+          "display",
+          "destination"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "display": {
+                  "const": "remaining_path"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "path_xy",
+                "legs"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "cue": "motion-pose-sequence-2d",
+      "arguments": [
+        {
+          "name": "part",
+          "type": "PartId",
+          "required": true
+        },
+        {
+          "name": "target",
+          "type": "PoseRef",
+          "required": true
+        },
+        {
+          "name": "plan",
+          "type": "PlanRef",
+          "required": false
+        }
+      ],
+      "visible_geometry": "The projected route, intermediate footprints and destination. Each footprint contains a perimeter and a long axis.",
+      "visible_geometry_schema": {
+        "type": "object",
+        "properties": {
+          "display": {
+            "enum": [
+              "goal_only",
+              "next_footprints"
+            ]
+          },
+          "destination": {
+            "type": "object",
+            "properties": {
+              "polygon_xy": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "minItems": 3
+              },
+              "long_axis_xy": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "required": [
+              "polygon_xy",
+              "long_axis_xy"
+            ],
+            "additionalProperties": false
+          },
+          "path_xy": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 2
+          },
+          "footprints": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "polygon_xy": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "minItems": 3
+                },
+                "long_axis_xy": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "required": [
+                "polygon_xy",
+                "long_axis_xy"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0
+          },
+          "legs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "start_xy": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "end_xy": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "required": [
+                "start_xy",
+                "end_xy"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0
+          }
+        },
+        "required": [
+          "display",
+          "destination"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "display": {
+                  "const": "next_footprints"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "path_xy",
+                "legs",
+                "footprints"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "cue": "ghost-brick",
+      "arguments": [
+        {
+          "name": "part",
+          "type": "PartId",
+          "required": true
+        },
+        {
+          "name": "target",
+          "type": "PoseRef",
+          "required": true
+        }
+      ],
+      "visible_geometry": "The labelled anchor and the portion of the projected target mesh that passes the camera depth test.",
+      "visible_geometry_schema": {
+        "type": "object",
+        "properties": {
+          "visible_anchor_px": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "visible_target_mask": {
+            "type": "object",
+            "properties": {
+              "bounds_ltrb_exclusive": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "minItems": 4,
+                "maxItems": 4
+              },
+              "mask_msb_base64": {
+                "type": "string",
+                "contentEncoding": "base64"
+              }
+            },
+            "required": [
+              "bounds_ltrb_exclusive",
+              "mask_msb_base64"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "visible_anchor_px",
+          "visible_target_mask"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "cue": "animated-ghost-brick",
+      "arguments": [
+        {
+          "name": "part",
+          "type": "PartId",
+          "required": true
+        },
+        {
+          "name": "target",
+          "type": "PoseRef",
+          "required": true
+        },
+        {
+          "name": "plan",
+          "type": "PlanRef",
+          "required": false
+        }
+      ],
+      "visible_geometry": "The depth-tested preview mask, visible anchor and phase. Goal-only display contains the destination footprint.",
+      "visible_geometry_schema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "display": {
+                "const": "animated_ghost"
+              },
+              "visible_anchor_px": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "visible_target_mask": {
+                "type": "object",
+                "properties": {
+                  "bounds_ltrb_exclusive": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "minItems": 4,
+                    "maxItems": 4
+                  },
+                  "mask_msb_base64": {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  }
+                },
+                "required": [
+                  "bounds_ltrb_exclusive",
+                  "mask_msb_base64"
+                ],
+                "additionalProperties": false
+              },
+              "preview_phase": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "display",
+              "visible_anchor_px",
+              "visible_target_mask",
+              "preview_phase"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "display": {
+                "const": "goal_only"
+              },
+              "destination": {
+                "type": "object",
+                "properties": {
+                  "polygon_xy": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    "minItems": 3
+                  },
+                  "long_axis_xy": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                },
+                "required": [
+                  "polygon_xy",
+                  "long_axis_xy"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "display",
+              "destination"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "cue": "pose-2d",
+      "arguments": [
+        {
+          "name": "part",
+          "type": "PartId",
+          "required": true
+        },
+        {
+          "name": "footprint",
+          "type": "FootprintRef",
+          "required": true
+        }
+      ],
+      "visible_geometry": "The visible source region and heading runs, the target perimeter with solid and dashed segments, and the direction of the axis in the legend. The optional target centreline appears when the renderer draws it over the seat.",
+      "visible_geometry_schema": {
+        "type": "object",
+        "properties": {
+          "source_region": {
+            "type": "object",
+            "properties": {
+              "bounds_ltrb_exclusive": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "minItems": 4,
+                "maxItems": 4
+              },
+              "mask_msb_base64": {
+                "type": "string",
+                "contentEncoding": "base64"
+              },
+              "anchor_px": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "visible_pixels": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "bounds_ltrb_exclusive",
+              "mask_msb_base64",
+              "anchor_px",
+              "visible_pixels"
+            ],
+            "additionalProperties": false
+          },
+          "source_heading_segments_px": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 0
+          },
+          "corners_px": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 3
+          },
+          "segments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "points_px": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "visible": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "points_px",
+                "visible"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0
+          },
+          "heading_px": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "heading_displayed": {
+            "type": "boolean"
+          },
+          "legend_axis_unit_xy": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "required": [
+          "source_region",
+          "source_heading_segments_px",
+          "corners_px",
+          "segments",
+          "heading_displayed",
+          "legend_axis_unit_xy"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "heading_displayed": {
+                  "const": true
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "heading_px"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "heading_px"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "cue": "pose-keypoints",
+      "arguments": [
+        {
+          "name": "keypoints",
+          "type": "[SocketRef, StudRef][]",
+          "required": true
+        }
+      ],
+      "visible_geometry": "The name and visible moving and receiving marks of each displayed keypoint pair.",
+      "visible_geometry_schema": {
+        "type": "object",
+        "properties": {
+          "keypoints": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "source_mark_px": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "target_px": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "required": [
+                "name",
+                "source_mark_px",
+                "target_px"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "keypoints"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

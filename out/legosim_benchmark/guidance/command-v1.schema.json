@@ -1,0 +1,607 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "cue": {
+          "const": "none"
+        },
+        "args": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "cue",
+        "args"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "cue": {
+          "const": "point-dot"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "socket": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+            },
+            "stud": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+            }
+          },
+          "required": [
+            "socket",
+            "stud"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "cue",
+        "args"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "cue": {
+          "const": "point-ring"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "socket": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+            },
+            "stud": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+            }
+          },
+          "required": [
+            "socket",
+            "stud"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "cue",
+        "args"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "cue": {
+          "const": "point-crosshair"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "socket": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+            },
+            "stud": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+            }
+          },
+          "required": [
+            "socket",
+            "stud"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "cue",
+        "args"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "cue": {
+          "const": "point-target-marker"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "socket": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+            },
+            "stud": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+            }
+          },
+          "required": [
+            "socket",
+            "stud"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "cue",
+        "args"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "cue": {
+          "const": "region-box"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "part": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+            }
+          },
+          "required": [
+            "part"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "cue",
+        "args"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "cue": {
+          "const": "region-mask-spotlight"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "part": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+            }
+          },
+          "required": [
+            "part"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "cue",
+        "args"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "cue": {
+          "const": "region-polygon"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "surface": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+            }
+          },
+          "required": [
+            "surface"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "cue",
+        "args"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "cue": {
+          "const": "relation-correspondence"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "pairs": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "pairs"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "cue",
+        "args"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "cue": {
+          "const": "relation-angle"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+            },
+            "to": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+            },
+            "axis": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+            }
+          },
+          "required": [
+            "from",
+            "to",
+            "axis"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "cue",
+        "args"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "cue": {
+          "const": "relation-distance"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "point": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+            },
+            "target": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+            },
+            "axis": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+            }
+          },
+          "required": [
+            "point",
+            "target",
+            "axis"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "cue",
+        "args"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "cue": {
+          "const": "motion-translation"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "part": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+            },
+            "target": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+            },
+            "axis": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+            }
+          },
+          "required": [
+            "part",
+            "target",
+            "axis"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "cue",
+        "args"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "cue": {
+          "const": "motion-rotation"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+            },
+            "to": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+            },
+            "axis": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+            }
+          },
+          "required": [
+            "from",
+            "to",
+            "axis"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "cue",
+        "args"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "cue": {
+          "const": "motion-path"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "part": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+            },
+            "target": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+            },
+            "plan": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+            }
+          },
+          "required": [
+            "part",
+            "target"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "cue",
+        "args"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "cue": {
+          "const": "motion-pose-sequence-2d"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "part": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+            },
+            "target": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+            },
+            "plan": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+            }
+          },
+          "required": [
+            "part",
+            "target"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "cue",
+        "args"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "cue": {
+          "const": "ghost-brick"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "part": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+            },
+            "target": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+            }
+          },
+          "required": [
+            "part",
+            "target"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "cue",
+        "args"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "cue": {
+          "const": "animated-ghost-brick"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "part": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+            },
+            "target": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+            },
+            "plan": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+            }
+          },
+          "required": [
+            "part",
+            "target"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "cue",
+        "args"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "cue": {
+          "const": "pose-2d"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "part": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+            },
+            "footprint": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+            }
+          },
+          "required": [
+            "part",
+            "footprint"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "cue",
+        "args"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "cue": {
+          "const": "pose-keypoints"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "keypoints": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_:-]+(?:\\.[A-Za-z0-9_:-]+)*$"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "keypoints"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "cue",
+        "args"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}
