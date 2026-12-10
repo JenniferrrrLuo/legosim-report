@@ -9,7 +9,8 @@
 <p id="pending-frame" role="status" hidden></p>
 <aside id="policy-replays" hidden><h3>Longer policy replays</h3><div id="policy-links"></div></aside>
 <div class="grid"><div><h3>Raw video</h3><video id="raw" muted playsinline preload="metadata"></video></div><div><h3>Guided video</h3><video id="guided" controls muted playsinline preload="metadata"></video></div></div>
-<div class="controls"><button type="button" id="play-start">Play from start</button><button type="button" id="longest" hidden>Play longest visible interval</button><label>Playback speed <select id="speed"><option value="1">1×</option><option value="0.5">0.5×</option><option value="0.25">0.25×</option></select></label><button type="button" id="prev">Previous frame</button><button type="button" id="next">Next frame</button><button type="button" id="focus">Example frame</button><a id="permalink">Link to this frame</a></div>
+<div class="controls"><button type="button" id="longest" hidden style="background:#14584e;color:white">Play continuous cue</button><button type="button" id="play-start">Play full recording from start</button><label>Playback speed <select id="speed"><option value="1">1×</option><option value="0.5">0.5×</option><option value="0.25">0.25×</option></select></label><button type="button" id="prev">Previous frame</button><button type="button" id="next">Next frame</button><button type="button" id="focus">Example frame</button><a id="permalink">Link to this frame</a></div>
+<p class="links" id="span-downloads" hidden><strong id="span-caption">Continuous cue clip</strong><a id="span-guided">Guided MP4</a><a id="span-raw">Raw MP4</a><a id="span-labels">Original-frame JSONL</a><button type="button" id="span-csv">Frame CSV</button><a id="span-proof">Frame verification</a></p><p id="span-alternative" hidden><a id="span-other"></a></p>
 <label for="scrub">Source frame</label> <input type="range" id="scrub" step="1" style="width:min(36rem,95%);vertical-align:middle">
 <p id="coverage"></p><p id="frame-state"></p><details id="activity" hidden><summary>Cue intervals</summary><div id="intervals" class="controls"></div></details>
 <h3>Expected model output</h3><p id="clock"></p><p id="decision" class="meta"></p><div class="grid"><div><h3>Executable command</h3><pre id="command"></pre></div><div><h3>Visible overlay</h3><pre id="geometry"></pre></div></div>
@@ -17,8 +18,8 @@
 <p class="links"><a id="raw-link">Raw source video</a><a id="guided-link">Guided video</a><a id="labels" hidden>Download clip labels</a><a id="context">Instruction context</a></p>
 <h3>Physical checks</h3><p id="physical"></p><div id="warnings"></div>
 <h3>Timing in this replay</h3><p id="timing"></p><details><summary>Decoded visibility at this frame</summary><pre id="proof"></pre><a id="visibility-link" hidden>Download visibility checks for every frame</a></details></section>
-<footer class="panel"><h2>Downloads</h2><p class="links"><a id="archive" hidden>Download gallery frame labels</a><a id="index">Gallery index</a><a href="guidance/expected-frame-v1.schema.json">Frame schema</a><a href="model_interface.html">Model interface and scoring</a></p><p>The example frame identifies the gallery choice. Other frames can show a different instruction decision or visibility state. Each frame record identifies its selected command, visible geometry and reference source. Human cue benefit remains unmeasured in these replays.</p></footer>
-</main><script type="application/json" id="initial">{"url":"guidance_gallery.html","index_url":"guidance/gallery/data/432fad1862525ff8ad3f37b150f9ac05d3f9915765dbe4bd85e700de91618207.json","sha256":"432fad1862525ff8ad3f37b150f9ac05d3f9915765dbe4bd85e700de91618207","cue_types":19,"withheld":true,"examples":154,"label_records":5495,"complete_camera_recordings":154,"policy_replays":[{"cue":"point-ring","recording_id":"81dc78afbd25fe8465fb32a9","run_id":"10349-6582595-steps01-02-pour-1734279446-wrong_position-a0004-native-planned-candidate","batch":"first","set":"10349","camera":"gaze_centered","source_interval":[0,514],"visible_interval":[122,255],"frames":514,"fps":30,"visible_frames":133,"expected_command":{"cue":"point-ring","args":{"socket":"p002.connector.0","stud":"p001.connector.13"}},"guidance_variant":"first/excerpts/attempts/001/execution/policy","both_hand_meshes":true,"with_physical_warnings":true,"reference_source":"policy-selected","decoded_changed_frames":133,"url":"recordings.html?recording=81dc78afbd25fe8465fb32a9\u0026variant=guided\u0026frame=122#player","download_clip":{"source_interval":[150,210],"frames":60,"fps":30,"raw_url":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/884246aeace09557cd142e9e72b69537fb961c0d09dc50fd7e37ab54e5bb1b7a.mp4","raw_sha256":"884246aeace09557cd142e9e72b69537fb961c0d09dc50fd7e37ab54e5bb1b7a","guided_url":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/9ffdb00d41fc0220b697859bc822658b13885f3080d282f39bbe50f2a88c23ef.mp4","guided_sha256":"9ffdb00d41fc0220b697859bc822658b13885f3080d282f39bbe50f2a88c23ef","labels_url":"guidance/gallery/labels/6be0e86566d286869d6d26c378213346d59e321b311050254192bf8d8a9286d2.jsonl","labels_sha256":"6be0e86566d286869d6d26c378213346d59e321b311050254192bf8d8a9286d2","guidance_variant":"first/excerpts/attempts/001/execution/checkpoints/frames-00150-00210-in-frames-00000-00514/policy","decoded_changed_frames":60}},{"cue":"region-box","recording_id":"f498f24d496cc22eb919ce4d","run_id":"10348-6582589-steps01-02-pour-469212183-wrong_part-a0001-returned-before-attachment","batch":"first","set":"10348","camera":"gaze_centered","source_interval":[0,137],"visible_interval":[15,89],"frames":137,"fps":30,"visible_frames":74,"expected_command":{"cue":"region-box","args":{"part":"p001"}},"guidance_variant":"first/scenarios/runs/attempts/001/execution/policy","both_hand_meshes":true,"with_physical_warnings":false,"reference_source":"policy-selected","decoded_changed_frames":74,"url":"recordings.html?recording=f498f24d496cc22eb919ce4d\u0026variant=guided\u0026frame=15#player"}],"generation":120}</script>
+<footer class="panel"><h2>Downloads</h2><p class="links"><a id="archive" hidden>Download gallery frame labels</a><a id="index">Gallery index</a><a id="continuous-index" hidden>Continuous clips manifest</a><a href="guidance/expected-frame-v1.schema.json">Frame schema</a><a href="model_interface.html">Model interface and scoring</a></p><p>The example frame identifies the gallery choice. Other frames can show a different instruction decision or visibility state. Each frame record identifies its selected command, visible geometry and reference source. Human cue benefit remains unmeasured in these replays.</p></footer>
+</main><script type="application/json" id="initial">{"url":"guidance_gallery.html","index_url":"guidance/gallery/data/3f480242ba3e551168843002a9b274c980a80c23f343a74d78ef368a0a659432.json","sha256":"3f480242ba3e551168843002a9b274c980a80c23f343a74d78ef368a0a659432","cue_types":19,"withheld":true,"examples":154,"label_records":5495,"complete_camera_recordings":154,"policy_replays":[{"cue":"point-ring","recording_id":"81dc78afbd25fe8465fb32a9","run_id":"10349-6582595-steps01-02-pour-1734279446-wrong_position-a0004-native-planned-candidate","batch":"first","set":"10349","camera":"gaze_centered","source_interval":[0,514],"visible_interval":[122,255],"frames":514,"fps":30,"visible_frames":133,"expected_command":{"cue":"point-ring","args":{"socket":"p002.connector.0","stud":"p001.connector.13"}},"guidance_variant":"first/excerpts/attempts/001/execution/policy","both_hand_meshes":true,"with_physical_warnings":true,"reference_source":"policy-selected","decoded_changed_frames":133,"url":"recordings.html?recording=81dc78afbd25fe8465fb32a9&variant=guided&frame=122#player","download_clip":{"source_interval":[150,210],"frames":60,"fps":30,"raw_url":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/884246aeace09557cd142e9e72b69537fb961c0d09dc50fd7e37ab54e5bb1b7a.mp4","raw_sha256":"884246aeace09557cd142e9e72b69537fb961c0d09dc50fd7e37ab54e5bb1b7a","guided_url":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/9ffdb00d41fc0220b697859bc822658b13885f3080d282f39bbe50f2a88c23ef.mp4","guided_sha256":"9ffdb00d41fc0220b697859bc822658b13885f3080d282f39bbe50f2a88c23ef","labels_url":"guidance/gallery/labels/6be0e86566d286869d6d26c378213346d59e321b311050254192bf8d8a9286d2.jsonl","labels_sha256":"6be0e86566d286869d6d26c378213346d59e321b311050254192bf8d8a9286d2","guidance_variant":"first/excerpts/attempts/001/execution/checkpoints/frames-00150-00210-in-frames-00000-00514/policy","decoded_changed_frames":60}},{"cue":"region-box","recording_id":"f498f24d496cc22eb919ce4d","run_id":"10348-6582589-steps01-02-pour-469212183-wrong_part-a0001-returned-before-attachment","batch":"first","set":"10348","camera":"gaze_centered","source_interval":[0,137],"visible_interval":[15,89],"frames":137,"fps":30,"visible_frames":74,"expected_command":{"cue":"region-box","args":{"part":"p001"}},"guidance_variant":"first/scenarios/runs/attempts/001/execution/policy","both_hand_meshes":true,"with_physical_warnings":false,"reference_source":"policy-selected","decoded_changed_frames":74,"url":"recordings.html?recording=f498f24d496cc22eb919ce4d&variant=guided&frame=15#player"}],"continuous_clips":{"index_url":"guidance/gallery/data/0e140d5262b74d7cfac603ae251fde78e04b7d59b13e6e840a943be0c6f1deaf.json","sha256":"0e140d5262b74d7cfac603ae251fde78e04b7d59b13e6e840a943be0c6f1deaf","verified":122,"by_cue":{"animated-ghost-brick":8,"ghost-brick":8,"motion-rotation":8,"pose-2d":6,"region-polygon":8,"relation-angle":8,"motion-path":6,"motion-pose-sequence-2d":6,"motion-translation":6,"point-crosshair":6,"point-dot":6,"point-ring":6,"point-target-marker":6,"pose-keypoints":6,"relation-correspondence":6,"relation-distance":6,"region-box":8,"region-mask-spotlight":8}},"generation":124,"asset_base":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/9cc8a42103fa5202a3c6cc46852e7ca88c859982/out/legosim_benchmark/"}</script>
 <script>
 "use strict";
 (() => {
@@ -27,6 +28,7 @@
     ? new URL("https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/out/legosim_benchmark/"):null;
   const starts=JSON.parse($("initial").textContent), memory=new Map(), comparisons=new Map(), hashes=new Map(), blobs=new Map();
   let catalog=null,release=null,base=site,kind=null,row=null,frame=null,drawn=null,sequence=0,polling=false;
+  let cutTable={},cutDigest=null,cutLoading=null,defaultToCue=true;
   let requested=new URLSearchParams(location.hash.slice(1)||location.search.slice(1)),previousRequest=null,playOnLoad=false,rangeEnd=null,pendingFrame=null,policyKey="";
   const title=k=>k==="withheld-point-ring"?"Point-ring withheld":k==="none"?"None (clear view)":k;
   const cameraName=c=>c==="gaze_centered"?"Gaze-centered":"Expanded head";
@@ -97,19 +99,22 @@ return {url:mediaAddress,resolve:pinnedFeed,get pinned(){return pinned}};
     for(const b of $("cues").children)b.setAttribute("aria-pressed",String(b.dataset.cue===kind));
   }
   function physical(){
-    const names=Object.entries(row.physical_checks||{}).filter(([,v])=>v==="failed").map(([k])=>k);
-    const hasWarning=row.physical_status==="failed"||row.warnings.length||row.untimed_warnings.length;
+    const cut=defaultToCue&&kind!=="none"&&kind!=="withheld-point-ring"?cutTable[row.id]:null;
+    const span=cut?.source_interval||[row.source_start,row.source_end],context=cut?.physical_context||row;
+    const warnings=(context.warnings||[]).filter(w=>Number.isInteger(w.start_frame)&&Number.isInteger(w.end_frame)&&w.start_frame<span[1]&&w.end_frame>span[0]);
+    const untimed=context.untimed_warnings||[],names=Object.entries(context.physical_checks||{}).filter(([,v])=>v==="failed").map(([k])=>k);
+    const hasWarning=context.physical_status==="failed"||warnings.length||untimed.length;
     $("physical").className=hasWarning?"warn":"";
-    const hands=row.both_hand_meshes===true?"Both hand meshes rendered.":row.both_hand_meshes===false?"The renderer reported fewer than two hand meshes.":"Hand mesh inclusion is unknown.";
-    const status=hasWarning?"Playable with physical warnings":row.physical_status==="passed"?"Physically validated":"Physical checks "+(row.physical_status||"unevaluated");
-    $("physical").textContent=status+". "+hands+(names.length?" Failed checks include "+names.join(", ")+".":"");
-    if(row.source_physical_status==="failed"&&!hasWarning)$("physical").textContent+=" The source trajectory has warnings outside this clip.";
+    const hands=context.both_hand_meshes===true?"Both hand meshes rendered.":context.both_hand_meshes===false?"The renderer reported fewer than two hand meshes.":"Hand mesh inclusion is unknown.";
+    const status=hasWarning?"Playable with physical warnings":context.physical_status==="passed"?"Physically validated":"Physical checks "+(context.physical_status||"unevaluated");
+    $("physical").textContent=(cut?"Continuous cue clip ":"Full recording ")+timeRange(...span)+". "+status+". "+hands+(names.length?" Failed checks include "+names.join(", ")+".":"");
+    if(context.source_physical_status==="failed"&&!hasWarning)$("physical").textContent+=" The source trajectory has warnings outside this clip.";
     $("warnings").replaceChildren();
-    for(const w of [...row.warnings,...row.untimed_warnings]){
+    for(const w of [...warnings.map(w=>({...w,start_frame:Math.max(w.start_frame,span[0]),end_frame:Math.min(w.end_frame,span[1])})),...untimed]){
       const details=document.createElement("details"), summary=document.createElement("summary"), p=document.createElement("pre");
       summary.textContent=[w.check,w.hand,w.part,w.reason].filter(Boolean).join(" · ")+(Number.isInteger(w.start_frame)?" · ["+w.start_frame+", "+w.end_frame+")":" · timing unknown");
       p.textContent=JSON.stringify({measurement:w.measurement??null,limit:w.limit??null},null,2);details.append(summary,p);
-      if(Number.isInteger(w.start_frame)){const button=document.createElement("button");const target=Math.max(row.source_start,w.start_frame);button.textContent="Seek to frame "+target;button.onclick=()=>seek(target);details.append(button)}
+      if(Number.isInteger(w.start_frame)&&w.start_frame<span[1]&&Number.isInteger(w.end_frame)&&w.end_frame>span[0]){const button=document.createElement("button");const target=Math.max(span[0],w.start_frame);button.textContent="Seek to frame "+target;button.onclick=()=>seek(target);details.append(button)}
       $("warnings").append(details);
     }
   }
@@ -121,13 +126,44 @@ return {url:mediaAddress,resolve:pinnedFeed,get pinned(){return pinned}};
   }
   function clearBookmark(){pendingFrame=null;$("pending-frame").hidden=true}
   function timeRange(a,b){return "["+a+", "+b+")";}
+  async function loadCuts(rev,origin){
+    const index=rev.continuous_clips;if(!index||index.browser_bounded!==index.verified||cutDigest===index.sha256||cutLoading===index.sha256)return;
+    cutLoading=index.sha256;
+    try{const data=JSON.parse(new TextDecoder().decode(await verified(index.index_url,index.sha256,origin)));
+      if(release?.continuous_clips?.sha256!==index.sha256)return;
+      cutTable=data.cuts;cutDigest=index.sha256;const link=$("continuous-index");if(link){link.hidden=false;link.href=address("guidance/gallery/continuous-clips.json",origin)}if(row){showCuts(row);physical()}
+    }catch{}finally{if(cutLoading===index.sha256)cutLoading=null}
+  }
+  function showCuts(e){
+    const cut=cutTable[e.id],span=e.longest_visible_interval,ordinary=kind!=="none"&&kind!=="withheld-point-ring";
+    $("span-downloads").hidden=!cut;$("span-alternative").hidden=true;
+    if(cut){
+      $("span-caption").textContent="Continuous cue clip · "+cut.frames+" frames · "+(cut.frames/30).toFixed(2)+" s · "+timeRange(...cut.source_interval);
+      for(const [id,key,ext] of [["span-guided","guided","mp4"],["span-raw","raw","mp4"],["span-labels","labels","jsonl"],["span-proof","proof","json"]])
+        download(id,cut[key+"_url"],cut[key+"_sha256"],e.id+"-"+key+"."+ext);
+      $("span-csv").onclick=async()=>{
+        const body=await verified(cut.labels_url,cut.labels_sha256),rows=new TextDecoder().decode(body).trimEnd().split("\n").map(JSON.parse);
+        const fields=["run_id","guidance_variant","camera_view","frame_index","timestamp_s","decision_frame","reference_source","expected_command","expected_overlay"];
+        const cell=v=>'"'+String(typeof v==="object"?JSON.stringify(v):v).replaceAll('"','""')+'"';
+        const csv=[fields.join(","),...rows.map(r=>fields.map(k=>cell(r[k])).join(","))].join("\r\n")+"\r\n";
+        const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download=e.id+"-frames.csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+      };
+    }
+    if(ordinary&&span&&span[1]-span[0]===1){
+      const choices=(catalog.groups[kind]||[]).map(id=>catalog.examples[id]).filter(x=>x.longest_visible_interval&&x.longest_visible_interval[1]-x.longest_visible_interval[0]>=2)
+        .sort((a,b)=>Number(b.camera_view===e.camera_view)-Number(a.camera_view===e.camera_view)||(b.longest_visible_interval[1]-b.longest_visible_interval[0])-(a.longest_visible_interval[1]-a.longest_visible_interval[0]));
+      const other=choices[0];if(other){const [a,b]=other.longest_visible_interval,u=new URL(location.href);u.hash=new URLSearchParams({cue:kind,example:other.id,frame:a});
+        $("span-other").href=u;$("span-other").textContent="Watch "+kind+" stay visible for "+(b-a)+" frames in another example";$("span-alternative").hidden=false;}
+    }
+  }
   function coverage(e){
     const size=e.source_end-e.source_start,full=e.source_start===e.raw_start&&e.source_end===e.raw_end,v=e.visibility,span=e.longest_visible_interval;
     $("scrub").min=e.source_start;$("scrub").max=e.source_end-1;
     $("coverage").textContent=(full?"This guided video covers all ":"This guided excerpt covers ")+size+(full?" recorded camera frames":" of "+(e.raw_end-e.raw_start)+" recorded camera frames")+" ("+(size/30).toFixed(2)+" s).";
     if(v)$("coverage").textContent+=" The renderer displayed a cue on "+v.visible+" frames, withheld a selected cue on "+v.withheld+", and selected none on "+v.clear+".";
     if(span)$("coverage").textContent+=" Longest uninterrupted display of "+(kind==="withheld-point-ring"?"point-ring":kind)+" spans "+(span[1]-span[0])+" frames "+timeRange(...span)+".";
-    $("longest").hidden=!span;$("activity").hidden=!e.activity?.length;$("intervals").replaceChildren();
+    $("longest").hidden=!span;if(span)$("longest").textContent=span[1]-span[0]===1?"Show single visible frame":"Play continuous cue";
+    showCuts(e);$("activity").hidden=!e.activity?.length;$("intervals").replaceChildren();
     for(const segment of e.activity||[]){
       const b=document.createElement("button");b.type="button";b.textContent=timeRange(segment.start_frame,segment.end_frame)+" · "+segment.cue+" · "+segment.state;
       b.onclick=()=>seek(segment.start_frame);$("intervals").append(b);
@@ -226,13 +262,13 @@ return {url:mediaAddress,resolve:pinnedFeed,get pinned(){return pinned}};
     $("raw-link").href=address(e.raw_url);$("guided-link").href=address(e.guided_url);$("context").href=address(e.instruction_url);
   }
   function select(e,at,resume=false,bookmark=false){
-    if(!e)return;if(bookmark)holdBookmark(e,at);else clearBookmark();row=e;$("player").hidden=false;controls();describe(e);
+    if(!e)return;if(bookmark)holdBookmark(e,at);else clearBookmark();if(row?.id!==e.id)defaultToCue=true;row=e;$("player").hidden=false;controls();describe(e);
     guided.pause();raw.pause();rangeEnd=null;drawn=null;frame=Math.max(e.source_start,Math.min(e.source_end-1,Number.isInteger(at)?at:e.focus));previousRequest=frame;playOnLoad=resume;
     raw.src=address(e.raw_url);guided.src=address(e.guided_url);raw.load();guided.load();speed();draw(frame);loadLabels(e);loadProof(e);
   }
   function choose(cue,id,at,bookmark=false){const options=catalog.groups[cue];if(!options?.length)return;kind=cue;select(catalog.examples[options.includes(id)?id:options[0]],at,false,bookmark)}
   function paint(rev,data,origin){
-    const previous=row;release=rev;catalog=data;base=origin;
+    const previous=row;release=rev;catalog=data;base=origin;loadCuts(rev,origin);
     $("summary").textContent=(Object.keys(data.groups).filter(k=>k!=="withheld-point-ring"&&data.groups[k].length).length)+
       " cue types have a verified example. "+Object.keys(data.examples).length+" camera clips are available. The default examples use "+
       data.default_sources.intervals+" source intervals across "+data.default_sources.trajectories+" trajectories. "+
@@ -257,17 +293,31 @@ return {url:mediaAddress,resolve:pinnedFeed,get pinned(){return pinned}};
     if(!rev||!rev.sha256||!rev.index_url)return;
     if(rev.asset_base&&/^https:\/\/raw\.githubusercontent\.com\/JenniferrrrLuo\/legosim-report\/[0-9a-f]{40}\/out\/legosim_benchmark\/$/.test(rev.asset_base))origin=new URL(rev.asset_base);
     if(release&&rev.generation<release.generation)return;
-    if(release&&rev.sha256===release.sha256){if(rev.generation>release.generation){release=rev;if(row)describe(row)}return}
+    if(release&&rev.sha256===release.sha256){if(rev.generation>release.generation){
+      if(rankCuts(release.continuous_clips)>rankCuts(rev.continuous_clips))rev={...rev,continuous_clips:release.continuous_clips};
+      release=rev;base=origin;loadCuts(rev,origin);if(row)describe(row)}return}
     const bytes=await verified(rev.index_url,rev.sha256,origin);const next=JSON.parse(new TextDecoder().decode(bytes));
     if(release&&(rev.generation<release.generation||rev.sha256===release.sha256))return;
     paint(rev,next,origin);
+  }
+  function rankCuts(c){return (c?.browser_bounded||0)*100000000+(c?.verified||0)*10000+(c?.scoped_physical_reports||0)}
+  async function checkCuts(origin){
+    if(!release||!origin||!catalog)return;
+    const eligible=Object.values(catalog.examples).filter(e=>e.longest_visible_interval&&e.longest_visible_interval[1]-e.longest_visible_interval[0]>=2).length;
+    if(release.continuous_clips?.scoped_physical_reports>=eligible&&cutDigest)return;
+    try{const u=new URL("guidance/gallery/continuous-clips.json",origin);u.searchParams.set("poll",Math.floor(Date.now()/15000));
+      const r=await fetch(u,{cache:"no-cache",signal:AbortSignal.timeout(10000)});if(!r.ok)return;const candidate=await r.json();
+      if(candidate.gallery_sha256===release.sha256&&rankCuts(candidate)>rankCuts(release.continuous_clips)){
+        release={...release,continuous_clips:candidate};loadCuts(release,origin);
+      }
+    }catch{}
   }
   async function refresh(){
     if(polling)return;polling=true;
     async function fetchRelease(origin){if(!origin)return;
       const marker=new URL("guidance/gallery/revision.json",origin);marker.searchParams.set("poll",Math.floor(Date.now()/15000));
       const response=await fetch(marker,{cache:"no-cache",signal:AbortSignal.timeout(10000)});
-      if(response.ok)await adopt(await response.json(),origin);
+      if(response.ok){await adopt(await response.json(),origin);await checkCuts(origin)}
     }
     try{await Promise.allSettled([fetchRelease(site),fetchRelease(feed),publicFeed.resolve().then(fetchRelease)])}finally{polling=false}
   }
@@ -285,13 +335,17 @@ return {url:mediaAddress,resolve:pinnedFeed,get pinned(){return pinned}};
   guided.onseeked=tick;guided.ontimeupdate=()=>{if(guided.paused||!guided.requestVideoFrameCallback)tick()};
   if(guided.requestVideoFrameCallback){const next=(_,m)=>{if(row&&!guided.paused&&!guided.seeking&&previousRequest===null)showPlaybackFrame(row.source_start+Math.round(m.mediaTime*30));guided.requestVideoFrameCallback(next)};guided.requestVideoFrameCallback(next)}
   for(const event of ["pointerdown","keydown"])guided.addEventListener(event,()=>{clearBookmark();previousRequest=null;rangeEnd=null},true);
-  guided.onplay=()=>{previousRequest=null;raw.play().catch(()=>{})};guided.onpause=()=>raw.pause();
+  guided.onplay=()=>{previousRequest=null;const span=row?.longest_visible_interval;
+    if(defaultToCue&&kind!=="none"&&kind!=="withheld-point-ring"&&span&&span[1]-span[0]>=2&&rangeEnd===null){
+      rangeEnd=span[1];if(frame<span[0]||frame>=span[1]-1){guided.currentTime=(span[0]-row.source_start+.5)/30;draw(span[0])}
+    }
+    raw.play().catch(()=>{})};guided.onpause=()=>raw.pause();
   guided.onended=()=>{raw.pause();if(row)draw(row.source_end-1)};
-  $("play-start").onclick=()=>playFrom(row.source_start);$("scrub").oninput=event=>seek(Number(event.target.value));
+  $("play-start").onclick=()=>{defaultToCue=false;physical();playFrom(row.source_start)};$("scrub").oninput=event=>{const n=Number(event.target.value),span=row.longest_visible_interval;if(defaultToCue&&span&&(n<span[0]||n>=span[1])){defaultToCue=false;physical()}seek(n)};
   function speed(){const rate=Number($("speed").value);for(const v of [raw,guided]){v.defaultPlaybackRate=rate;v.playbackRate=rate}}
   $("speed").onchange=speed;
   $("prev").onclick=()=>seek(frame-1);$("next").onclick=()=>seek(frame+1);$("focus").onclick=()=>seek(row.focus);
-  $("longest").onclick=()=>{if(row.longest_visible_interval)playFrom(...row.longest_visible_interval)};
+  $("longest").onclick=()=>{defaultToCue=true;physical();const span=row.longest_visible_interval;if(span){if(span[1]-span[0]===1)seek(span[0]);else playFrom(...span)}};
   $("example").onchange=event=>select(catalog.examples[event.target.value]);
   $("camera").onchange=event=>{
     const matches=items().filter(e=>e.camera_view===event.target.value),paired=matches.find(e=>e.source_execution===row.source_execution&&frame>=e.source_start&&frame<e.source_end);
