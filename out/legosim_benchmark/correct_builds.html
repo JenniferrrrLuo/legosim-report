@@ -1,16 +1,547 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Correct builds | LegoSim Benchmark</title>
 <style>
 :root{font:16px/1.5 Inter,system-ui,sans-serif;color:#17382e;background:#f0f5f2}*{box-sizing:border-box}body{margin:0}header{color:white;background:#103b37;border-bottom:4px solid #83cbb1}header>div,main{max-width:1240px;margin:auto;padding:1.2rem clamp(1rem,4vw,3rem)}header a{color:#d6f7e7}h1,h2,h3{line-height:1.2;letter-spacing:-.025em;margin:.35rem 0 .65rem}h1{font-size:clamp(2rem,4vw,3rem)}a{color:#075844;text-underline-offset:.18em}.panel{background:white;border:1px solid #cfdbd2;border-radius:.65rem;padding:clamp(.8rem,2vw,1.4rem);margin-bottom:1rem}.controls,nav{display:flex;align-items:center;gap:.65rem 1rem;flex-wrap:wrap}button,select{font:inherit;background:white;color:#17382e;border:1px solid #a2b7a8;border-radius:.35rem;padding:.3rem .55rem;max-width:100%}button{cursor:pointer}button[aria-pressed=true]{background:#155648;color:white}video{display:block;width:100%;aspect-ratio:4/3;background:#102820;border-radius:.4rem}.grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:1rem}.scroll{overflow:auto;max-height:24rem}th,td{padding:.32rem .55rem;border-bottom:1px solid #d9e2db;text-align:left}table{border-collapse:collapse;width:100%}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:18rem;overflow:auto;background:#eff5f1;padding:.7rem}.meta{color:#52695b;overflow-wrap:anywhere}.warn{color:#873e12}[hidden]{display:none!important}input[type=range]{width:100%}p{margin:.35rem 0 .75rem}@media(max-width:760px){.grid{grid-template-columns:1fr}}
-</style></head><body><header><div><nav><a href="recordings.html#correct-builds">LegoSim Benchmark</a><a href="guidance_gallery.html">Visual guidance gallery</a><a href="model_interface.html">Model interface</a></nav><h1>Correct builds</h1></div></header>
+</style><style>/* Shared by the offline and Pages galleries. The poster and video occupy the same box. */
+#inline-nav,#inline-list{--ink:#143c36;--accent:#076451;--line:#cedfd6;--dim:#48665b;color:var(--ink);font-size:1rem;overflow-wrap:anywhere}
+#inline-nav{margin:.8rem 0 1.4rem}
+.inline-tools,.inline-heading,.inline-meta,.inline-links,.inline-controls,.inline-track{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem}
+.inline-tools,.inline-heading,.inline-meta,.inline-track{justify-content:space-between}
+.inline-tools label{display:flex;align-items:center;gap:.55rem;max-width:100%;font-weight:600}
+#inline-filter{max-width:min(18rem,63vw)}
+.inline-tools strong{font-weight:600;font-variant-numeric:tabular-nums}
+.inline-jumps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:0 1.65rem;margin:.65rem 0 0;padding:.4rem 1rem;background:white;border:1px solid var(--line);border-radius:.65rem}
+.inline-jumps a{display:flex;justify-content:space-between;align-items:center;gap:.4rem;border-bottom:1px solid #e9efea;text-decoration:none;padding:.36rem 0;font-size:.875rem;font-weight:500}
+.inline-jumps a:hover,.inline-heading a:hover{text-decoration:underline}
+.inline-jumps span{font-variant-numeric:tabular-nums;color:var(--dim)}
+#inline-list [hidden],#inline-nav [hidden]{display:none!important}
+.inline-group{margin:0 0 2.5rem;scroll-margin-top:.9rem}
+.inline-heading{margin:0 0 .7rem;padding:.65rem .1rem .2rem}
+.inline-heading h2{margin:0;font-size:clamp(1.45rem,3vw,2rem)}
+.inline-heading h2 a{text-decoration:none;color:inherit}
+.inline-heading h2 span{font-size:.95rem;color:var(--dim);font-weight:500;letter-spacing:0;margin-left:.75rem;white-space:nowrap}
+.inline-heading>a,.inline-links,.inline-controls,.inline-track,.inline-status,.inline-source{font-size:.86rem}
+.inline-example{background:#fff;border:1px solid var(--line);border-radius:.75rem;margin:0 0 1rem;padding:clamp(.75rem,1.65vw,1.25rem);scroll-margin-top:1rem}
+.inline-meta h3{margin:0;letter-spacing:-.018em;font-size:1.14rem}
+.inline-meta .inline-camera{font-weight:650;font-size:.92rem;color:#075646}
+.inline-source{color:var(--dim);margin:.32rem 0 .5rem;line-height:1.45}
+.inline-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem 1rem;border-top:1px solid #e1eae5;padding:.85rem 0 .25rem;margin-top:.85rem;align-items:start}
+.inline-pair>.inline-track{grid-column:1/-1;margin-bottom:-.3rem;gap:.3rem .75rem}
+.inline-track strong{font-weight:650;font-size:.96rem}
+.inline-track span,.inline-clock{font-variant-numeric:tabular-nums}
+.inline-status{color:var(--dim)}
+.inline-status[data-warning=true]{color:#873e12;font-weight:600}
+.inline-edition{min-width:0;scroll-margin-top:.8rem}
+.inline-stage{aspect-ratio:4/3;position:relative;background:#163832;border-radius:.48rem;overflow:hidden}
+.inline-stage img,.inline-stage video,.inline-stage .inline-play{display:block;position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:contain;margin:0;border:0;padding:0;border-radius:0}
+.inline-stage .inline-play{cursor:pointer;color:white;background:linear-gradient(180deg,#081f2233,transparent 25%,transparent 72%,#081f2226)}
+.inline-stage .inline-play:focus-visible{outline:4px solid #75ecd3;outline-offset:-5px}
+.inline-play span{display:inline-flex;align-items:center;gap:.55rem;padding:.65rem 1.15rem;background:#0d302dee;border:1px solid #ffffffa6;box-shadow:0 2px 10px #10201c33;border-radius:2rem;font-weight:650;font-size:1.02rem}
+.inline-play span:before{content:\"\";width:0;height:0;border-style:solid;border-width:.4rem 0 .4rem .67rem;border-color:transparent transparent transparent currentColor}
+.inline-play:hover span{background:#00604f}
+.inline-tag{position:absolute;z-index:1;left:.65rem;top:.65rem;padding:.22rem .6rem;border-radius:.26rem;background:#0b272ce6;color:#fff;pointer-events:none;font-weight:600;font-size:.88rem}
+.inline-tag[data-guided=true]{background:#075d48}
+.inline-controls{gap:.4rem .6rem;margin-top:.5rem}
+.inline-controls button,.inline-controls select,.inline-warning,.inline-event{font-size:.85rem;padding:.25rem .5rem}
+.inline-scrub{accent-color:#096955;width:100%;margin:.65rem 0 0;display:block}
+.inline-links{gap:.35rem 1rem;margin-top:.5rem}
+.inline-links a{white-space:normal}
+.inline-example details{font-size:.9rem;margin:.52rem 0 0}
+.inline-example summary{cursor:pointer;font-weight:600;color:#185746}
+.inline-example pre{background:#f1f6f3;border-radius:.35rem;margin:.45rem 0 0;max-height:16rem;white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere;padding:.7rem;font:.8rem/1.48 ui-monospace,monospace}
+.inline-example pre.inline-output:not(:empty){height:15rem}
+.inline-example li{margin:.35rem 0}
+.inline-example .inline-warning{margin-right:.6rem}
+.inline-links button{border:0;padding:0;background:transparent;color:var(--accent);text-decoration:underline;text-underline-offset:.18em}
+.inline-controls button:focus-visible,.inline-links button:focus-visible,.inline-example summary:focus-visible{outline:3px solid #34977b;outline-offset:3px}
+#inline-list:empty,#inline-nav:empty{display:none}
+@media(max-width:720px){
+ .inline-pair{grid-template-columns:minmax(0,1fr)}
+ .inline-jumps{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .8rem;padding:.3rem .65rem}
+ .inline-jumps a{font-size:.8rem}
+ .inline-heading h2 span{display:block;margin:.25rem 0 0}
+ .inline-meta,.inline-tools{gap:.25rem}
+ .inline-edition+.inline-edition{margin-top:.35rem}
+}</style><script>/* A player owns its source clock. Never recycle a mounted player for another row. */
+"use strict";
+window.createLegoInline = function createLegoInline(options) {
+  const {mode, url, explore, refresh} = options;
+  const gallery = mode === "guidance", correct = mode === "correct";
+  const nav = document.getElementById("inline-nav"), list = document.getElementById("inline-list");
+  const groups = new Map(), cards = new Map();
+  const el = (tag, cls, text) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  };
+  function link(text, href) {
+    const a = el("a", "", text);
+    a.href = href;
+    return a;
+  }
+  function button(text, action, cls) {
+    const b = el("button", cls, text);
+    b.type = "button";
+    b.onclick = action;
+    return b;
+  }
+  const camera = c => c === "expanded_head" ? "Expanded head" : "Gaze-centered";
+  const words = s => String(s || "").replaceAll("_", " ").replaceAll("-", " ");
+  const title = s => words(s).replace(/^./, x => x.toUpperCase()).replace(/\b2d\b/g,"2D");
+  const cueName = k => k === "withheld-point-ring" ? "Point ring withheld" : k === "none" ? "None (clear view)" : title(k);
+  const heading = k => gallery ? cueName(k) : correct ? k : title(k);
+  const clamp = (n,a,b) => Math.max(a, Math.min(n,b-1));
+  const range = (a,b) => "Frames [" + a + ", " + b + ") · " + ((b-a)/30).toFixed(2) + " s";
+  const label = el("label", "", gallery ? "Cue" : correct ? "Set and plan" : "Scenario");
+  const filter = el("select"), count = el("strong"), jumps = el("nav", "inline-jumps"), tools = el("div","inline-tools");
+  filter.id = "inline-filter";
+  filter.add(new Option("All", "all"));
+  label.append(filter);
+  jumps.setAttribute("aria-label","Jump to a group");
+  tools.append(label,count);
+  nav.append(tools,jumps);
+  const posterObserver = new IntersectionObserver(entries => {
+    for (const {isIntersecting,target} of entries) if (isIntersecting) {
+      posterObserver.unobserve(target);
+      if (target.dataset.src) target.src = target.dataset.src;
+    }
+  }, {rootMargin:"800px 0px"});
+  let active = null, initial = true, pendingLink = true;
+  function pauseOthers(video) {
+    if (active && active !== video) active.pause();
+    active = video;
+    for (const other of document.querySelectorAll("#player video,#inspect video")) other.pause();
+  }
+  document.addEventListener("play", event => {
+    if (event.target.closest?.("#player,#inspect")) active?.pause();
+  }, true);
+  const idFor = r => r.id || r.recording_id || r.edition_id;
+  function address(r, variant, at, kind) {
+    const u = new URL(location.href);
+    const q = new URLSearchParams();
+    if (gallery) {
+      q.set("cue", r.cue);
+      q.set(options.local ? "edition" : "example", idFor(r));
+      q.set("range", kind);
+    } else q.set("recording", idFor(r));
+    q.set("variant", variant);
+    q.set("frame", at);
+    if (gallery || correct) { u.search = ""; u.hash = q; }
+    else { u.search = q; u.hash = "player"; }
+    return u.href;
+  }
+  function warningRows(context,a,b) {
+    const warnings = [...(context.warnings || context.overlapping_warnings || []),
+      ...(context.untimed_warnings || context.untimed_source_warnings || [])];
+    return warnings.flatMap(w => {
+      const [start,stop] = w.source_interval || [w.start_frame,w.end_frame];
+      if (!Number.isInteger(start) || !Number.isInteger(stop)) return [{w}];
+      return start < b && stop > a ? [{w, start:Math.max(start,a), stop:Math.min(stop,b)}] : [];
+    });
+  }
+  function status(context,warnings) {
+    const warn = context.physical_status === "failed" || context.with_physical_warnings ||
+      context.playback_status === "Playable with physical warnings" || !!warnings.length;
+    const tag = el("span","inline-status",warn ? "Playable with physical warnings" :
+      context.physical_status === "passed" ? "Physically validated" : "Physical checks " + (context.physical_status || "unevaluated"));
+    tag.dataset.warning = String(!!warn);
+    return tag;
+  }
+  function player(card, pair, variant) {
+    const {kind,asset} = pair, r = card.row, guided = variant === "guided";
+    const [a,b] = !guided && kind === "full" && Number.isInteger(r.raw_start) ? [r.raw_start,r.raw_end] : pair.interval;
+    const name = guided ? "Guided" : "Raw";
+    const box = el("div","inline-edition"), stage = el("div","inline-stage");
+    Object.assign(box.dataset,{variant,kind,start:a,end:b});
+    const img = el("img"), tag = el("span","inline-tag",name);
+    tag.dataset.guided = String(guided);
+    img.width = 480; img.height = 360; img.decoding = "async";
+    img.alt = camera(r.camera) + " · " + name + " · " + (asset.poster_frame == null ? "Video preview" : "Source frame " + asset.poster_frame);
+    const poster = asset[variant+"_poster_url"] || r[variant+"_poster_url"];
+    if (poster) { img.dataset.src = url(poster); posterObserver.observe(img); }
+    const play = button("",() => {
+      const keyboard = document.activeElement === play;
+      mount(true);
+      if (keyboard) video.focus({preventScroll:true});
+    },"inline-play");
+    play.setAttribute("aria-label","Play " + name + " · " + camera(r.camera) + " · " + pair.caption + " · " + range(a,b));
+    play.append(el("span","","Play"));
+    const controls = el("div","inline-controls"), links = el("div","inline-links");
+    let video, labels, graph, frame = a, target = null, fallback = false, recoverTimer, blob;
+    let lastDraw = null, resume = false;
+    const scrub = el("input","inline-scrub"), clock = el("span","inline-clock"), bookmark = link("Link to frame", address(r,variant,a,kind));
+    Object.assign(scrub,{type:"range",min:a,max:b-1,step:1,value:a});
+    scrub.setAttribute("aria-label",name+" source frame");
+    scrub.oninput = () => seek(Number(scrub.value));
+    const speed = el("select");
+    speed.setAttribute("aria-label","Playback speed");
+    for (const n of [1,.5,.25,.1]) speed.add(new Option(n+"×",n));
+    speed.onchange = () => { if (video) video.playbackRate = Number(speed.value); };
+    controls.append(clock,button("−1",()=>seek(frame-1)),button("+1",()=>seek(frame+1)),speed);
+    const file = link(name+" MP4", url(asset[variant+"_url"]));
+    file.download = "";
+    links.append(file,bookmark);
+    const output = el("pre","inline-output"), model = el("details","inline-model");
+    if (guided) {
+      model.append(el("summary","","Expected model output"),output);
+      model.ontoggle = () => { if (model.open) loadLabels(); };
+      if (asset.labels_url) links.append(link("Frame JSONL",url(asset.labels_url)));
+    }
+    const graphPanel = el("details"), state = el("pre","inline-graph");
+    if (r.graph && options.graph) {
+      graphPanel.append(el("summary","","Assembly graph and motion"),state);
+      graphPanel.ontoggle = async () => {
+        if (!graphPanel.open || graph) return;
+        state.textContent = "Loading assembly states…";
+        try { graph = await options.graph(r.graph); draw(frame,true); }
+        catch (e) { state.textContent = e.message; }
+      };
+      links.append(link("States",url(r.graph.url)));
+    }
+    stage.append(img,play,tag);
+    box.append(stage,scrub,controls,links);
+    if (guided) box.append(model);
+    if (r.graph && options.graph) box.append(graphPanel);
+    if (a !== pair.interval[0] || b !== pair.interval[1]) box.insertBefore(el("p","inline-source",range(a,b)),stage);
+    function draw(at, force=false) {
+      frame = clamp(at,a,b);
+      if (lastDraw === frame && !force) return;
+      lastDraw = frame;
+      scrub.value = frame;
+      clock.textContent = "Source frame " + frame + " · " + (frame/30).toFixed(3) + " s";
+      bookmark.href = address(r,variant,frame,kind);
+      if (guided && labels) output.textContent = JSON.stringify(labels[frame-a],null,2);
+      if (graph && graphPanel.open) {
+        const committed = graph.states.filter(s => Number.isInteger(s.frame) && s.frame <= frame).at(-1);
+        const tracks = Object.fromEntries(Object.entries(graph.tracks || {}).map(([k,t]) => [k,t.filter(p => p.start_frame <= frame && frame < p.end_frame)]));
+        state.textContent = JSON.stringify({frame,committed:committed || null,tracks},null,2);
+      }
+    }
+    let loading = false;
+    async function loadLabels() {
+      if (!guided || labels || loading) return;
+      loading = true; output.textContent = "Loading frame labels…";
+      try {
+        const rows = await options.labels(r,asset);
+        if (rows.length !== b-a || rows.some((x,i) => x.frame_index !== a+i || x.camera_view !== r.camera ||
+          (r.run_id && x.run_id !== r.run_id) || (asset.guidance_variant && x.guidance_variant !== asset.guidance_variant)))
+          throw Error("The frame labels do not match this camera and interval.");
+        labels = rows; draw(frame,true);
+      } catch(e) { output.textContent = "Frame labels unavailable. " + e.message; }
+      finally { loading = false; }
+    }
+    function readClock() {
+      if (!video.readyState || video.seeking || target !== null) return;
+      draw(a + Math.floor(video.currentTime * 30 + .00001));
+    }
+    function tick(_,m) {
+      if (!video.paused && !video.seeking && target === null) draw(a+Math.round(m.mediaTime*30));
+      if (!video.paused) video._frameCallback = video.requestVideoFrameCallback(tick);
+    }
+    function failed(e) {
+      if (e.name === "AbortError") return;
+      clock.textContent = "Playback unavailable. " + e.message;
+    }
+    async function recover() {
+      if (fallback || options.local || !options.recover) return;
+      fallback = true;
+      const sha = asset[variant+"_sha256"] || file.href.match(/([a-f0-9]{64})\.mp4/)?.[1];
+      if (!sha) return;
+      clock.textContent = "Loading verified recording…";
+      try {
+        const bytes = await options.recover(asset[variant+"_url"],sha);
+        if (!box.isConnected || (!video.error && !video.seeking && video.readyState >= 2)) return;
+        target ??= frame;
+        blob = URL.createObjectURL(new Blob([bytes],{type:"video/mp4"}));
+        video.src = blob;
+        if (resume && active === video) video.play().catch(failed);
+      } catch(e) { failed(e); }
+    }
+    function watchSeek() {
+      clearTimeout(recoverTimer);
+      recoverTimer = setTimeout(() => { if (video.seeking || video.readyState < 2) recover(); },5500);
+    }
+    function mount(start) {
+      card.current = api;
+      if (!video) {
+        video = el("video");
+        video.controls = true; video.muted = true; video.playsInline = true; video.preload = "auto";
+        video.setAttribute("aria-label",name+" · "+camera(r.camera)+" · "+pair.caption);
+        video.onloadedmetadata = () => {
+          if (target !== null) video.currentTime = (target-a+.5)/30;
+          video.playbackRate = Number(speed.value);
+        };
+        video.onplay = () => {
+          card.current = api;
+          pauseOthers(video); resume = true;
+          if (video.requestVideoFrameCallback) {
+            if (video._frameCallback) video.cancelVideoFrameCallback(video._frameCallback);
+            video._frameCallback = video.requestVideoFrameCallback(tick);
+          }
+        };
+        video.onpause = () => { resume = false; readClock(); };
+        video.onended = () => { target = null; draw(b-1); };
+        video.ontimeupdate = () => { if (video.paused || !video.requestVideoFrameCallback) readClock(); };
+        video.onseeking = watchSeek;
+        video.onseeked = () => { clearTimeout(recoverTimer); target = null; readClock(); };
+        video.onerror = recover;
+        stage.insertBefore(video,tag); img.hidden = true; play.hidden = true;
+        video.src = file.href; watchSeek();
+      }
+      if (start) {
+        pauseOthers(video); resume = true;
+        video.play().catch(failed);
+      }
+      loadLabels();
+    }
+    function seek(n) {
+      target = clamp(n,a,b);
+      mount(false); video.pause();
+      if (video.readyState) video.currentTime = (target-a+.5)/30;
+      draw(target);
+    }
+    const api = {box,variant,kind,a,b,seek,card,get frame(){return frame;},get video(){return video;},
+      dispose(){posterObserver.unobserve(img);clearTimeout(recoverTimer);if(blob)URL.revokeObjectURL(blob);}};
+    draw(a);
+    return api;
+  }
+  function makePair(card,asset,kind) {
+    const r = card.row, context = asset.physical_context || (kind === "full" ? asset : r);
+    const interval = asset.source_interval || [r.source_start,r.source_end];
+    const [a,b] = interval, warnings = warningRows(context,a,b);
+    const caption = kind !== "full" ? "Continuous cue clip" :
+      gallery ? "Full recording" : correct && r.kind !== "control" ? (r.complete_interval ? "Complete action" : "Partial action") : "Recording";
+    const section = el("div","inline-pair"), track = el("div","inline-track");
+    const pair = {asset,interval,kind,caption,section,players:[]};
+    track.append(el("strong","",caption),el("span","",range(a,b)),status(context,warnings));
+    section.append(track);
+    for (const variant of ["raw","guided"]) {
+      if (!asset[variant+"_url"]) continue;
+      const p = player(card,pair,variant);
+      pair.players.push(p); section.append(p.box);
+    }
+    if (warnings.length) {
+      const d = el("details","inline-warnings"), ul = el("ul");
+      d.append(el("summary","",warnings.length+" physical warning"+(warnings.length === 1 ? "" : "s")),ul);
+      for (const {w,start,stop} of warnings) {
+        const li = el("li");
+        if (start != null) {
+          const btn = button("Frames ["+start+", "+stop+")", () => {
+            const p = pair.players.includes(card.current) ? card.current : pair.players.at(-1);
+            p.seek(start); p.box.scrollIntoView({block:"nearest"});
+          },"inline-warning");
+          btn.dataset.frame = start; li.append(btn);
+        }
+        li.append([w.check,w.hand,w.part,w.reason,
+          w.measurement == null ? null : "measured "+JSON.stringify(w.measurement),
+          w.limit == null ? null : "limit "+JSON.stringify(w.limit),
+          start == null ? "timing unknown" : null].filter(Boolean).join(" · "));
+        ul.append(li);
+      }
+      d.style.gridColumn = "1 / -1"; section.append(d);
+    }
+    if (asset.proof_url) section.append(link("Frame verification",url(asset.proof_url)));
+    return pair;
+  }
+  function findPlayer(card,variant,frame,kind) {
+    const candidates = [...card.pairs.values()].flatMap(pair => pair.players).filter(p => p.a <= frame && frame < p.b);
+    return candidates.find(p => p.variant === variant && p.kind === kind) ||
+      candidates.find(p => p.variant === variant) || candidates[0];
+  }
+  function createCard(r,group) {
+    const node = el("article","inline-example");
+    node.id = "example-" + encodeURIComponent(idFor(r));
+    Object.assign(node.dataset,{id:idFor(r),camera:r.camera});
+    const card = {node,row:r,pairs:new Map(),group};
+    const meta = el("div","inline-meta"), links = el("div","inline-links");
+    const action = correct ? ({bag:"Bag opening and pour",brick:"Brick placement",step:"Printed step",join:"Subassembly join",control:"Independent recording"})[r.kind] :
+      gallery ? (r.isPolicy ? "Policy replay" : title(r.selector || r.source_kind)) :
+      r.stages?.includes("event") ? (r.stages.length > 1 ? "Mistake and recovery" : "Scenario event") : "Recovery";
+    meta.append(el("h3","",["Set "+r.set,action,r.printed_step != null ? "Step "+r.printed_step : null].filter(Boolean).join(" · ")),
+      el("span","inline-camera",camera(r.camera)));
+    const description = el("p","inline-source",[r.plan ? "Plan "+r.plan : null,
+      r.seed != null ? "Seed "+r.seed : null,r.attempt ? "Attempt "+r.attempt : null,
+      r.focus != null ? "Example frame "+r.focus : null,
+      r.longest_visible_interval?.[1]-r.longest_visible_interval?.[0] === 1 ? "One visible cue frame" : null,
+      r.authorship,r.hand_meshes === false ? "Hand meshes incomplete" : null].filter(Boolean).join(" · "));
+    const more = el("details","inline-details");
+    more.append(el("summary","","Source and events"),el("p","inline-source",r.run_id));
+    if (r.reason) more.append(el("p","",r.reason));
+    if (r.outcome) {
+      const o = r.outcome;
+      more.append(el("p","",[o.requested_outcome_reached == null ? "Outcome unknown" :
+        o.requested_outcome_reached ? "Requested outcome reached" : "Requested outcome failed",
+        o.repair_verified === true ? "Repair verified" : o.repair_verified === false ? "Repair unverified" : null,
+        r.camera_awareness?.first_visible_frame != null ? "First verified visible frame "+r.camera_awareness.first_visible_frame :
+        "First visible frame unverified"].filter(Boolean).join(" · ")));
+    }
+    const events = el("div","inline-controls");
+    for (const event of r.boundaries || []) {
+      const b = button(title(event.boundary)+" · "+event.frame+(event.end_exclusive ? " (end boundary)" : ""),()=>{
+        const p = findPlayer(card,card.current?.variant || "guided",event.seek_frame,"full");
+        if (p) { p.seek(event.seek_frame); p.box.scrollIntoView({block:"nearest"}); }
+      },"inline-event");
+      b.dataset.frame = event.seek_frame; events.append(b);
+    }
+    more.append(events);
+    links.append(button("Open detailed explorer",() => {
+      const p = card.current || card.pairs.get("full")?.players.at(-1) || [...card.pairs.values()][0].players.at(-1);
+      active?.pause();
+      explore(card.row,p.variant,card.current ? p.frame : r.focus ?? r.camera_awareness?.first_visible_frame ?? p.a,p.kind);
+    }));
+    if (r.instruction_url) links.append(link("Instruction context",url(r.instruction_url)));
+    const switcher = button("Switch camera",() => {
+      const p = card.current || card.pairs.get("full")?.players.at(-1);
+      if (!p) return;
+      const next = card.mates.map(x => findPlayer(x,p.variant,p.frame,p.kind)).find(Boolean);
+      if (next) {
+        const play = p.video && !p.video.paused;
+        p.video?.pause(); next.seek(p.frame);
+        next.box.scrollIntoView({block:"center"}); next.video.focus({preventScroll:true});
+        if (play) next.video.play().catch(()=>{});
+      } else switcher.textContent = "Other view unavailable at this frame";
+    });
+    switcher.hidden = true; card.switcher = switcher; links.append(switcher);
+    node.append(meta,description,links,more);
+    return card;
+  }
+  function addGroup(key) {
+    const section = el("section","inline-group"), head = el("div","inline-heading"), h2 = el("h2");
+    section.id = "group-" + encodeURIComponent(key).replaceAll("%","-");
+    const href = "#"+section.id, jump = link(heading(key),href), n = el("span"), total = el("span");
+    jump.append(n);
+    jump.onclick = () => { filter.value = "all"; applyFilter(); };
+    h2.append(link(heading(key),href),total); head.append(h2,link("Back to groups ↑","#inline-nav"));
+    section.append(head);
+    const g = {key,section,head,jump,n,total,cards:new Map()};
+    groups.set(key,g); list.append(section); jumps.append(jump); filter.add(new Option(heading(key),key));
+    return g;
+  }
+  function applyFilter() {
+    let visible = 0, editions = 0;
+    for (const g of groups.values()) {
+      const selected = filter.value === "all" || filter.value === g.key;
+      let matches = 0;
+      for (const c of g.cards.values()) {
+        const hide = options.include && !options.include(c.row);
+        c.node.hidden = !!hide;
+        if (!hide) {
+          matches++;
+          if (selected) for (const pair of c.pairs.values()) editions += pair.players.length;
+        }
+      }
+      g.section.hidden = !selected || !matches; g.jump.hidden = !matches;
+      if (selected) visible += matches;
+      g.n.textContent = matches; g.total.textContent = matches+" example"+(matches === 1 ? "" : "s");
+    }
+    count.textContent = visible+" examples · "+editions+" videos";
+  }
+  filter.onchange = applyFilter;
+  function restoreBookmark() {
+    if (!pendingLink) return;
+    const q = new URLSearchParams((gallery || correct) && location.hash.includes("=") ? location.hash.slice(1) : location.search);
+    const id = q.get("example") || q.get("edition") || q.get("recording");
+    if (!id) {
+      const hash = location.hash.slice(1);
+      if (hash.startsWith("group-")) document.getElementById(hash)?.scrollIntoView();
+      pendingLink = false; return;
+    }
+    const card = cards.get(id) || [...cards.values()].find(c => c.row.previous_edition_id === id);
+    if (!card) return;
+    const at = q.has("frame") ? Number(q.get("frame")) : card.row.focus ?? card.row.source_interval?.[0];
+    if (!Number.isInteger(at)) return;
+    if (gallery && !q.has("frame")) { card.node.scrollIntoView(); pendingLink = false; return; }
+    if (gallery && !card.row.cut && q.get("range") !== "full" && card.row.longest_visible_interval &&
+        card.row.longest_visible_interval[1] - card.row.longest_visible_interval[0] > 1 && options.waitingForCuts?.()) return;
+    const desired = q.get("range") || (gallery ? "continuous" : "full");
+    const p = findPlayer(card,q.get("variant") || (gallery ? "guided" : "raw"),at,desired);
+    if (!p) return;
+    if (q.get("variant") === "guided" && p.variant !== "guided") return;
+    pendingLink = false;
+    if (card.group.section.hidden) { filter.value = "all"; applyFilter(); }
+    p.seek(at);
+    const center = () => p.box.scrollIntoView({block:"center"});
+    center();
+    // Legacy #player navigation runs after parsing and can override our first scroll.
+    if (location.hash === "#player" && document.readyState !== "complete") {
+      window.addEventListener("load", () => requestAnimationFrame(center), {once:true});
+    }
+  }
+  window.addEventListener("hashchange",() => { pendingLink = true; restoreBookmark(); });
+  function update(data) {
+    const top = !initial && document.elementFromPoint(innerWidth/2,Math.min(innerHeight/3,180))?.closest(".inline-edition,.inline-example,.inline-group");
+    const y = top && top.getBoundingClientRect().top;
+    const related = new Map();
+    for (const r of data) {
+      const key = gallery ? r.cue : correct ? "Set "+r.set+" · Plan "+(r.plan || "unspecified") : r.selector;
+      const g = groups.get(key) || addGroup(key), id = idFor(r);
+      const old = cards.get(id);
+      const sig = JSON.stringify(r);
+      let c = old;
+      if (!old || old.sig !== sig) {
+        if (!old) {
+          c = createCard(r,g);
+          const matching = r.source_run_id && [...g.cards.values()].filter(other => other.row.source_run_id === r.source_run_id &&
+            other.row.source_attempt === r.source_attempt).at(-1);
+          if (matching) matching.node.after(c.node); else g.section.append(c.node);
+          g.cards.set(id,c); cards.set(id,c);
+        }
+        c.sig = sig; c.row = r;
+        for (const [kind,asset] of [[r.isPolicy ? "policy" : "continuous",r.cut],["full",r]]) {
+          if (!asset || !(asset.raw_url || asset.guided_url)) continue;
+          const signature = JSON.stringify({...asset,cut:undefined});
+          const prior = c.pairs.get(kind);
+          if (prior?.signature === signature) continue;
+          const next = makePair(c,asset,kind);
+          next.signature = signature;
+          if (prior) {
+            // Keep mounted players connected. Reparenting a video can stop it in Chromium.
+            const keep = new Set();
+            for (const [i,p] of next.players.entries()) {
+              const last = prior.players.find(x => x.variant === p.variant && x.a === p.a && x.b === p.b);
+              if (last && (last.video || last.box.contains(document.activeElement))) {
+                p.dispose(); p.box.remove(); next.players[i] = last; keep.add(last);
+              }
+            }
+            for (const p of prior.players) if (!keep.has(p)) p.dispose();
+            const extras = [...next.section.children].filter(x => !x.classList.contains("inline-edition"));
+            for (const child of [...prior.section.children]) if (![...keep].some(p=>p.box===child)) child.remove();
+            prior.section.prepend(extras.shift());
+            for (const p of next.players) if (!keep.has(p)) {
+              if (p.variant === "raw") prior.section.children[0].after(p.box); else prior.section.append(p.box);
+            }
+            prior.section.append(...extras); next.section = prior.section;
+          } else if (kind !== "full" && c.pairs.has("full")) c.pairs.get("full").section.before(next.section);
+          else c.node.append(next.section);
+          c.pairs.set(kind,next);
+        }
+      }
+      const family = JSON.stringify([key,r.batch,r.source_execution || r.source_run_id || r.run_id,
+        r.source_attempt || r.attempt,r.clip_id,r.pose_signature,r.isPolicy]);
+      if (!related.has(family)) related.set(family,[]);
+      related.get(family).push(c);
+    }
+    for (const siblings of related.values()) for (const c of siblings) {
+      c.mates = siblings.filter(other => other.row.camera !== c.row.camera);
+      c.switcher.hidden = !c.mates.length;
+    }
+    applyFilter();
+    if (top?.isConnected) window.scrollBy(0,top.getBoundingClientRect().top-y);
+    initial = false; restoreBookmark();
+  }
+  const api = {update,refresh,applyFilter,restoreBookmark};
+  window.legoInline = api;
+  return api;
+};</script></head><body><header><div><nav><a href="report.html#correct-builds">LegoSim Benchmark</a><a href="guidance_gallery.html">Visual guidance gallery</a><a href="model_interface.html">Model interface</a></nav><h1>Correct builds</h1></div></header>
 <main><section class="panel"><h2>Full builds and independent recordings</h2><p id="summary" role="status">Loading the verified camera index.</p><p>Each independent control has its own inventory, starting state and source clock. The report gives the recorded portion of each action.</p>
-<div class="controls"><label>Set <select id="set"></select></label><label>Action <select id="kind"></select></label><label>Recording <select id="recording"></select></label></div></section>
+<div class="controls"><label>Set <select id="set"></select></label><label>Action <select id="kind"></select></label></div></section><div id="inline-nav"></div><div id="inline-list"></div><section class="panel" id="explorer-tools"><h2>Detailed explorer</h2><label>Recording <select id="recording"></select></label></section>
 <section class="panel" id="player" hidden><h2 id="title"></h2><p id="context" class="meta"></p><div class="controls"><label>Camera <select id="camera"></select></label><button id="raw">Raw</button><button id="guided">Guided</button><a id="bookmark">Link to this frame</a></div>
 <div class="grid"><div><video id="film" muted controls playsinline preload="metadata"></video><input id="scrub" type="range" step="1" aria-label="Source frame"><p id="clock"></p></div><div><h3>Recording and physical checks</h3><p id="scope"></p><p id="outcome"></p><p id="hands"></p><p id="physics"></p><details><summary>Checks and warnings</summary><pre id="checks"></pre><ul id="warnings"></ul></details><p class="controls"><a id="raw-file">Raw MP4</a><a id="guided-file">Guided MP4</a><a id="labels">Frame JSONL</a><a id="state-file">States and action timing</a></p></div></div>
 <section id="expected" hidden><h3>Expected model output</h3><details><summary>Raw reference frame</summary><video id="raw-reference" muted playsinline preload="none"></video></details><pre id="command"></pre><pre id="geometry"></pre></section></section>
 <section id="assembly" class="panel" hidden><h2>Assembly state and action timing</h2><p id="state-caption"></p><div class="grid"><div><h3>Connections</h3><ul id="edges"></ul><details><summary>Bricks, copies and hand ownership</summary><pre id="parts"></pre></details></div><div><h3>Source events</h3><p id="phases"></p><div id="events" class="controls"></div></div></div></section>
 <section class="panel"><h2>Available recordings</h2><p id="filtered"></p><div class="scroll"><table><thead><tr><th>Action</th><th>Set</th><th>Plan</th><th>Camera</th><th>Source frames</th><th>Footage</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <section class="panel"><h2>Downloads</h2><p class="controls"><a id="index">Correct-build index</a><a id="archive">All correct-build frame labels</a><a href="guidance/expected-frame-v1.schema.json">Frame schema</a></p></section></main>
-<script type="application/json" id="initial">{"url":"correct_builds.html","index_url":"correct-builds/data/3cbf81c50dd7bd031e4bce2e00738be34d2c6727ab64f22b91e3dd54d7bce84f.json","sha256":"3cbf81c50dd7bd031e4bce2e00738be34d2c6727ab64f22b91e3dd54d7bce84f","recordings":364,"by_kind":{"bag":36,"brick":60,"step":48,"control":220},"sets":["10348","10349"],"guided":362,"both_hands":362,"label_records":23376,"planned":16,"completed":0,"generation":135,"asset_base":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/d8d32043ef9e992f876681687d1c5fade5bdfa06/out/legosim_benchmark/"}</script><script>
+<script type="application/json" id="initial">{"url":"correct_builds.html","index_url":"correct-builds/data/e9149314fc1aed3ba0b2810a6117109b98a63851ee182aab82afc374181b8861.json","sha256":"e9149314fc1aed3ba0b2810a6117109b98a63851ee182aab82afc374181b8861","recordings":364,"by_kind":{"bag":36,"brick":60,"step":48,"control":220},"sets":["10348","10349"],"guided":362,"both_hands":362,"label_records":23376,"planned":16,"completed":0,"generation":136,"asset_base":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/64a94b10d33815f5aa7d09f04750c2f45bb0e0a3/out/legosim_benchmark/"}</script><script>
 "use strict";(()=>{
 const $=id=>document.getElementById(id),film=$("film"),ref=$("raw-reference"),site=new URL("./",location.href),feed=site.origin==="https://jenniferrrrluo.github.io"?new URL("https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/out/legosim_benchmark/"):null;
 const title=k=>({bag:"Bag opening and pour",brick:"Brick placement",step:"Printed step",join:"Subassembly join",control:"Control camera recording"})[k]||k;
@@ -55,10 +586,17 @@ async function payload(name,sha,origin=base){
 const content=b=>new TextDecoder().decode(b);
 function download(id,name,sha,file){const link=$(id);link.hidden=!name;if(!name){link.removeAttribute("href");return}link.href=url(name);link.download=file;
  link.onclick=async e=>{e.preventDefault();const b=await payload(name,sha);const a=document.createElement("a"),u=URL.createObjectURL(new Blob([b]));a.href=u;a.download=file;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}}
-function filtered(){return data.recordings.filter(r=>($("set").value==="all"||r.set===$("set").value)&&($("kind").value==="all"||r.kind===$("kind").value))}
+function include(r){return ($("set").value==="all"||r.set===$("set").value)&&($("kind").value==="all"||r.kind===$("kind").value)}
+function filtered(){return data.recordings.filter(include)}
+const inline=createLegoInline({
+ mode:"correct",url,refresh,include,recover:payload,
+ labels:async(r,asset)=>content(await payload(asset.labels_url,asset.labels_sha256)).trimEnd().split("\n").map(JSON.parse),
+ graph:async graph=>JSON.parse(content(await payload(graph.url,graph.sha256))),
+ explore:(r,v,n)=>{select(r,v,n);$("player").scrollIntoView()}
+});
 function label(r){return [title(r.kind),r.printed_step==null?null:"step "+r.printed_step,r.set,cam(r.camera),range(r.source_interval),r.run_id+" / "+r.attempt].filter(Boolean).join(" · ")}
 function listings(){
- const items=filtered();options($("recording"),items.map(r=>[r.id,label(r)]),row?.id);$("filtered").textContent=items.length+" camera recordings match these filters.";$("rows").replaceChildren();
+ const items=filtered();options($("recording"),[["","Choose a recording"],...items.map(r=>[r.id,label(r)])],row?.id);$("filtered").textContent=items.length+" camera recordings match these filters.";$("rows").replaceChildren();
  for(const r of items){const tr=$("rows").insertRow();for(const s of [title(r.kind)+(r.printed_step==null?"":" "+r.printed_step),r.set,r.plan,cam(r.camera),range(r.source_interval)])tr.insertCell().textContent=s;
  const a=document.createElement("a");a.href="#"+new URLSearchParams({recording:r.id,frame:r.source_interval[0]});a.textContent="Open";tr.insertCell().append(a)}
 }
@@ -107,7 +645,7 @@ function select(r,variant,n){if(!r){film.pause();ref.pause();row=null;graph=null
 }
 function rowsFor(r){if(!filtered().some(x=>x.id===r.id)){$("set").value="all";$("kind").value="all";listings()}$("recording").value=r.id}
 function navigate(q){const id=q.get("recording");if(id&&byId.has(id)){const r=byId.get(id),v=q.get("variant")||"raw",n=q.has("frame")?Number(q.get("frame")):r.source_interval[0];if(row?.id===r.id&&edition===v){seek(n);return}select(r,v,n);return}
- if(q.has("set"))$("set").value=q.get("set");if(q.has("kind"))$("kind").value=q.get("kind");listings();select(filtered()[0],"raw")}
+ if(q.has("set"))$("set").value=q.get("set");if(q.has("kind"))$("kind").value=q.get("kind");listings();inline.applyFilter()}
 async function adopt(marker,origin){if(!marker?.sha256||release&&(marker.generation<release.generation||marker.sha256===release.sha256))return;
  if(marker.asset_base&&/^https:\/\/raw\.githubusercontent\.com\/JenniferrrrLuo\/legosim-report\/[0-9a-f]{40}\/out\/legosim_benchmark\/$/.test(marker.asset_base))origin=new URL(marker.asset_base);
  const next=JSON.parse(content(await payload(marker.index_url,marker.sha256,origin)));if(release&&(marker.generation<release.generation||marker.sha256===release.sha256))return;
@@ -116,8 +654,9 @@ async function adopt(marker,origin){if(!marker?.sha256||release&&(marker.generat
  $("summary").textContent=marker.completed+" of "+marker.planned+" planned full builds reached their target. "+marker.recordings+" verified camera recordings are available, with "+marker.guided+" matched guided videos.";
  if(!marker.by_kind.join)$("summary").textContent+=" A clean subassembly join still needs a verified camera recording.";
  $("index").href=url(marker.index_url);download("archive",data.frame_labels.url,data.frame_labels.sha256,"legosim-correct-builds.jsonl.gz");
+ inline.update(data.recordings);
  if(old&&byId.has(old.id)){row=byId.get(old.id);rowsFor(row);showInfo();if(row.labels_sha256!==old.labels_sha256||row.graph?.sha256!==old.graph?.sha256)details(row);return}
- navigate(atStart);
+ if(atStart){navigate(atStart);atStart=null}
 }
 async function refresh(){if(loading)return;loading=true;async function fetchRelease(b){if(!b)return;
  const u=new URL("correct-builds/revision.json",b);u.searchParams.set("v",Math.floor(Date.now()/15000));const r=await fetch(u,{cache:"no-cache",signal:AbortSignal.timeout(10000)});if(r.ok)await adopt(await r.json(),b);
@@ -127,8 +666,8 @@ film.onseeked=tick;film.ontimeupdate=()=>{if(film.paused||!film.requestVideoFram
 if(film.requestVideoFrameCallback){const tick=(_,m)=>{if(row&&!film.paused&&!film.seeking&&desired===null)draw(row.source_interval[0]+Math.round(m.mediaTime*30));film.requestVideoFrameCallback(tick)};film.requestVideoFrameCallback(tick)}
 ref.onloadedmetadata=()=>{if(row)ref.currentTime=(frame-row.source_interval[0]+.5)/30};
 for(const e of ["pointerdown","keydown"])film.addEventListener(e,()=>desired=null,true);
-$("set").onchange=$("kind").onchange=()=>{listings();select(filtered()[0],"raw")};$("recording").onchange=e=>select(byId.get(e.target.value),edition);$("camera").onchange=e=>select(siblings(row).find(x=>x.camera===e.target.value),edition,frame);
+$("set").onchange=$("kind").onchange=()=>{listings();inline.applyFilter()};$("recording").onchange=e=>select(byId.get(e.target.value),edition);$("camera").onchange=e=>select(siblings(row).find(x=>x.camera===e.target.value),edition,frame);
 $("raw").onclick=()=>select(row,"raw",frame);$("guided").onclick=()=>select(row,"guided",frame);$("scrub").oninput=e=>seek(Number(e.target.value));
-window.addEventListener("hashchange",()=>{if(data)navigate(new URLSearchParams(location.hash.slice(1)))});document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
+window.addEventListener("hashchange",()=>{if(data&&location.hash.includes("="))navigate(new URLSearchParams(location.hash.slice(1)))});document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
 adopt(JSON.parse($("initial").textContent),site).catch(e=>{$("summary").textContent="The correct-build index could not be verified. "+e.message}).finally(refresh);setInterval(refresh,20000);
 })();</script></body></html>
