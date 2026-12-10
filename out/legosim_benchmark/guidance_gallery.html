@@ -11,7 +11,7 @@
 const q=id=>document.getElementById(id);
 let indexData=null, selected=null, chosenCue=null, editions=[], rows=new Map(), currentFrame=null, generation=0, requested=null;
 const raw=q("raw"),guided=q("guided");
-let playUntil=null;
+let playUntil=null,deferredSeek=null;
 const timings=new Map();
 function label(cue){return cue==="withheld-point-ring"?"Point-ring withheld":cue}
 function exemplars(cue){return cue==="withheld-point-ring"?indexData.withheld_examples:(indexData.gallery[cue]||[])}
@@ -34,7 +34,7 @@ function updateIndex(data){
   }
   if(previous&&exemplars(chosenCue).some(s=>s.edition_id===previous)){selected=editions.find(e=>e.edition_id===previous);fillCases(exemplars(chosenCue),previous);physical(selected);loadTiming(selected);return}
   const replacement=previous&&exemplars(chosenCue).find(s=>s.previous_edition_id===previous);
-  if(replacement){const playing=!guided.paused; selectCue(chosenCue,replacement.edition_id,currentFrame,playing);return}
+  if(replacement){const playing=!guided.paused; selectCue(chosenCue,replacement.edition_id,deferredSeek?.id===previous?deferredSeek.frame:currentFrame,playing);return}
   const hash=new URLSearchParams(location.hash.slice(1));const desired=hash.get("cue");
   const first=keys.find(c=>c===desired&&exemplars(c).length)||["point-ring",...keys].find(c=>exemplars(c).length);
   if(first)selectCue(first,hash.get("edition"),hash.get("frame"));
@@ -56,15 +56,18 @@ function selectCue(cue,editionId,frame,resume=false){
 function selectEdition(id,frame,resume=false){
  const e=editions.find(x=>x.edition_id===id);if(!e)return;
  if(frame==null&&selected?.source_execution===e.source_execution&&Number.isInteger(currentFrame)&&currentFrame>=e.source_start&&currentFrame<e.source_end)frame=currentFrame;
+ const wanted=frame==null?null:Number(frame);
+ deferredSeek=Number.isInteger(wanted)&&wanted>=e.raw_source_start&&wanted<e.raw_source_start+e.raw_qa.decoded_frames&&
+   (wanted<e.source_start||wanted>=e.source_end)?{id:e.edition_id,frame:wanted}:null;
  generation++;playUntil=null;guided.pause();selected=e;currentFrame=null;
- q("inspect").hidden=false;q("heading").textContent=label(chosenCue);q("reason").textContent=e.example.reason;physical(e);loadTiming(e);
+ q("inspect").hidden=false;q("heading").textContent=label(chosenCue);q("reason").textContent="Example frame "+e.example.frame+". "+e.example.reason;physical(e);loadTiming(e);
  q("where").textContent=e.run_id+" · "+e.camera_view+" · source frames ["+e.source_start+", "+e.source_end+")";
  q("command").textContent=q("geometry").textContent="Loading frame labels…";q("state").textContent="";
  const span=e.example.longest_visible_interval;
  q("visible").disabled=!span;
  if(e.example.full_duration)q("where").textContent+=" · Full camera recording · "+e.example.active_frames+" of "+e.records+" frames show a cue";
  const at=frame===null||frame===undefined?(e.example.full_duration?e.source_start:e.example.frame):Math.max(e.source_start,Math.min(e.source_end-1,+frame||e.source_start));
- try{history.replaceState(null,"","#"+new URLSearchParams({cue:chosenCue,edition:id,frame:String(at)}))}catch(_){}
+ try{history.replaceState(null,"","#"+new URLSearchParams({cue:chosenCue,edition:id,frame:String(deferredSeek?.frame??at)}))}catch(_){}
  requested=at;currentFrame=at;
  const gen=generation;guided.onloadedmetadata=()=>{if(gen!==generation)return;seekFrame(requested??currentFrame??at);if(resume)guided.play().catch(()=>{})};
  raw.onloadedmetadata=()=>{if(gen!==generation)return;raw.currentTime=((requested??currentFrame??at)-e.raw_source_start+.5)/30};
@@ -101,9 +104,9 @@ function display(frame){
  const e=selected;frame=Math.max(e.source_start,Math.min(e.source_end-1,frame));currentFrame=frame;q("clock").textContent="Source frame "+frame+" · "+(frame/30).toFixed(6)+" s";
  const record=rows.get(e.edition_id)?.[frame-e.source_start];
  showTiming(e,frame);
- if(record){q("command").textContent=JSON.stringify(record.expected_command,null,2);q("geometry").textContent=JSON.stringify(record.expected_overlay,null,2);q("state").textContent="Decision frame "+record.decision_frame+" · "+record.reference_source+" · "+record.selection_reason}
+ if(record){q("command").textContent=JSON.stringify(record.expected_command,null,2);q("geometry").textContent=JSON.stringify(record.expected_overlay,null,2);q("state").textContent=(record.expected_overlay.active?"Visible cue":record.expected_command.cue==="none"?"Clear frame":"Cue withheld, "+record.expected_overlay.withholding_reason)+" · Decision frame "+record.decision_frame+" · "+record.reference_source+" · "+record.selection_reason}
  const rawAt=(frame-e.raw_source_start+(guided.paused?.5:0))/30;if(raw.readyState>=1&&Math.abs(raw.currentTime-rawAt)>(guided.paused?.008:.075))raw.currentTime=rawAt;
- if(guided.paused||frame%30===0){try{history.replaceState(null,"","#"+new URLSearchParams({cue:chosenCue,edition:e.edition_id,frame:String(frame)}))}catch(_){}}
+ if(guided.paused||frame%30===0){try{history.replaceState(null,"","#"+new URLSearchParams({cue:chosenCue,edition:e.edition_id,frame:String(deferredSeek?.frame??frame)}))}catch(_){}}
 }
 window.legoGuidanceFrames=(id,data)=>{rows.set(id,data);if(selected?.edition_id===id)display(requested??currentFrame??selected.source_start)};
 function loadTiming(e){
@@ -149,15 +152,16 @@ function clockTick(){
  requested=null;display(n);
 }
 if(guided.requestVideoFrameCallback){const next=(_,meta)=>{if(selected&&!guided.paused&&!guided.seeking&&requested===null)display(selected.source_start+Math.round(meta.mediaTime*30));guided.requestVideoFrameCallback(next)};guided.requestVideoFrameCallback(next)}
-for(const event of ["pointerdown","keydown"])guided.addEventListener(event,()=>{requested=null},true);
+for(const event of ["pointerdown","keydown"])guided.addEventListener(event,()=>{requested=null;deferredSeek=null;playUntil=null},true);
 guided.onseeked=clockTick;guided.ontimeupdate=()=>{if(!guided.requestVideoFrameCallback||guided.paused)clockTick()};
-guided.onplay=()=>{requested=null;raw.play().catch(()=>{})};guided.onpause=()=>raw.pause();guided.onended=()=>raw.pause();
+guided.onplay=()=>{requested=null;deferredSeek=null;raw.play().catch(()=>{})};guided.onpause=()=>raw.pause();guided.onended=()=>{playUntil=null;raw.pause()};
 for(const [id,delta] of [["prev",-1],["next",1]])q(id).onclick=()=>{if(selected)seekFrame((currentFrame??selected.source_start)+delta)};
 function applySpeed(){for(const player of [raw,guided]){player.defaultPlaybackRate=Number(q("speed").value);player.playbackRate=player.defaultPlaybackRate}}
 q("speed").onchange=applySpeed;
 q("playStart").onclick=()=>{if(selected){seekFrame(selected.source_start);guided.play().catch(()=>{})}};
 q("focus").onclick=()=>{if(selected)seekFrame(selected.example.frame)};
 q("visible").onclick=()=>{const span=selected?.example.longest_visible_interval;if(span){seekFrame(span[0]);playUntil=span[1];guided.play().catch(()=>{})}};
+for(const id of ["prev","next","playStart","focus","visible"])q(id).addEventListener("click",()=>{deferredSeek=null},true);
 q("case").onchange=e=>selectEdition(e.target.value,null);
 let catalog=null, releases={editions:{},portable_files:{}}, releaseRevision=null;
 function showReleases(){
@@ -174,7 +178,7 @@ window.legoGuidanceUpdated=data=>{catalog=data;showReleases()};
 window.legoFullGalleryUpdated=data=>{
  const signature=Object.values(data.editions).map(e=>e.edition_id+"@"+e.sha256).join("|");
  if(signature===releaseRevision)return;
- releaseRevision=signature;releases=data;showReleases();
+ releaseRevision=signature;releases={editions:{...releases.editions,...data.editions},portable_files:{...releases.portable_files,...data.portable_files}};showReleases();
 };
 function poll(){const t=Date.now();inject("guidance/index.js?t="+t);inject("guidance/full-camera-updates.js?t="+t)}
 poll();setInterval(poll,5000);
