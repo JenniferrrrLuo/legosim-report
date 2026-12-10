@@ -128,7 +128,11 @@
     $("cues").replaceChildren();
     for(const [k,ids] of Object.entries(data.groups)){const b=document.createElement("button");b.type="button";b.textContent=title(k);b.dataset.cue=k;b.disabled=!ids.length;b.onclick=()=>choose(k);$("cues").append(b)}
     const file=data.frame_labels;download("archive",file.url,file.sha256,"legosim-gallery-frames.jsonl.gz");$("index").href=address(rev.index_url);
-    if(previous&&data.groups[kind]?.includes(previous.id)){row=data.examples[previous.id];controls();physical();return}
+    if(previous&&data.groups[kind]?.includes(previous.id)){
+      row=data.examples[previous.id];controls();physical();drawn=null;draw(frame);
+      if(previous.labels_sha256!==row.labels_sha256)loadLabels(row);
+      return;
+    }
     const first=requested.get("cue")||"point-ring", found=data.groups[first]?.length?first:Object.keys(data.groups).find(k=>data.groups[k].length);
     if(found){const f=requested.get("frame");choose(found,requested.get("example"),f!==null&&/^\d+$/.test(f)?Number(f):null)}
   }
@@ -164,6 +168,14 @@
     const matches=items().filter(e=>e.camera_view===event.target.value),paired=matches.find(e=>e.source_execution===row.source_execution&&frame>=e.source_start&&frame<e.source_end);
     select(paired||matches[0],paired?frame:undefined);
   };
+  window.addEventListener("hashchange",()=>{
+    requested=new URLSearchParams(location.hash.slice(1));
+    const cue=requested.get("cue"),id=requested.get("example"),n=requested.get("frame");
+    if(!catalog||!catalog.groups[cue]?.length)return;
+    const at=n!==null&&/^\d+$/.test(n)?Number(n):undefined;
+    if(kind===cue&&row?.id===id){if(Number.isInteger(at))seek(at);return}
+    choose(cue,id,at);
+  });
   adopt(starts,site).catch(error=>{$("summary").textContent="The published gallery index could not be verified. "+error.message}).finally(refresh);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});setInterval(refresh,20000);
 })();
