@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en"><script>(() => {
+      const paths = new Map(Object.entries({}).map(([k,v]) => [new URL(k,document.baseURI).pathname,v]));
+      function rewrite(node) {
+        for (const key of ['href','src','poster']) {
+          const raw=node.getAttribute(key);
+          if (!raw || raw.startsWith('#')) continue;
+          let url;
+          try { url=new URL(raw,document.baseURI); } catch { continue; }
+          if (url.origin!==location.origin) continue;
+          const mapped=paths.get(url.pathname);
+          if (mapped && raw!==mapped) node.setAttribute(key,mapped);
+          else if (key==='href' && node.tagName==='A' && /\.(?:jsonl?|py|pyi|toml|npz|npy|csv|zip|ya?ml|md|sh|ps1|lock|log|txt)$/i.test(url.pathname))
+            node.removeAttribute(key);
+        }
+      }
+      function visit(node) {
+        if (node.nodeType!==1) return;
+        rewrite(node);
+        node.querySelectorAll('[href],[src],[poster]').forEach(rewrite);
+      }
+      new MutationObserver(changes => {
+        for (const change of changes) {
+          if (change.type==='attributes') rewrite(change.target);
+          else change.addedNodes.forEach(visit);
+        }
+      }).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['href','src','poster']});
+    })();</script>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Papers for timing priors</title>
+<meta name="claude:search" content="An illustrated reading list that ranks papers on human timing, movement and work-time distributions by the claim each one supports, with a citation matrix and one diagram per paper that shows its core idea next to fitted duration data. Other names: annotated bibliography, citation guide, literature map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* VOICE work: an annotated bibliography a researcher uses while writing
+   IDEA a citation matrix from a literature review, with each paper's idea drawn as a figure plate
+   PICTURE the matrix of papers against claims, then one diagram per paper beside its notes
+   COLOUR white and ink, one mint field; gamma blue, lognormal orange, Weibull aqua (validated palette)
+   TYPE Space Grotesk 700 headings + Inter text
+   LAYOUT laptop: mint tally beside the matrix, then paper rows with notes left and figure right; phone: one column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b0b);--ink:light-dark(#0b0b10,#efefef);--mute:light-dark(#5c5c66,#a0a0a8);--rule:light-dark(#e7e7e7,#2c2c2c);--axis:light-dark(#b9b9bf,#4a4a4a);--field:light-dark(#b8f5d0,#0f2018);--fink:light-dark(#0b0b10,#b8f5d0);--obs:light-dark(#d3d3d9,#3a3a42);--wash:light-dark(#f1f1f3,#17171a);--gam:light-dark(#257de0,#338ced);--log:light-dark(#f47230,#e76624);--wei:light-dark(#00b894,#00a888);--good:#0aac23;--warn:#fbb315;--crit:#dc3c3d}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px);font-weight:700;max-width:24ch}
+h2{font-size:clamp(24px,3vw,32px);font-weight:700;max-width:42ch}
+h3{font-size:22px;font-weight:700}
+p{margin:.6em 0;max-width:68ch}
+a{color:inherit;text-underline-offset:3px}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{font-size:18px;color:var(--mute);max-width:64ch;margin-top:14px}
+.lede b{color:var(--ink);font-weight:600}
+.nav{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:22px;font-size:14px}
+.nav a{color:var(--mute);text-decoration:none;border-bottom:1px solid var(--rule);padding-bottom:2px}
+.nav a:hover{color:var(--ink);border-color:var(--ink)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.figs{background:var(--field);color:var(--fink);padding:28px max(3vw,16px) 28px max(5vw,16px);display:grid;align-content:center;gap:20px}
+.figs div{border-top:1px solid color-mix(in srgb,var(--fink) 25%,transparent);padding-top:12px}
+.figs b{display:block;font:700 clamp(34px,4vw,46px)/1 "Space Grotesk",Inter,sans-serif}
+.figs span{display:block;font-size:15px;margin-top:6px;max-width:28ch}
+.mx{padding:22px max(5vw,16px) 18px 24px}
+.scroll{overflow-x:auto}
+.mt{border-collapse:collapse;font-size:14px;min-width:640px;width:100%}
+.mt th{font-weight:600;color:var(--mute);font-size:13px;text-align:center;vertical-align:bottom;padding:6px 4px;border-bottom:1px solid var(--ink);line-height:1.25}
+.mt th:first-child{text-align:left}
+.mt td{border-bottom:1px solid var(--rule);padding:7px 4px;text-align:center}
+.mt td:first-child{text-align:left;white-space:nowrap}
+.mt tr.tier td{border-bottom:0;padding-top:14px;font-weight:600;color:var(--mute);font-size:13px}
+.mk{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px}
+.mk.y{background:var(--ink)}
+.mk.m{border:2px solid var(--ink)}
+.mk.n{border-radius:0;background:none;position:relative}
+.mk.n::before,.mk.n::after{content:"";position:absolute;left:6px;top:-1px;width:2px;height:16px;background:var(--crit);transform:rotate(45deg)}
+.mk.n::after{transform:rotate(-45deg)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin:8px 0 0}
+.sec{border-top:1px solid var(--rule)}
+.paper{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px 48px;padding-block:30px;border-top:1px solid var(--rule)}
+.paper:first-of-type{border-top:0}
+.cite{font-size:14px;color:var(--mute);margin:6px 0 10px}
+.idea{font-size:17px;margin:0 0 12px}
+dl{margin:0;display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:6px 14px;font-size:15px}
+dt{font-weight:600}
+dd{margin:0}
+.fig{position:relative;min-height:230px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.cap{font-size:14px;color:var(--mute);margin:8px 0 0}
+.ttl{font-size:14px;font-weight:600;margin:0 0 4px}
+svg text{font-family:Inter,system-ui,sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.grid{stroke:var(--rule)}
+.base{stroke:var(--axis)}
+.tick{fill:var(--mute);font-size:13px}
+.lab{fill:var(--ink);font-size:13px;font-weight:600}
+.det{fill:var(--mute);font-size:13px}
+.units{display:grid;gap:10px;margin-top:4px}
+.units .u{display:flex;flex-wrap:wrap;gap:4px}
+.units i{width:22px;height:22px;border-radius:4px;display:block}
+.units .lbl{font-size:14px;font-weight:600}
+.strip{position:relative;height:40px;margin:6px 0 2px;border-bottom:1px solid var(--axis)}
+.strip b{position:absolute;bottom:-6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--gam);box-shadow:0 0 0 2px var(--bg)}
+.strip span{position:absolute;bottom:12px;transform:translateX(-50%);font-size:13px;white-space:nowrap;color:var(--ink)}
+.strip i{position:absolute;bottom:-4px;height:8px;border-left:1px solid var(--axis)}
+.axisrow{position:relative;height:20px;font-size:13px;color:var(--mute)}
+.axisrow span{position:absolute;transform:translateX(-50%);white-space:nowrap;top:4px}
+.ctx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 48px;margin-top:18px}
+.ctx h3{font-size:19px}
+.vd{font-weight:600;white-space:nowrap}
+.vd svg{width:14px;height:14px;vertical-align:-2px;margin-right:6px}
+blockquote{margin:14px 0 0;padding:18px 22px;background:var(--field);color:var(--fink);font-size:17px;line-height:1.6;max-width:82ch}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;margin-top:12px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+button:hover{background:var(--wash)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gam);outline-offset:2px}
+.refs{padding-left:1.2em;font-size:15px;columns:2 26em;column-gap:40px}
+.refs li{break-inside:avoid;margin-bottom:8px;overflow-wrap:anywhere}
+.note{font-size:14px;color:var(--mute)}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}.mx{order:-1;padding:18px 16px}.figs{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.paper{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.figs{grid-template-columns:minmax(0,1fr)}.figs b{font-size:30px}.duo{grid-template-columns:minmax(0,1fr)}.ctx{grid-template-columns:minmax(0,1fr)}dl{grid-template-columns:minmax(0,1fr)}dt{margin-top:6px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Four papers carry your main claim. Five more support the methods.</h1>
+<p class="lede">Cite <b>McGill &amp; Gibbon</b>, <b>Ulrich &amp; Miller</b>, <b>Krüger et al.</b> and <b>Doerr &amp; Arreola-Risa</b> in the sentence that says your families agree with the literature. Put <b>Van Zandt</b>, <b>Fitts</b>, <b>Johansson et al.</b>, <b>Harris &amp; Wolpert</b> and <b>Gibbon</b> in the methods and discussion. Leave out Plamondon and Knott &amp; Sury. Each figure below draws one paper's idea; a label marks every figure that is a schematic rather than your data.</p>
+<nav class="nav"><a href="index.html">Back to the fit comparison</a><a href="#core">Core papers</a><a href="#support">Supporting papers</a><a href="#context">Context and papers to leave out</a><a href="#use">Wording and references</a></nav>
+</div></header>
+
+<section class="top">
+<div class="figs">
+<div><b>4</b><span>core papers for the claim that your families agree with the literature</span></div>
+<div><b>5</b><span>supporting papers for the methods and the discussion of spread</span></div>
+<div><b>2</b><span>papers to leave out, because they measure something else or their result is unclear</span></div>
+</div>
+<div class="mx">
+<h3 style="font-size:17px;font-weight:500">Which paper supports which claim</h3>
+<div class="scroll"><table class="mt" id="matrix"></table></div>
+<p class="key"><span><span class="mk y"></span> supports the claim</span><span><span class="mk m"></span> motivation only, or check first</span><span><span class="mk n"></span> do not cite for this</span></p>
+</div>
+</section>
+
+<section class="band sec" id="core"><div class="wrap">
+<h2>Core papers: cite these where you say your families agree with the literature</h2>
+<div id="corelist"></div>
+</div></section>
+
+<section class="band sec" id="support"><div class="wrap">
+<h2>Supporting papers: cite these in the methods and in the discussion of spread</h2>
+<div id="suplist"></div>
+</div></section>
+
+<section class="band sec" id="context"><div class="wrap">
+<h2>Context papers, and two to leave out</h2>
+<div class="ctx">
+<div><h3>Luce (1986)</h3><p class="cite"><i>Response Times: Their Role in Inferring Elementary Mental Organization.</i> Oxford University Press.</p><p>This book is the standard reference on the mathematics of response times. I confirmed the book but not what its chapters say about gamma or lognormal laws. Read the chapter on distributions before you cite it for either family.</p><p class="vd"><svg viewBox="0 0 14 14"><path d="M7 1l6.5 12H.5z" fill="var(--warn)"/><path d="M7 5v4M7 10.4v1" stroke="#0b0b0b" stroke-width="1.6"/></svg>Check first</p></div>
+<div><h3>MTM-1 data card</h3><p class="cite">MTM Association. Methods-Time Measurement standard element times.</p><p>MTM lists the time a trained operator needs to grasp, apply pressure and release. It gives a rough check on typical durations, and the <a href="index.html#mtm">fit comparison page</a> plots it against your medians. It does not describe how durations vary.</p><p class="vd"><svg viewBox="0 0 14 14"><path d="M7 1l6.5 12H.5z" fill="var(--warn)"/><path d="M7 5v4M7 10.4v1" stroke="#0b0b0b" stroke-width="1.6"/></svg>Context only</p></div>
+</div>
+<div id="avoidlist"></div>
+</div></section>
+
+<section class="band sec" id="use"><div class="wrap">
+<h2>Where each citation goes in the paper</h2>
+<p class="ttl" style="margin-top:18px">Results: agreement with the literature</p>
+<blockquote id="q1">Although we selected each phase's duration family only by held-out CRPS on our recordings (two wearers, 96 to 129 training events per phase), the chosen families agree with the right-skewed gamma and lognormal laws that research on human response times has long used [McGill &amp; Gibbon 1965; Ulrich &amp; Miller 1993]. Our results also mirror activity-recognition work in which no single family fits every action class [Krüger et al. 2014]. We do not claim that the fitted parameters match laboratory values. The coefficient of variation is high in every phase (0.67 to 1.40 pooled, 0.54 to 1.77 for a single wearer), and the two wearers differ markedly, in line with evidence that the individual worker is a major source of task-time variability [Doerr &amp; Arreola-Risa 2000]. For reach and transport, gamma tied statistically with its runner-up on validation.</blockquote>
+<button type="button" data-copy="q1">Copy paragraph</button>
+<p class="ttl" style="margin-top:26px">Methods: segmentation and fitting</p>
+<blockquote id="q2">We placed phase boundaries at contact events (first touch, lift, first contact and finger opening), which are the landmarks that gaze targets during object manipulation [Johansson et al. 2001]. We estimated each candidate law from moments, refined it by interval likelihood where reviewed intervals existed, and compared families by held-out CRPS rather than by least-squares fits to histograms, which give poor parameter estimates [Van Zandt 2000].</blockquote>
+<button type="button" data-copy="q2">Copy paragraph</button>
+<p class="ttl" style="margin-top:26px">Discussion: why the spread is wide</p>
+<blockquote id="q3">Our pooled laws do not condition on reach distance or part size, although movement time depends on both [Fitts 1954], so part of the spread reflects a mixture of conditions. Log-scale models such as the lognormal match the view that motor and timing noise grows with the size of the movement or interval [Harris &amp; Wolpert 1998; Gibbon 1977]; our data do not test that relation directly.</blockquote>
+<button type="button" data-copy="q3">Copy paragraph</button> <span class="note" id="copied" aria-live="polite"></span>
+<p class="ttl" style="margin-top:32px">Reference list</p>
+<p class="note">Fields I could not confirm are left out: cite Ulrich &amp; Miller by DOI, and check the Johansson et al. DOI before you add one.</p>
+<ol class="refs" id="refs"></ol>
+<button type="button" id="copyrefs">Copy reference list</button>
+</div></section>
+
+<script>
+{
+const D={"reach":{"all":{"values":[0.1,0.1,0.1,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.8,0.8,0.8,0.8,0.8,0.8,0.8,0.8,0.8,0.9,0.9,0.9,0.9,1.0,1.1,1.1,1.1,1.1,1.1,1.2,1.2,1.3,1.3,1.3,1.4,1.4,1.4,1.5,1.7,1.7,2.5,2.5,2.9,3.2,6.2],"gamma":{"family":"gamma","n":99,"shape":0.95,"scale":0.8091},"lognormal":{"family":"lognormal","n":99,"mu":-0.5751,"sigma":0.7642}},"A":{"values":[0.1,0.1,0.1,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.4,0.4,0.4,0.4,0.5,0.5,0.5,0.5,0.5,0.6,0.6,0.6,0.7,0.7,0.7,0.7,0.7,0.8,0.8,0.8,0.8,0.9,0.9,0.9,1.1,1.1,1.1,1.3,1.4,3.2,6.2],"gamma":{"family":"gamma","n":49,"shape":0.6169,"scale":1.1645},"lognormal":{"family":"lognormal","n":49,"mu":-0.7051,"sigma":0.8048}},"B":{"values":[0.2,0.2,0.2,0.2,0.2,0.2,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.5,0.5,0.5,0.5,0.5,0.5,0.6,0.6,0.6,0.6,0.6,0.7,0.7,0.8,0.8,0.8,0.8,0.8,0.9,1.0,1.1,1.1,1.2,1.2,1.3,1.3,1.4,1.4,1.5,1.7,1.7,2.5,2.5,2.9],"gamma":{"family":"gamma","n":50,"shape":1.648,"scale":0.4964},"lognormal":{"family":"lognormal","n":50,"mu":-0.4474,"sigma":0.699}},"winner":{"winner":"gamma","runner_up":"lognormal","paired_difference_95_s":[-0.003818766276037888,0.009136962890625822],"close":true},"crps":{"empirical":0.2762,"lognormal":0.2737,"gamma":0.2726},"fitted":{"mean":0.7687,"variance":0.6219,"p10":0.0735,"median":0.5218,"p90":1.7924,"parameters":{"family":"gamma","n":99,"shape":0.95,"scale":0.8091}},"val_observed":[0.6,0.3,1.2,0.4,0.8,1.0,0.5,0.7,1.5,0.5,0.2,0.5,0.3,1.7,0.3,0.2,0.4,0.3,0.5,0.3,0.4,0.9,0.6,0.2,1.9,0.4,0.3,0.2,0.3,2.3,0.4]},"acquire":{"all":{"values":[0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.6,0.6,0.6,0.6,0.7,0.8,0.8,0.9,1.0,2.3],"gamma":{"family":"gamma","n":96,"shape":1.4992,"scale":0.2196},"lognormal":{"family":"lognormal","n":96,"mu":-1.2969,"sigma":0.5707}},"A":{"values":[0.1,0.1,0.1,0.1,0.1,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.4,0.4,0.4,0.5,0.5,0.5,0.6,0.6,0.6,0.6,0.7,0.8],"gamma":{"family":"gamma","n":48,"shape":2.8691,"scale":0.1079},"lognormal":{"family":"lognormal","n":48,"mu":-1.3135,"sigma":0.5255}},"B":{"values":[0.1,0.1,0.1,0.1,0.1,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.5,0.5,0.5,0.5,0.8,0.9,1.0,2.3],"gamma":{"family":"gamma","n":48,"shape":1.1022,"scale":0.3165},"lognormal":{"family":"lognormal","n":48,"mu":-1.2803,"sigma":0.6121}},"winner":{"winner":"gamma","runner_up":"lognormal","paired_difference_95_s":[0.00040283203125079936,0.0019653320312498362],"close":false},"crps":{"empirical":0.1311,"lognormal":0.1309,"gamma":0.1296},"fitted":{"mean":0.3292,"variance":0.0723,"p10":0.0641,"median":0.2596,"p90":0.686,"parameters":{"family":"gamma","n":96,"shape":1.4992,"scale":0.2196}},"val_observed":[0.6,0.1,0.2,0.5,0.7,0.1,0.5,0.3,0.4,0.2,0.2,0.3,0.3,0.3,0.3,0.1,0.2,0.1,0.6,0.5,0.3,0.2,0.1,0.2,0.4,0.4,1.7,0.2,0.2,0.4,0.3]},"transport":{"all":{"values":[0.1,0.1,0.1,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.7,0.7,0.8,0.8,0.8,0.9,1.0,1.0,1.1,1.1,1.5,1.6,2.0,2.1,2.6,2.8,3.2,4.0,6.8],"gamma":{"family":"gamma","n":111,"shape":0.5103,"scale":1.1898},"lognormal":{"family":"lognormal","n":111,"mu":-0.8772,"sigma":0.7397}},"A":{"values":[0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.5,0.5,0.5,0.5,0.5,0.6,0.6,0.6,0.6,0.7,0.8,0.8,0.8,0.9,1.0,1.1,1.6,2.0,2.1],"gamma":{"family":"gamma","n":58,"shape":1.1736,"scale":0.4345},"lognormal":{"family":"lognormal","n":58,"mu":-0.8867,"sigma":0.584}},"B":{"values":[0.1,0.1,0.1,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.5,0.5,0.5,0.5,0.6,0.6,0.6,0.6,0.6,0.6,0.7,1.0,1.1,1.5,2.6,2.8,3.2,4.0,6.8],"gamma":{"family":"gamma","n":53,"shape":0.4083,"scale":1.7449},"lognormal":{"family":"lognormal","n":53,"mu":-0.867,"sigma":0.8775}},"winner":{"winner":"gamma","runner_up":"empirical","paired_difference_95_s":[-0.0018310546875015266,0.030747070312501013],"close":true},"crps":{"empirical":0.7381,"lognormal":0.7602,"gamma":0.7222},"fitted":{"mean":0.6072,"variance":0.7225,"p10":0.0104,"median":0.2812,"p90":1.6358,"parameters":{"family":"gamma","n":111,"shape":0.5103,"scale":1.1898}},"val_observed":[0.6,0.6,0.9,0.6,0.4,0.3,1.7,3.5,0.7,0.4,0.3,0.5,0.4,0.3,0.1,0.3,0.2,0.5,2.3,0.3,8.5,0.6,0.1,1.6,2.7,0.6,0.6,0.3,0.5,8.4,0.3,0.2,0.4,0.5,0.3,0.5,0.4]},"approach":{"all":{"values":[0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.5,0.5,0.5,0.6,0.7,0.8,1.0,1.2,1.9,2.5,4.0],"gamma":{"family":"gamma","n":125,"shape":0.4623,"scale":0.6559},"lognormal":{"family":"lognormal","n":125,"mu":-1.5161,"sigma":0.6585}},"A":{"values":[0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.4,0.4,0.4,0.4,0.4,0.4,0.5,0.5,0.6,0.7,0.8,1.0],"gamma":{"family":"gamma","n":69,"shape":1.4803,"scale":0.1757},"lognormal":{"family":"lognormal","n":69,"mu":-1.5281,"sigma":0.5664}},"B":{"values":[0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.3,0.3,0.3,0.4,0.4,0.4,0.4,0.4,0.5,1.2,1.9,2.5,4.0],"gamma":{"family":"gamma","n":56,"shape":0.3334,"scale":1.0652},"lognormal":{"family":"lognormal","n":56,"mu":-1.5016,"sigma":0.7542}},"winner":{"winner":"lognormal","runner_up":"empirical","paired_difference_95_s":[0.00670863560268095,0.012642415364583992],"close":false},"crps":{"empirical":0.1166,"lognormal":0.1071,"gamma":0.1313},"fitted":{"mean":0.2727,"variance":0.0404,"p10":0.0944,"median":0.2196,"p90":0.5106,"parameters":{"family":"lognormal","n":125,"mu":-1.5161,"sigma":0.6585}},"val_observed":[0.4,0.1,0.2,0.2,0.3,0.1,0.5,0.1,0.5,0.2,0.4,0.4,0.1,0.1,0.3,0.3,0.2,0.1,0.4,0.2,0.2,0.2,0.4,0.3,0.2,0.5,0.2,0.2,0.3,0.4,0.6,0.2,0.3,0.3,0.1,0.1,0.3,0.1,0.2,0.3,0.4,0.3,0.3,0.2,0.2]},"contact_release":{"all":{"values":[0.4,0.5,0.5,0.5,0.6,0.7,0.8,0.8,0.9,0.9,0.9,0.9,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.1,1.2,1.2,1.2,1.3,1.3,1.3,1.3,1.3,1.4,1.4,1.4,1.5,1.5,1.5,1.6,1.7,1.7,1.7,1.7,1.7,1.8,1.8,1.9,1.9,2.0,2.0,2.1,2.1,2.1,2.1,2.1,2.2,2.2,2.2,2.2,2.3,2.3,2.3,2.4,2.4,2.4,2.4,2.5,2.6,2.6,2.6,2.6,2.7,2.8,2.8,2.8,2.9,2.9,2.9,2.9,2.9,3.0,3.1,3.1,3.1,3.1,3.1,3.3,3.3,3.4,3.4,3.5,3.5,3.5,3.7,3.8,3.8,4.0,4.0,4.0,4.0,4.1,4.2,4.2,4.2,4.3,4.4,4.4,4.6,4.6,4.6,4.7,4.7,4.8,4.8,5.1,5.1,5.3,5.3,5.4,5.9,6.1,6.6,6.7,6.7,7.2,7.8,8.1,8.2,8.5,9.2,9.8,10.9],"gamma":{"family":"gamma","n":129,"shape":2.2452,"scale":1.3545,"interval_likelihood_refined":true},"lognormal":{"family":"lognormal","n":129,"mu":0.882,"sigma":0.6992,"interval_likelihood_refined":true}},"A":{"values":[0.9,0.9,0.9,1.0,1.0,1.0,1.0,1.1,1.2,1.2,1.3,1.3,1.3,1.3,1.4,1.4,1.4,1.5,1.5,1.5,1.7,1.7,1.7,1.9,2.0,2.1,2.1,2.1,2.2,2.2,2.2,2.3,2.3,2.4,2.4,2.5,2.6,2.6,2.7,2.8,2.8,2.8,2.9,2.9,2.9,2.9,3.1,3.1,3.3,3.4,3.5,3.7,4.0,4.3,4.4,4.6,4.6,4.7,5.1,5.1,5.3,5.4,5.9,6.1,6.7,6.7,7.2,7.8,8.1,10.9],"gamma":{"family":"gamma","n":70,"shape":2.5051,"scale":1.2136,"interval_likelihood_refined":true},"lognormal":{"family":"lognormal","n":70,"mu":0.9121,"sigma":0.6225,"interval_likelihood_refined":true}},"B":{"values":[0.4,0.5,0.5,0.5,0.6,0.7,0.8,0.8,0.9,1.0,1.0,1.0,1.0,1.2,1.3,1.6,1.7,1.7,1.8,1.8,1.9,2.0,2.1,2.1,2.2,2.3,2.4,2.4,2.6,2.6,2.9,3.0,3.1,3.1,3.1,3.3,3.4,3.5,3.5,3.8,3.8,4.0,4.0,4.0,4.1,4.2,4.2,4.2,4.4,4.6,4.7,4.8,4.8,5.3,6.6,8.2,8.5,9.2,9.8],"gamma":{"family":"gamma","n":59,"shape":2.0247,"scale":1.5026},"lognormal":{"family":"lognormal","n":59,"mu":0.8497,"sigma":0.7714}},"winner":{"winner":"gamma","runner_up":"empirical","paired_difference_95_s":[0.010551313920453942,0.011214192708333348],"close":false},"crps":{"empirical":0.8301,"lognormal":0.8365,"gamma":0.8193},"fitted":{"mean":3.0411,"variance":4.119,"p10":0.8972,"median":2.6035,"p90":5.7573,"parameters":{"family":"gamma","n":129,"shape":2.2452,"scale":1.3545,"interval_likelihood_refined":true}},"val_observed":[5.5,1.9,0.7,5.1,5.5,2.6,1.2,2.0,2.6,1.4,2.1,0.4,2.6,1.8,2.6,2.8,5.7,1.9,5.8,2.4,2.4,3.1,1.4,5.6,0.2,1.4,4.0,4.6,2.7,2.7,1.8,2.8,3.3,2.9,3.3,2.4,3.5,2.7,3.7,3.6,4.1,3.7,2.7,1.4,1.6,1.8]}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const f2=v=>v.toFixed(2);
+const LC=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+const lgam=z=>{if(z<0.5)return Math.log(Math.PI/Math.sin(Math.PI*z))-lgam(1-z);z-=1;let x=LC[0];for(let i=1;i<9;i++)x+=LC[i]/(z+i);const t=z+7.5;return 0.5*Math.log(2*Math.PI)+(z+0.5)*Math.log(t)-t+Math.log(x)};
+const gpdf=(k,s)=>x=>Math.exp((k-1)*Math.log(x)-x/s-lgam(k)-k*Math.log(s));
+const lpdf=(m,sg)=>x=>Math.exp(-((Math.log(x)-m)**2)/(2*sg*sg))/(x*sg*Math.sqrt(2*Math.PI));
+const G=(k,ph)=>{const m=D[ph][k].gamma;return gpdf(m.shape,m.scale)};
+const ap=D.approach.fitted.parameters;
+
+const CLAIMS=["Gamma and lognormal are standard","Best family differs by phase","Builders differ","Why pooled spread is wide","Log-scale variability","Phase boundaries","Fitting method"];
+const ROWS=[["Core"],["McGill & Gibbon 1965","mcgill",{0:"y"}],["Ulrich & Miller 1993","ulrich",{0:"y"}],["Krüger et al. 2014","kruger",{0:"y",1:"y"}],["Doerr & Arreola-Risa 2000","doerr",{2:"y"}],
+["Supporting"],["Van Zandt 2000","vanzandt",{6:"y"}],["Fitts 1954","fitts",{3:"y"}],["Johansson et al. 2001","johansson",{5:"y"}],["Harris & Wolpert 1998","scalar",{4:"m"}],["Gibbon 1977","scalar",{4:"m"}],
+["Context"],["Luce 1986","context",{0:"m"}],["MTM-1 data card","context",{}],["Leave out"],["Plamondon 1995","plamondon",{0:"n"}],["Knott & Sury 1987","knott",{0:"n"}]];
+document.getElementById("matrix").innerHTML=`<thead><tr><th>Paper</th>${CLAIMS.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>`+ROWS.map(r=>r.length==1?`<tr class="tier"><td colspan="${CLAIMS.length+1}">${esc(r[0])}</td></tr>`:`<tr><td><a href="#${r[1]}">${esc(r[0])}</a></td>${CLAIMS.map((c,i)=>`<td>${r[2][i]?`<span class="mk ${r[2][i]}" title="${esc(r[0])}: ${esc(c)}"></span>`:""}</td>`).join("")}</tr>`).join("")+`</tbody>`;
+
+const P=[
+{id:"mcgill",tier:"core",h:"McGill &amp; Gibbon (1965)",cite:"The general-gamma distribution and reaction times. <i>Journal of Mathematical Psychology</i>, 2, 1-18.",
+idea:"A response passes through a series of stages, and each stage takes an exponentially distributed time. The total time then follows a general-gamma law. With k stages of equal rate, it is a gamma law with shape k.",
+for:"Gamma as a standard model of human response times.",not:"Reading your fitted shapes as stage counts. Shapes of 0.51 and 0.95 have no stage reading, and moment fits on mixed data cannot count stages.",chk:"Bibliographic record, and the 1963 Stanford report that describes the stage model.",fig:"mcgill"},
+{id:"ulrich",tier:"core",h:"Ulrich &amp; Miller (1993)",cite:"Information processing models generating lognormally distributed reaction times. <i>Journal of Mathematical Psychology</i>. doi 10.1006/jmps.1993.1032.",
+idea:"Lognormal laws fit observed reaction times well. Ulrich and Miller show that several different processing mechanisms, among them a serial model, can produce a lognormal law.",
+for:"Lognormal as a standard model of human response times, with more than one possible mechanism behind it.",not:"A specific mechanism behind your approach phase.",chk:"Abstract and a 1995 commentary. Volume and page numbers are not confirmed, so cite it by DOI.",fig:"ulrich"},
+{id:"kruger",tier:"core",h:"Krüger et al. (2014)",cite:"Computational state space models for activity and intention recognition. A feasibility study. <i>PLOS ONE</i>, 9(11), e109381.",
+idea:"In a wearable-sensor study of a meal routine with seven participants, the authors chose each action class's duration law by maximum likelihood. No single family won. Ten classes got their own law: four Weibull, two gamma and four lognormal, and six more classes shared one lognormal law. Lognormal fit the pooled durations best, but the authors call that fit \"far from perfect\".",
+for:"Choosing a duration family per action class from data, and the finding that the best family differs by class.",not:"Parameter values or assembly tasks. The text reports no parameters, and the actions are kitchen tasks.",chk:"Full text on the publisher's page, sections 2.2.1 and 3.1.3. I did not read Table S7, which maps families to classes.",fig:"kruger"},
+{id:"doerr",tier:"core",h:"Doerr &amp; Arreola-Risa (2000)",cite:"A worker-based approach for modeling variability in task completion times. <i>IIE Transactions</i>, 32(7), 625-636.",
+idea:"Task completion times vary because of the task, the worker and the environment. The authors let the distribution's parameters depend on the worker, and a field experiment shows that this approach approximates completion times more accurately.",
+for:"Treating builder identity as a major source of duration variability.",not:"A particular distribution family. The sources I found do not say which family the authors used.",chk:"Abstract and bibliographic record.",fig:"doerr"},
+{id:"vanzandt",tier:"sup",h:"Van Zandt (2000)",cite:"How to fit a response time distribution. <i>Psychonomic Bulletin &amp; Review</i>, 7(3), 424-465.",
+idea:"Van Zandt simulated six widely cited response-time models and tested how well common fitting methods recover their parameters. Least-squares fits to density estimates, such as histograms, gave very poor estimates.",
+for:"Your fitting method: moments, interval likelihood and held-out CRPS instead of least squares on a histogram.",not:"Gamma or lognormal specifically, until you confirm which six models the paper simulates.",chk:"Abstract only.",fig:"vanzandt"},
+{id:"fitts",tier:"sup",h:"Fitts (1954)",cite:"The information capacity of the human motor system in controlling the amplitude of movement. <i>Journal of Experimental Psychology</i>, 47(6), 381-391.",
+idea:"Movement time grows with the index of difficulty, log<sub>2</sub>(2D/W), where D is the movement distance and W the target width.",
+for:"Explaining why pooled durations spread widely: your pooled laws ignore reach distance and part size, so they mix fast and slow conditions.",not:"The shape of your distributions. Fitts's law describes mean movement time, not its distribution.",chk:"Bibliographic record and abstract.",fig:"fitts"},
+{id:"johansson",tier:"sup",h:"Johansson et al. (2001)",cite:"Eye–hand coordination in object manipulation. <i>Journal of Neuroscience</i>, 21(17), 6917-6932.",
+idea:"In a grasp-and-move task, gaze went to the landmarks where contact events happen, such as the grasp site and the target, and arrived there before the hand. Subjects never fixated the moving hand or object.",
+for:"Placing your phase boundaries at contact events: first touch, lift, first contact and finger opening.",not:"Duration distributions. The paper studies how gaze and hand coordinate, not duration laws.",chk:"Abstract and later summaries by the same group.",fig:"johansson"},
+{id:"scalar",tier:"sup",h:"Harris &amp; Wolpert (1998) and Gibbon (1977)",cite:"Signal-dependent noise determines motor planning. <i>Nature</i>, 394, 780-784. Scalar expectancy theory and Weber's law in animal timing. <i>Psychological Review</i>, 84(3), 279-325.",
+idea:"Harris and Wolpert propose that motor commands carry noise whose variance grows with the size of the signal. Gibbon's scalar property says that the spread of timed responses grows in proportion to the timed interval, so the coefficient of variation stays constant.",
+for:"Motivating log-scale or multiplicative variability, which a lognormal law builds in.",not:"A claim that your data show constant variation relative to the mean. Your fits do not test this, and later work questions the scalar property at very short intervals.",chk:"Abstracts and bibliographic records.",fig:"scalar"}];
+const AV=[
+{id:"plamondon",h:"Plamondon (1995)",cite:"A kinematic theory of rapid human movements. <i>Biological Cybernetics</i>.",
+idea:"The theory models the speed profile within one rapid movement as a lognormal curve over time. Your lognormal describes how long approaches take across many movements. These are different quantities, so the theory does not support your choice.",fig:"plamondon"},
+{id:"knott",h:"Knott &amp; Sury (1987)",cite:"A study of work-time distributions on unpaced tasks. <i>IIE Transactions</i>, 19, 50-55.",
+idea:"The authors tested worker times against lognormal, gamma and beta laws. The only summary I found is ambiguous about whether any family fit, so the paper cannot support your claim unless you read the full text.",fig:null}];
+const CAP={mcgill:"Schematic: gamma laws with a mean of 1 s, for 1, 2 or 4 equal stages. Strip: your fitted pooled shapes.",ulrich:"Your approach law (μ = -1.52, σ = 0.66). On a log time axis it is a normal curve.",
+kruger:"Each square is one action class or phase, coloured by the duration family chosen for it.",doerr:"Your reach data: gamma fits for each builder and for both pooled.",
+vanzandt:"Your transport durations in two bin widths. The histogram's shape depends on the bin width; this illustration is ours, and Van Zandt's result comes from simulation.",
+fitts:"Schematic with illustrative parameters: narrow laws at three reach distances add up to one wide pooled law.",johansson:"Hand lane: your fitted medians, cut after first contact; the fingers open at 3.89 s. Gaze lane: schematic of the paper's finding that gaze reaches each contact site before the hand.",
+scalar:"Schematic: three timing laws with the same coefficient of variation. The left panel uses seconds. The right panel divides each time axis by that law's mean.",plamondon:"The first panel is a schematic. The second panel is your approach law."};
+const DUO={ulrich:["Linear time","Log time"],vanzandt:["0.1 s bins","0.3 s bins"],scalar:["Seconds","Time ÷ mean"],plamondon:["Speed within one movement","Durations across movements"]};
+
+const figHTML=id=>{if(id=="kruger")return `<div class="units"><div><p class="lbl">Krüger et al.: 16 action classes</p><div class="u">${[...Array(4)].map(()=>'<i style="background:var(--wei)" title="Weibull"></i>').join("")}${[...Array(2)].map(()=>'<i style="background:var(--gam)" title="gamma"></i>').join("")}${[...Array(4)].map(()=>'<i style="background:var(--log)" title="lognormal"></i>').join("")}${[...Array(6)].map(()=>'<i style="background:color-mix(in srgb,var(--log) 35%,var(--bg))" title="shared lognormal"></i>').join("")}</div></div><div><p class="lbl">Your five phases</p><div class="u">${["reach","acquire","transport","approach","contact_release"].map(k=>`<i style="background:${D[k].winner.winner=="gamma"?"var(--gam)":"var(--log)"}" title="${k}: ${D[k].winner.winner}"></i>`).join("")}</div></div><p class="key"><span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--wei);margin-right:6px"></i>Weibull</span><span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--gam);margin-right:6px"></i>gamma</span><span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--log);margin-right:6px"></i>lognormal</span><span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:color-mix(in srgb,var(--log) 35%,var(--bg));margin-right:6px"></i>one lognormal shared by six classes</span></p></div>`;
+const KEY={mcgill:[["var(--mute)","1 stage (exponential)"],["var(--ink)","2 stages"],["var(--gam)","4 stages"]],doerr:[["var(--ink)",`builder A, shape ${f2(D.reach.A.gamma.shape)}`],["var(--mute)",`builder B, shape ${f2(D.reach.B.gamma.shape)}`],["var(--gam)",`pooled, shape ${f2(D.reach.all.gamma.shape)}`]]};
+const key=KEY[id]?`<p class="key">${KEY[id].map(([c,l])=>`<span><i style="display:inline-block;width:16px;height:3px;background:${c};vertical-align:4px;margin-right:6px"></i>${esc(l)}</span>`).join("")}</p>`:"";
+if(DUO[id])return `<div class="duo">${DUO[id].map((t,i)=>`<div><p class="ttl">${t}</p><div class="fig" style="min-height:190px"><svg id="f-${id}-${i}"></svg></div></div>`).join("")}</div>`;
+let h=key+`<div class="fig"><svg id="f-${id}-0"></svg></div>`;
+if(id=="mcgill"){const sx=v=>(v/3*100).toFixed(1)+"%";const sh=[["transport",0.51],["reach",0.95],["acquire",1.5],["contact",2.25]];
+h+=`<p class="ttl" style="margin-top:12px">Your fitted gamma shapes</p><div class="strip">${[1,2].map(v=>`<i style="left:${sx(v)}"></i>`).join("")}${sh.map(([n,v],i)=>`<b style="left:${sx(v)}" title="${n}: ${v}"></b><span style="left:${sx(v)};bottom:${i%2?28:12}px">${n} ${v}</span>`).join("")}</div><div class="axisrow">${[0,1,2,3].map(v=>`<span style="left:${sx(v)}">${v}</span>`).join("")}</div>`}
+return h};
+const row=p=>`<article class="paper" id="${p.id}"><div><h3>${p.h}</h3><p class="cite">${p.cite}</p><p class="idea">${p.idea}</p>${p.for?`<dl><dt>Cite it for</dt><dd>${p.for}</dd><dt>Not for</dt><dd>${p.not}</dd><dt>What I checked</dt><dd>${p.chk}</dd></dl>`:""}</div><div>${p.fig?figHTML(p.fig)+`<p class="cap">${CAP[p.fig]}</p>`:""}</div></article>`;
+document.getElementById("corelist").innerHTML=P.filter(p=>p.tier=="core").map(row).join("");
+document.getElementById("suplist").innerHTML=P.filter(p=>p.tier=="sup").map(row).join("");
+document.getElementById("avoidlist").innerHTML=AV.map(p=>row({...p,idea:p.idea+' <span class="vd" style="display:inline-block;margin-top:6px"><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="7" fill="var(--crit)"/><path d="M4.5 4.5l5 5M9.5 4.5l-5 5" stroke="#fff" stroke-width="1.8"/></svg>Do not cite</span>'})).join("");
+
+function plot(s,c){const W=s.clientWidth,H=s.clientHeight;if(!W)return;const L=10,R=14,T=16,B=26;const [x0,x1]=c.X;const lg=!!c.log;
+const tx=v=>lg?Math.log(v):v;const x=v=>L+(W-L-R)*(tx(v)-tx(x0))/(tx(x1)-tx(x0));
+const ser=(c.series||[]).map(sr=>{const pts=[];for(let i=0;i<=220;i++){const u=lg?Math.exp(Math.log(x0)+(Math.log(x1)-Math.log(x0))*i/220):x0+(x1-x0)*i/220;if(u<=0)continue;const v=sr.f(u);if(isFinite(v))pts.push([u,v])}return{...sr,pts}});
+const ys=[...ser.flatMap(sr=>sr.pts.filter(p=>p[0]>=(c.yfrom??x0)).map(p=>p[1])),...(c.bars||[]).map(b=>b[2])];const ym=c.ymax??1.12*Math.max(...ys);
+const y=v=>H-B-(H-T-B)*v/ym;let g=`<defs><clipPath id="k-${s.id}"><rect x="${L}" y="${T-6}" width="${W-L-R}" height="${H-T-B+6}"/></clipPath></defs>`;
+for(const [a,b,h,t] of (c.bars||[]))g+=`<rect x="${x(a)+1}" y="${y(h)}" width="${Math.max(1,x(b)-x(a)-2)}" height="${H-B-y(h)}" fill="var(--obs)">${t?`<title>${esc(t)}</title>`:""}</rect>`;
+g+=`<line class="base" x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}"/>`;
+(c.ticks||[]).forEach((v,i,a)=>{g+=`<text class="tick" x="${x(v)}" y="${H-B+18}" text-anchor="${i==0&&x(v)-L<14?"start":i==a.length-1&&W-R-x(v)<20?"end":"middle"}">${v}${i==a.length-1&&c.unit?" "+c.unit:""}</text>`});
+for(const sr of ser){g+=`<path clip-path="url(#k-${s.id})" d="M${sr.pts.map(p=>x(p[0]).toFixed(1)+","+y(Math.min(p[1],ym*1.2)).toFixed(1)).join("L")}" fill="${sr.fill||"none"}" stroke="${sr.col}" stroke-width="${sr.w||2}" opacity="${sr.op||1}" stroke-linejoin="round"/>`;
+if(sr.lab){const lx=sr.lx,ly=y(Math.min(sr.f(lx),ym));g+=`<text class="${sr.cls||"lab"}" x="${x(lx)+(sr.dx||6)}" y="${Math.max(T+4,ly+(sr.dy||-6))}" text-anchor="${sr.anc||"start"}">${esc(sr.lab)}</text>`}}
+(c.notes||[]).forEach(n=>{g+=`<text class="det" x="${n.at=="r"?W-R:L+4}" y="${T+4+(n.row||0)*18}" text-anchor="${n.at=="r"?"end":"start"}">${esc(n.t)}</text>`});
+s.innerHTML=g}
+
+const ln=(med,sg)=>lpdf(Math.log(med),sg);
+const histBars=(vals,w)=>{const c={};for(const t of vals){const b=Math.floor((t+0.05+1e-9)/w);c[b]=(c[b]||0)+1}return Object.entries(c).map(([b,n])=>[b*w-0.05,(+b+1)*w-0.05,n/(vals.length*w),`${Math.max(0,b*w-0.05).toFixed(2)} to ${((+b+1)*w-0.05).toFixed(2)} s: ${n}`])};
+const trv=D.transport.all.values.filter(v=>v<=3.0001);
+
+const FIG={
+"f-mcgill-0":s=>plot(s,{X:[0,3.5],ticks:[0,1,2,3],unit:"s",yfrom:0.15,series:[{f:gpdf(1,1),col:"var(--mute)"},{f:gpdf(2,0.5),col:"var(--ink)",w:1.5},{f:gpdf(4,0.25),col:"var(--gam)",w:2.5}],notes:[{t:"schematic",at:"r"}]}),
+"f-ulrich-0":s=>plot(s,{X:[0.01,1.2],ticks:[0,0.5,1],unit:"s",series:[{f:lpdf(ap.mu,ap.sigma),col:"var(--log)",w:2.5,lab:"skewed",lx:0.45,dy:-6}]}),
+"f-ulrich-1":s=>plot(s,{X:[0.02,1.5],log:true,ticks:[0.05,0.1,0.2,0.5,1],unit:"s",series:[{f:u=>u*lpdf(ap.mu,ap.sigma)(u),col:"var(--log)",w:2.5,lab:"symmetric",lx:0.42,dy:-4}]}),
+"f-doerr-0":s=>plot(s,{X:[0.01,2.6],ticks:[0,0.5,1,1.5,2,2.5],unit:"s",yfrom:0.12,series:[{f:G("A","reach"),col:"var(--ink)",w:1.5},{f:G("B","reach"),col:"var(--mute)",w:2},{f:G("all","reach"),col:"var(--gam)",w:2.5}]}),
+"f-vanzandt-0":s=>plot(s,{X:[-0.05,3.1],ticks:[0,1,2,3],unit:"s",bars:histBars(trv,0.1)}),
+"f-vanzandt-1":s=>plot(s,{X:[-0.05,3.1],ticks:[0,1,2,3],unit:"s",bars:histBars(trv,0.3)}),
+"f-fitts-0":s=>{const sg=0.15,ms=[0.43,0.63,0.83];plot(s,{X:[0.15,1.4],ticks:[0.25,0.5,0.75,1,1.25],unit:"s",series:[...ms.map((m,i)=>({f:u=>ln(m,sg)(u)/3,col:"var(--mute)",w:1.5,lab:["5 cm","20 cm","80 cm"][i],lx:m,dy:20,anc:"middle",cls:"det"})),{f:u=>ms.reduce((a,m)=>a+ln(m,sg)(u)/3,0),col:"var(--ink)",w:2.5,lab:"pooled",lx:1.0,dy:-6}],notes:[{t:"schematic",at:"r"}]})},
+"f-scalar-0":s=>plot(s,{X:[0.05,3.5],ticks:[0,1,2,3],unit:"s",series:[0.5,1,2].map((m,i)=>({f:ln(m,0.25),col:i==1?"var(--ink)":"var(--mute)",w:i==1?2.5:1.5,lab:`mean ${m} s`,lx:m*1.05,dy:-6})),notes:[{t:"schematic",at:"r"}]}),
+"f-scalar-1":s=>plot(s,{X:[0.05,2.2],ticks:[0,0.5,1,1.5,2],unit:"× mean",series:[0.5,1,2].map((m,i)=>({f:u=>m*ln(m,0.25)(u*m),col:i==1?"var(--ink)":"var(--mute)",w:i==1?2.5:1.5,op:i==1?1:0.7,...(i==1?{lab:"all three overlap",lx:1.2,dy:-4}:{})})),notes:[{t:"schematic",at:"r"}]}),
+"f-plamondon-0":s=>plot(s,{X:[0.001,0.6],ticks:[0,0.2,0.4,0.6],unit:"s",series:[{f:lpdf(Math.log(0.12),0.45),col:"var(--ink)",w:2.5,lab:"speed",lx:0.2,dy:-6}],notes:[{t:"schematic",at:"r"}]}),
+"f-plamondon-1":s=>plot(s,{X:[0.01,1.2],ticks:[0,0.5,1],unit:"s",series:[{f:lpdf(ap.mu,ap.sigma),col:"var(--log)",w:2.5,lab:"your approach law",lx:0.36,dy:-6}]}),
+"f-johansson-0":s=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const nar=W<480,L=nar?50:60,R=14,ph=[["reach","Reach"],["acquire","Acquire"],["transport","Transport"],["approach","Approach"],["contact_release","Contact to release"]];
+let t=0;const seg=ph.map(([k,n])=>{const m=D[k].fitted.median;const r={k,n,a:t,b:t+m};t+=m;return r});const end=t,X=seg[4].a+0.4;const x=v=>L+(W-L-R)*Math.min(v,X)/X;const yG=H*0.30,yH=H*0.62;
+let g=`<text class="lab" x="${L-8}" y="${yG+5}" text-anchor="end">Gaze</text><text class="lab" x="${L-8}" y="${yH+5}" text-anchor="end">Hand</text>`;
+seg.forEach((r,i)=>{const a=x(r.a)+1,w=Math.max(2,x(r.b)-x(r.a)-2);g+=`<rect x="${a}" y="${yH-12}" width="${w}" height="24" rx="4" fill="${i%2?"var(--axis)":"var(--obs)"}"><title>${esc(r.n)}: median ${f2(r.b-r.a)} s</title></rect>`;const nm=i==4?"Contact →":r.n;if(w>nm.length*7.4+8)g+=`<text x="${a+6}" y="${yH+5}" style="fill:var(--ink);font-size:13px;stroke:none">${esc(nm)}</text>`});
+const ev=[[seg[0].b,"first touch"],[seg[1].b,"lift"],[seg[3].b,"first contact"]];
+ev.forEach(([v,n],i)=>{g+=`<line x1="${x(v)}" x2="${x(v)}" y1="${yG-13}" y2="${yH+14}" stroke="var(--ink)" stroke-width="1"/><text class="det" x="${x(v)}" y="${yH+32+(i%2)*16}" text-anchor="middle">${n}</text>`});
+const fx=[[seg[0].b-0.35,seg[1].b,"grasp site"],[seg[3].b-0.45,X,"target"]];
+fx.forEach(([a,b,n])=>{const w=x(b)-x(a);g+=`<rect x="${x(a)}" y="${yG-11}" width="${w}" height="22" rx="11" fill="var(--gam)"/>`;if(w>n.length*7.4+12)g+=`<text x="${x(a)+10}" y="${yG+5}" style="fill:#fff;font-size:13px;font-weight:600;stroke:none">${n}</text>`});
+g+=`<text class="det" x="${L}" y="14">gaze lane: schematic</text>`;
+s.innerHTML=g}};
+
+const ro=new ResizeObserver(es=>{for(const e of es){const f=FIG[e.target.id];if(f)f(e.target)}});
+for(const id of Object.keys(FIG)){const el=document.getElementById(id);if(el)ro.observe(el)}
+
+const REFS=["Doerr, K. H., & Arreola-Risa, A. (2000). A worker-based approach for modeling variability in task completion times. IIE Transactions, 32(7), 625-636. https://doi.org/10.1080/07408170008967421",
+"Fitts, P. M. (1954). The information capacity of the human motor system in controlling the amplitude of movement. Journal of Experimental Psychology, 47(6), 381-391. https://doi.org/10.1037/h0055392",
+"Gibbon, J. (1977). Scalar expectancy theory and Weber's law in animal timing. Psychological Review, 84(3), 279-325. https://doi.org/10.1037/0033-295X.84.3.279",
+"Harris, C. M., & Wolpert, D. M. (1998). Signal-dependent noise determines motor planning. Nature, 394, 780-784. https://doi.org/10.1038/29528",
+"Johansson, R. S., Westling, G., Bäckström, A., & Flanagan, J. R. (2001). Eye–hand coordination in object manipulation. Journal of Neuroscience, 21(17), 6917-6932.",
+"Krüger, F., Nyolt, M., Yordanova, K., Hein, A., & Kirste, T. (2014). Computational state space models for activity and intention recognition. A feasibility study. PLOS ONE, 9(11), e109381. https://doi.org/10.1371/journal.pone.0109381",
+"McGill, W. J., & Gibbon, J. (1965). The general-gamma distribution and reaction times. Journal of Mathematical Psychology, 2(1), 1-18. https://doi.org/10.1016/0022-2496(65)90014-3",
+"Ulrich, R., & Miller, J. (1993). Information processing models generating lognormally distributed reaction times. Journal of Mathematical Psychology. https://doi.org/10.1006/jmps.1993.1032",
+"Van Zandt, T. (2000). How to fit a response time distribution. Psychonomic Bulletin & Review, 7(3), 424-465. https://doi.org/10.3758/BF03214357"];
+document.getElementById("refs").innerHTML=REFS.map(r=>`<li>${esc(r)}</li>`).join("");
+const out=document.getElementById("copied");
+const copy=async txt=>{try{await navigator.clipboard.writeText(txt);out.textContent="Copied."}catch(e){out.textContent="Copy was blocked; select the text instead."}};
+for(const b of document.querySelectorAll("[data-copy]"))b.addEventListener("click",()=>copy(document.getElementById(b.dataset.copy).textContent));
+document.getElementById("copyrefs").addEventListener("click",()=>copy(REFS.join("\n")));
+}
+</script>
+</body>
+</html>
