@@ -161,6 +161,16 @@ window.legoBagInventory = (() => {
 })();
 
 // A scenario and an independently fitted chapter can replay the same semantic source.
+window.legoStagedOpening = row => {
+  const opening = row?.staged_opening;
+  if (opening?.layout !== "happy_plants_front_pour_v2") return null;
+  const sealed = Object.entries(opening.sealed_bags);
+  const stock = sealed.map(([bag,count]) => "Bag " + bag + " (" + count + " pieces)").join(", ");
+  const label = "Bag " + opening.bag + " poured at the front";
+  return {label,detail:label + ". All " + opening.landed_parts + " pieces landed on the table. " +
+    stock + " stayed sealed on the right. The poured pieces cleared the parked bags by at least " +
+    Math.floor(opening.parked_clearance_m * 1000 + 1e-8) + " mm."};
+};
 window.legoRecordingClock = row => {
   const run = row.frame_clock_run_id || row.run_id;
   const attempt = row.frame_clock_attempt ?? row.attempt;
@@ -805,11 +815,18 @@ window.createLegoInline = function createLegoInline(options) {
       };
       optical.set(mate,anchor); links.append(anchor); card.updateOpticalLinks();
     };
-    const badge = el("span","inline-inventory"), inventoryDetail = el("p"), calloutDetail = el("p");
-    meta.querySelector("h3").append(badge);
-    more.querySelector(".inline-source").after(inventoryDetail,calloutDetail);
+    const badge = el("span","inline-inventory"), stagingBadge = el("span","inline-inventory");
+    const inventoryDetail = el("p"), stagingDetail = el("p"), calloutDetail = el("p");
+    meta.querySelector("h3").append(badge,stagingBadge);
+    more.querySelector(".inline-source").after(inventoryDetail,stagingDetail,calloutDetail);
     card.describeSource = () => {
       const inventory = card.inventory = window.legoBagInventory(card.row);
+      const staging = window.legoStagedOpening(card.row);
+      stagingBadge.hidden = stagingDetail.hidden = !staging;
+      if (staging) {
+        stagingBadge.textContent = staging.label + " · Sealed bags on the right";
+        stagingDetail.textContent = staging.detail;
+      }
       const detached = correct && window.legoDetachedCallout(card.row);
       calloutDetail.hidden = !detached;
       if (detached) {
@@ -1021,7 +1038,10 @@ window.createLegoInline = function createLegoInline(options) {
       if (inventory.full && Number.isInteger(start) && Number.isInteger(end) && end > start &&
           (r.raw_url || r.guided_url)) {
         const current = views.get(r.camera);
-        const rating = [Number(r.complete_interval === true),end-start,Number(!!r.guided_url),Number(fixedHead(r))];
+        const opening = r.opening_commit_frame;
+        const staged = !!window.legoStagedOpening(r) && (r.complete_interval === true ||
+          Number.isInteger(opening) && start <= opening && opening < end);
+        const rating = [Number(staged),Number(r.complete_interval === true),end-start,Number(!!r.guided_url),Number(fixedHead(r))];
         if (!current || rating.some((n,i)=>n > current.rating[i] && rating.slice(0,i).every((v,j)=>v===current.rating[j])))
           views.set(r.camera,{r,start,rating});
       }
@@ -1057,6 +1077,11 @@ window.createLegoInline = function createLegoInline(options) {
           a.textContent=camera(key);
           if(entry.views.size) entry.links.append(document.createTextNode(" · "));
           entry.links.append(a);entry.views.set(key,a);
+        }
+        const caption = camera(key) + (window.legoStagedOpening(chosen.r) ? " · Front pour" : "");
+        if (a.textContent !== caption) {
+          a.textContent = caption;
+          a.setAttribute("aria-label","Set " + set + " full Bag 1 · " + caption);
         }
         const href=address(chosen.r,chosen.r.raw_url?"raw":"guided",chosen.start,"full");
         if(a.href!==href) a.href=href;
@@ -1174,7 +1199,7 @@ window.createLegoInline = function createLegoInline(options) {
 <section id="assembly" class="panel" hidden><h2>Assembly state and action timing</h2><p id="state-caption"></p><div class="grid"><div><h3>Connections</h3><ul id="edges"></ul><details><summary>Bricks, copies and hand ownership</summary><pre id="parts"></pre></details></div><div><h3>Source events</h3><p id="phases"></p><div id="events" class="controls"></div></div></div></section>
 <section class="panel"><h2>Available recordings</h2><p id="filtered"></p><div class="scroll"><table><thead><tr><th>Action</th><th>Set</th><th>Plan</th><th>Camera</th><th>Source frames</th><th>Footage</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <section class="panel"><h2>Downloads</h2><p class="controls"><a id="index">Correct-build index</a><a id="archive">All correct-build frame labels</a><a href="guidance/expected-frame-v1.schema.json">Frame schema</a></p></section></main>
-<script type="application/json" id="initial">{"url":"correct_builds.html","index_url":"correct-builds/data/e045283d910a7abbd3c3eec49d8921dab497a64f0962c4aaba42630e5151058d.json","sha256":"e045283d910a7abbd3c3eec49d8921dab497a64f0962c4aaba42630e5151058d","recordings":831,"by_kind":{"bag":137,"brick":212,"step":196,"control":286},"sets":["10348","10349"],"guided":823,"both_hands":824,"label_records":30170,"planned":16,"completed":0,"generation":292,"asset_base":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/ab034bbbac5f86629ae11c69c78cbfc81534b44a/out/legosim_benchmark/"}</script><script>
+<script type="application/json" id="initial">{"url":"correct_builds.html","index_url":"correct-builds/data/3af54fe327cb27dae948069098755fb95d89b66295e944696de61f0d83c319d9.json","sha256":"3af54fe327cb27dae948069098755fb95d89b66295e944696de61f0d83c319d9","recordings":833,"by_kind":{"bag":138,"brick":212,"step":196,"control":287},"sets":["10348","10349"],"guided":826,"both_hands":826,"label_records":30413,"planned":16,"completed":0,"generation":296,"asset_base":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/7f2cb2432848f7b0e98c40c60c43201da0ebc6a5/out/legosim_benchmark/"}</script><script>
 "use strict";(()=>{
 const $=id=>document.getElementById(id),film=$("film"),ref=$("raw-reference"),site=new URL("./",location.href),feed=site.origin==="https://jenniferrrrluo.github.io"?new URL("https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/out/legosim_benchmark/"):null;
 const title=k=>({bag:"Bag opening and pour",brick:"Brick placement",step:"Printed step",join:"Subassembly join",control:"Control camera recording"})[k]||k;
@@ -1272,7 +1297,7 @@ function siblings(r){return data.recordings.filter(x=>x.batch===r.batch&&x.run_i
 function showInfo(){
  const r=row,inventory=window.legoBagInventory(r);$("title").textContent=[recordTitle(r),printedLabel(r)].filter(Boolean).join(" · ");$("context").textContent=[r.set,r.booklet?"booklet "+r.booklet:null,"plan "+r.plan,"seed "+r.seed,"attempt "+r.attempt,r.run_id].filter(Boolean).join(" · ");
  const conditions=inventory&&r.preconditions==="The closed pouch contains the three required bricks and catalogued bag-one spares."?"":r.preconditions;
- $("scope").textContent=[r.counts_as_full_build?"Planned full build.":r.source_kind.replaceAll("_"," ").replace(/^./,c=>c.toUpperCase())+".",inventory?.detail,window.legoDetachedCallout(r)?.detail,conditions].filter(Boolean).join(" ");
+ $("scope").textContent=[r.counts_as_full_build?"Planned full build.":r.source_kind.replaceAll("_"," ").replace(/^./,c=>c.toUpperCase())+".",inventory?.detail,window.legoStagedOpening(r)?.detail,window.legoDetachedCallout(r)?.detail,conditions].filter(Boolean).join(" ");
  for(const id of ["raw-file","guided-file","labels","state-file"])$(id).title=inventory?$(id).textContent+" · "+inventory.label:"";
  $("outcome").textContent=(r.complete_interval?"Complete ":"Partial ")+(r.kind==="control"?"camera coverage":"action coverage")+" "+range(r.source_interval)+". "+
  (r.action_interval[1]!=null?"Requested interval "+range(r.action_interval)+". ":"")+(r.requested_outcome_reached==null?"Source outcome unevaluated.":r.requested_outcome_reached?"The source reached its requested outcome.":"The source ended before its requested outcome.");
