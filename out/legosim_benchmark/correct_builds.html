@@ -788,34 +788,50 @@ window.createLegoInline = function createLegoInline(options) {
       } else switcher.textContent = "Other view unavailable at this frame";
     });
     switcher.hidden = true; card.switcher = switcher; links.append(switcher);
-    const optical = new Map();
+    const comparisons = new Map();
+    function companion(entry, player, at) {
+      const target = player && entry.mate && findPlayer(entry.mate,player.variant,at,player.kind);
+      return entry.hand && card.current && target?.variant !== player?.variant ? null : target;
+    }
     card.updateOpticalLinks = () => {
       const player = card.current || card.pairs.get("full")?.players.at(-1);
       const at = card.current?.navigationFrame ?? card.row.focus ?? player?.a;
-      for (const [mate,anchor] of optical) {
-        const other = player && findPlayer(mate,player.variant,at,player.kind);
-        anchor.hidden = !other;
-        if (other) anchor.href = address(mate.row,other.variant,at,other.kind);
+      for (const entry of comparisons.values()) {
+        const other = companion(entry,player,at);
+        entry.anchor.hidden = !other;
+        if (other) entry.anchor.href = address(entry.mate.row,other.variant,at,other.kind);
       }
     };
-    card.linkOptical = mate => {
-      if (optical.has(mate)) return;
-      const anchor = link(fixedHead(mate.row) ? "Fixed-lens edition" : "Archived edition", location.href);
-      anchor.className = "inline-optical-link";
+    function addComparison(key, mate, caption, hand = false) {
+      const anchor = link(caption,location.href);
+      const entry = {mate,anchor,hand};
+      anchor.className = hand ? "inline-hand-motion-link" : "inline-optical-link";
       anchor.onclick = event => {
         if (event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
         const player = card.current || card.pairs.get("full")?.players.at(-1);
         const at = card.current?.navigationFrame ?? card.row.focus ?? player?.a;
-        const other = player && findPlayer(mate,player.variant,at,player.kind);
+        const other = companion(entry,player,at);
         if (!other) return;
-        event.preventDefault(); rebaseScroll(); reveal(mate);
+        event.preventDefault(); rebaseScroll(); reveal(entry.mate);
         const playing = player.video && !player.video.paused;
         player.video?.pause(); other.seek(at);
-        history.pushState(null,"",address(mate.row,other.variant,at,other.kind));
+        history.pushState(null,"",address(entry.mate.row,other.variant,at,other.kind));
         other.box.scrollIntoView({block:"center"}); other.video.focus({preventScroll:true});
         if (playing) other.video.play().catch(()=>{});
       };
-      optical.set(mate,anchor); links.append(anchor); card.updateOpticalLinks();
+      comparisons.set(key,entry); links.append(anchor); card.updateOpticalLinks();
+    }
+    card.linkOptical = mate => {
+      if (!comparisons.has(mate)) addComparison(mate,mate,fixedHead(mate.row) ? "Fixed-lens edition" : "Archived edition");
+    };
+    card.linkHandMotion = mate => {
+      const entry = comparisons.get("hands");
+      const caption = "Compare hand motion · " + (card.row.bag_hand_motion?.role === "original" ? "Corrected recording" : "Original recording");
+      if (entry) {
+        entry.mate = mate;
+        if (entry.anchor.textContent !== caption) entry.anchor.textContent = caption;
+        card.updateOpticalLinks();
+      } else if (mate) addComparison("hands",mate,caption,true);
     };
     const badge = el("span","inline-inventory"), stagingBadge = el("span","inline-inventory");
     const inventoryDetail = el("p"), stagingDetail = el("p"), calloutDetail = el("p");
@@ -835,7 +851,8 @@ window.createLegoInline = function createLegoInline(options) {
         const context = card.row.kind === "step" ? [detached.label] : [recordedAction,detached.label];
         headingText.textContent = ["Set "+card.row.set,...context].join(" · ");
         calloutDetail.textContent = detached.detail;
-      } else headingText.textContent = originalTitle;
+      } else if (card.row.bag_hand_motion?.role === "corrected") headingText.textContent = originalTitle + " · Corrected hand motion";
+      else headingText.textContent = originalTitle;
       badge.hidden = inventoryDetail.hidden = !inventory;
       if (inventory) {
         badge.dataset.scope = inventory.loose ? "loose" : inventory.full ? "full" : "partial";
@@ -1043,7 +1060,8 @@ window.createLegoInline = function createLegoInline(options) {
         const opening = r.opening_commit_frame;
         const staged = !!window.legoStagedOpening(r) && (r.complete_interval === true ||
           Number.isInteger(opening) && start <= opening && opening < end);
-        const rating = [Number(staged),Number(r.complete_interval === true),end-start,Number(!!r.guided_url),Number(fixedHead(r))];
+        const correctedHands = r.bag_hand_motion?.role === "corrected";
+        const rating = [Number(correctedHands),Number(staged),Number(r.complete_interval === true),end-start,Number(!!r.guided_url),Number(fixedHead(r))];
         if (!current || rating.some((n,i)=>n > current.rating[i] && rating.slice(0,i).every((v,j)=>v===current.rating[j])))
           views.set(r.camera,{r,start,rating});
       }
@@ -1080,7 +1098,8 @@ window.createLegoInline = function createLegoInline(options) {
           if(entry.views.size) entry.links.append(document.createTextNode(" · "));
           entry.links.append(a);entry.views.set(key,a);
         }
-        const caption = camera(key) + (window.legoStagedOpening(chosen.r) ? " · Front pour" : "");
+        const caption = camera(key) + (window.legoStagedOpening(chosen.r) ? " · Front pour" : "") +
+          (chosen.r.bag_hand_motion?.role === "corrected" ? " · Corrected hand motion" : "");
         if (a.textContent !== caption) {
           a.textContent = caption;
           a.setAttribute("aria-label","Set " + set + " full Bag 1 · " + caption);
@@ -1184,6 +1203,14 @@ window.createLegoInline = function createLegoInline(options) {
       const original = cards.get(options.local && gallery ? c.row.example?.previous_edition_id : c.row.source_recording_id);
       if (original && original !== c) { c.linkOptical(original); original.linkOptical(c); }
     }
+    if (correct) for (const c of cards.values()) {
+      const proof = c.row.bag_hand_motion, mate = proof && cards.get(proof.compare_recording_id);
+      const usable = mate && mate !== c && proof.frame_alignment === "same_native_pour_phases" &&
+        proof.other_pose_signature === mate.row.pose_signature && proof.other_timeline_sha256 === mate.row.timeline_sha256 &&
+        c.row.camera === mate.row.camera && c.row.kind === mate.row.kind &&
+        c.row.source_interval[0] === mate.row.source_interval[0] && c.row.source_interval[1] === mate.row.source_interval[1];
+      c.linkHandMotion(usable ? mate : null);
+    }
     applyFilter();
     holdPosition(mark);
     initial = false; restoreBookmark();
@@ -1201,7 +1228,7 @@ window.createLegoInline = function createLegoInline(options) {
 <section id="assembly" class="panel" hidden><h2>Assembly state and action timing</h2><p id="state-caption"></p><div class="grid"><div><h3>Connections</h3><ul id="edges"></ul><details><summary>Bricks, copies and hand ownership</summary><pre id="parts"></pre></details></div><div><h3>Source events</h3><p id="phases"></p><div id="events" class="controls"></div></div></div></section>
 <section class="panel"><h2>Available recordings</h2><p id="filtered"></p><div class="scroll"><table><thead><tr><th>Action</th><th>Set</th><th>Plan</th><th>Camera</th><th>Source frames</th><th>Footage</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <section class="panel"><h2>Downloads</h2><p class="controls"><a id="index">Correct-build index</a><a id="archive">All correct-build frame labels</a><a href="guidance/expected-frame-v1.schema.json">Frame schema</a></p></section></main>
-<script type="application/json" id="initial">{"url":"correct_builds.html","index_url":"correct-builds/data/3af54fe327cb27dae948069098755fb95d89b66295e944696de61f0d83c319d9.json","sha256":"3af54fe327cb27dae948069098755fb95d89b66295e944696de61f0d83c319d9","recordings":833,"by_kind":{"bag":138,"brick":212,"step":196,"control":287},"sets":["10348","10349"],"guided":826,"both_hands":826,"label_records":30413,"planned":16,"completed":0,"generation":300,"asset_base":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/a594092ec9300bfa0c007aa77aee44d271e61bf2/out/legosim_benchmark/"}</script><script>
+<script type="application/json" id="initial">{"url":"correct_builds.html","index_url":"correct-builds/data/b1f1fed60aeab3d0778a556e1ed75df549afbeba00673c178aba2a1c38ccb364.json","sha256":"b1f1fed60aeab3d0778a556e1ed75df549afbeba00673c178aba2a1c38ccb364","recordings":845,"by_kind":{"bag":139,"brick":215,"step":199,"control":292},"sets":["10348","10349"],"guided":833,"both_hands":838,"label_records":30746,"planned":16,"completed":0,"generation":301,"asset_base":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/31c1c7591ebcba0a492616c07cb5a63eb009fd48/out/legosim_benchmark/"}</script><script>
 "use strict";(()=>{
 const $=id=>document.getElementById(id),film=$("film"),ref=$("raw-reference"),site=new URL("./",location.href),feed=site.origin==="https://jenniferrrrluo.github.io"?new URL("https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/out/legosim_benchmark/"):null;
 const title=k=>({bag:"Bag opening and pour",brick:"Brick placement",step:"Printed step",join:"Subassembly join",control:"Control camera recording"})[k]||k;
