@@ -3,7 +3,7 @@
 :root{font:16px/1.5 Inter,system-ui,sans-serif;color:#17382e;background:#f0f5f2}*{box-sizing:border-box}body{margin:0}header{color:white;background:#103b37;border-bottom:4px solid #83cbb1}header>div,main{max-width:1240px;margin:auto;padding:1.2rem clamp(1rem,4vw,3rem)}header a{color:#d6f7e7}h1,h2,h3{line-height:1.2;letter-spacing:-.025em;margin:.35rem 0 .65rem}h1{font-size:clamp(2rem,4vw,3rem)}a{color:#075844;text-underline-offset:.18em}.panel{background:white;border:1px solid #cfdbd2;border-radius:.65rem;padding:clamp(.8rem,2vw,1.4rem);margin-bottom:1rem}.controls,nav{display:flex;align-items:center;gap:.65rem 1rem;flex-wrap:wrap}button,select{font:inherit;background:white;color:#17382e;border:1px solid #a2b7a8;border-radius:.35rem;padding:.3rem .55rem;max-width:100%}button{cursor:pointer}button[aria-pressed=true]{background:#155648;color:white}video{display:block;width:100%;aspect-ratio:4/3;background:#102820;border-radius:.4rem}.grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:1rem}.scroll{overflow:auto;max-height:24rem}th,td{padding:.32rem .55rem;border-bottom:1px solid #d9e2db;text-align:left}table{border-collapse:collapse;width:100%}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:18rem;overflow:auto;background:#eff5f1;padding:.7rem}.meta{color:#52695b;overflow-wrap:anywhere}.warn{color:#873e12}[hidden]{display:none!important}input[type=range]{width:100%}p{margin:.35rem 0 .75rem}@media(max-width:760px){.grid{grid-template-columns:1fr}}
 </style><style>/* Shared by the offline and Pages galleries. The poster and video occupy the same box. */
 :root:has(#inline-list){overflow-anchor:none}
-#inline-list{overflow:clip;overflow-clip-margin:.25rem}
+#inline-list{overflow:clip;overflow-clip-margin:.25rem;margin-bottom:var(--release-tail-offset,0)}
 #inline-nav,#inline-list{--ink:#143c36;--accent:#076451;--line:#cedfd6;--dim:#48665b;color:var(--ink);font-size:1rem;overflow-wrap:anywhere}
 #inline-nav{margin:.8rem 0 1.4rem}
 .inline-tools,.inline-heading,.inline-meta,.inline-links,.inline-controls,.inline-track{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem}
@@ -303,6 +303,7 @@ window.createLegoInline = function createLegoInline(options) {
     const y = window.scrollY - listOffset;
     listOffset = 0;
     list.style.removeProperty("--release-offset");
+    list.style.removeProperty("--release-tail-offset");
     if (keepView) window.scrollTo({top:y,behavior:"instant"});
   }
   function readingPosition() {
@@ -313,9 +314,15 @@ window.createLegoInline = function createLegoInline(options) {
       if (bounds.height && bounds.bottom > 0 && bounds.top < innerHeight) node = active;
     }
     if (!node) {
+      for (const film of document.querySelectorAll("#player video")) {
+        const bounds = film.getBoundingClientRect();
+        if (bounds.height && bounds.bottom > 0 && bounds.top < innerHeight) { node = film; break; }
+      }
+    }
+    if (!node) {
       for (const y of [Math.min(innerHeight / 3,180),innerHeight / 2,innerHeight * .8]) {
         for (const x of [innerWidth / 2,innerWidth / 4,innerWidth * .75]) {
-          node = document.elementFromPoint(x,y)?.closest(".inline-edition,.inline-example,.inline-heading");
+          node = document.elementFromPoint(x,y)?.closest(".inline-edition,.inline-example,.inline-heading,#player");
           if (node) break;
         }
         if (node) break;
@@ -335,6 +342,9 @@ window.createLegoInline = function createLegoInline(options) {
     if (shift) {
       listOffset += shift;
       list.style.setProperty("--release-offset",listOffset + "px");
+      // The detailed player follows the list in document flow. Move that boundary
+      // by the same amount as the cards while it is the reader's visible anchor.
+      if (!list.contains(node)) list.style.setProperty("--release-tail-offset",listOffset + "px");
       pinnedScroll = window.scrollY;
     }
   }
@@ -1051,12 +1061,12 @@ window.createLegoInline = function createLegoInline(options) {
 <main><section class="panel"><h2>Full builds and independent recordings</h2><p id="summary" role="status">Loading the verified camera index.</p><p>Each independent control has its own inventory, starting state and source clock. Action coverage counts recorded frames. The piece counts below describe the source bags.</p><section id="inventory-summary" hidden></section>
 <div class="controls"><label>Set <select id="set"></select></label><label>Action <select id="kind"></select></label></div></section><div id="inline-nav"></div><div id="inline-list"></div><section class="panel" id="explorer-tools"><h2>Detailed explorer</h2><label>Recording <select id="recording"></select></label></section>
 <section class="panel" id="player" hidden><h2 id="title"></h2><p id="context" class="meta"></p><div class="controls"><label>Camera <select id="camera"></select></label><button id="raw">Raw</button><button id="guided">Guided</button><a id="bookmark">Link to this frame</a></div>
-<div class="grid"><div><video id="film" muted controls playsinline preload="metadata"></video><input id="scrub" type="range" step="1" aria-label="Source frame"><p id="clock"></p></div><div><h3>Recording and physical checks</h3><p id="scope"></p><p id="outcome"></p><p id="hands"></p><p id="physics"></p><details><summary>Checks and warnings</summary><pre id="checks"></pre><ul id="warnings"></ul></details><p class="controls"><a id="raw-file">Raw MP4</a><a id="guided-file">Guided MP4</a><a id="labels">Frame JSONL</a><a id="state-file">States and action timing</a></p></div></div>
-<section id="expected" hidden><h3>Expected model output</h3><details><summary>Raw reference frame</summary><video id="raw-reference" muted playsinline preload="none"></video></details><pre id="command"></pre><pre id="geometry"></pre></section></section>
+<div class="grid"><div><video id="film" crossorigin="anonymous" muted controls playsinline preload="metadata"></video><input id="scrub" type="range" step="1" aria-label="Source frame"><p id="clock"></p></div><div><h3>Recording and physical checks</h3><p id="scope"></p><p id="outcome"></p><p id="hands"></p><p id="physics"></p><details><summary>Checks and warnings</summary><pre id="checks"></pre><ul id="warnings"></ul></details><p class="controls"><a id="raw-file">Raw MP4</a><a id="guided-file">Guided MP4</a><a id="labels">Frame JSONL</a><a id="state-file">States and action timing</a></p></div></div>
+<section id="expected" hidden><h3>Expected model output</h3><details><summary>Raw reference frame</summary><video id="raw-reference" crossorigin="anonymous" muted playsinline preload="none"></video></details><pre id="command"></pre><pre id="geometry"></pre></section></section>
 <section id="assembly" class="panel" hidden><h2>Assembly state and action timing</h2><p id="state-caption"></p><div class="grid"><div><h3>Connections</h3><ul id="edges"></ul><details><summary>Bricks, copies and hand ownership</summary><pre id="parts"></pre></details></div><div><h3>Source events</h3><p id="phases"></p><div id="events" class="controls"></div></div></div></section>
 <section class="panel"><h2>Available recordings</h2><p id="filtered"></p><div class="scroll"><table><thead><tr><th>Action</th><th>Set</th><th>Plan</th><th>Camera</th><th>Source frames</th><th>Footage</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <section class="panel"><h2>Downloads</h2><p class="controls"><a id="index">Correct-build index</a><a id="archive">All correct-build frame labels</a><a href="guidance/expected-frame-v1.schema.json">Frame schema</a></p></section></main>
-<script type="application/json" id="initial">{"url":"correct_builds.html","index_url":"correct-builds/data/f45bbc8215771cac376fc9d54589d7d2474e2584bc0a3fd4fca89cf6d9569dae.json","sha256":"f45bbc8215771cac376fc9d54589d7d2474e2584bc0a3fd4fca89cf6d9569dae","recordings":738,"by_kind":{"bag":126,"brick":186,"step":172,"control":254},"sets":["10348","10349"],"guided":730,"both_hands":731,"label_records":26406,"planned":16,"completed":0,"generation":201,"asset_base":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/945e570fc8702448f823658b97e654781fe5f667/out/legosim_benchmark/"}</script><script>
+<script type="application/json" id="initial">{"url":"correct_builds.html","index_url":"correct-builds/data/afb76aa2156a2c6493c5aef2403580fe7053be0c910a9a911866bcb929d4f4f8.json","sha256":"afb76aa2156a2c6493c5aef2403580fe7053be0c910a9a911866bcb929d4f4f8","recordings":741,"by_kind":{"bag":128,"brick":186,"step":172,"control":255},"sets":["10348","10349"],"guided":733,"both_hands":734,"label_records":26526,"planned":16,"completed":0,"generation":206,"asset_base":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/90e4c4a7f9d47e7bd750d4a299ab904d85481c53/out/legosim_benchmark/"}</script><script>
 "use strict";(()=>{
 const $=id=>document.getElementById(id),film=$("film"),ref=$("raw-reference"),site=new URL("./",location.href),feed=site.origin==="https://jenniferrrrluo.github.io"?new URL("https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/out/legosim_benchmark/"):null;
 const title=k=>({bag:"Bag opening and pour",brick:"Brick placement",step:"Printed step",join:"Subassembly join",control:"Control camera recording"})[k]||k;
