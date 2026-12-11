@@ -23,6 +23,14 @@
 .inline-example{background:#fff;border:1px solid var(--line);border-radius:.75rem;margin:0 0 1rem;padding:clamp(.75rem,1.65vw,1.25rem);scroll-margin-top:1rem}
 .inline-meta h3{margin:0;letter-spacing:-.018em;font-size:1.14rem}
 .inline-meta .inline-camera{font-weight:650;font-size:.92rem;color:#075646}
+.inline-inventory{display:inline-block;max-width:100%;margin:.2rem 0 .2rem .5rem;padding:.18rem .5rem;border-radius:.35rem;font-size:.86rem;line-height:1.35;letter-spacing:0;vertical-align:middle;font-weight:650;color:#754508;background:#fff0ce}
+.inline-inventory[data-scope=full]{color:#155047;background:#dff2e8}
+.inline-inventory[data-scope=loose]{color:#3f5761;background:#edf1f4}
+#inventory-summary{margin:.85rem 0;padding:.8rem 1rem;background:#f5f8f6;border:1px solid #cfdbd2;border-radius:.55rem}
+#inventory-summary h3{margin:0 0 .4rem;font-size:1.05rem}
+#inventory-summary p{margin:.1rem 0;font-size:.92rem;line-height:1.45}
+#inventory-summary p:nth-of-type(even){color:#48665b}
+#inventory-summary p+p:nth-of-type(odd){margin-top:.6rem}
 .inline-source{color:var(--dim);margin:.32rem 0 .5rem;line-height:1.45}
 .inline-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem 1rem;border-top:1px solid #e1eae5;padding:.85rem 0 .25rem;margin-top:.85rem;align-items:start}
 .inline-pair>.inline-track{grid-column:1/-1;margin-bottom:-.3rem;gap:.3rem .75rem}
@@ -88,6 +96,57 @@
 .inline-comparison .inline-play span:before{border-width:.32rem 0 .32rem .52rem}
 </style><script>/* A player owns its source clock. Never recycle a mounted player for another row. */
 "use strict";
+// Earlier catalogs include source lineage but predate graph-derived bag inventories.
+// Match only known origins. A different source in the same set can have a full bag.
+window.legoBagInventory = (() => {
+  const maple = {bag:1, supplied_parts:5, expected_parts:145, supplied_build_parts:3,
+    expected_build_parts:143, supplied_spares:2, expected_spares:2, complete:false};
+  const plant = {bag:1, supplied_parts:3, expected_parts:75, supplied_build_parts:3,
+    expected_build_parts:75, supplied_spares:0, expected_spares:0, complete:false};
+  const copies = {bag:1, supplied_parts:6, expected_parts:75, complete:false};
+  const loose = {loose:true, label:"Isolated exercise · 8 loose pieces", detail:"This exercise starts with eight loose pieces on the table. There is no bag."};
+  const origins = new Map([
+    ["10348-6582589-steps01-02-pour-469212183",maple],
+    ["10348-6582589-held-a0004-175911255",maple],
+    ["10349-6582595-steps01-02-pour-1734279446",plant],
+    ["10349-6582595-held-a0004-560912695",plant],
+    ["10349-6582595-s10-yellow-pot-copies-1734279446",copies],
+    ["10348-6582589-s5-maple-rails-loose-469212183",loose]
+  ]);
+  function legacy(row) {
+    const ancestors = Array.isArray(row.source_lineage) ? row.source_lineage : [];
+    for (const id of [row.source_case,...ancestors]) if (origins.has(id)) return origins.get(id);
+    if (row.source_case) return null;
+    for (const id of [row.source_run_id,row.run_id,row.source_run,row.parent,row.id,row.run,row.key]) {
+      if (typeof id !== "string") continue;
+      const name = id.split("/").at(-1);
+      for (const [origin,inventory] of origins) {
+        if (name === origin || name.startsWith(origin+"-") && !name.startsWith(origin+"-full")) return inventory;
+      }
+    }
+    return null;
+  }
+  return row => {
+    if (!row) return null;
+    const old = legacy(row), inv = row.bag_inventory || old;
+    if (!inv || inv.loose) return inv;
+    const {supplied_parts:n,expected_parts:total,supplied_build_parts:build,expected_build_parts:required,
+      supplied_spares:spares,expected_spares:extra} = inv;
+    if (!Number.isInteger(n) || !Number.isInteger(total) || total < 1) return null;
+    const full = (inv.complete ?? (inv.scope === "full")) && n === total;
+    const bag = "Bag "+String(inv.bag).replace(/^bag[ _-]*/i,"");
+    if (!full && old === copies && n === 6) return {full,
+      label:"6 pieces in this exercise · full "+bag+" has "+total,
+      detail:"The source bag contains four target pieces and two extra pieces in different colors."};
+    const label = (full ? "Full " : "Partial ")+bag+" · "+n+"/"+total+" pieces";
+    let detail = Number.isInteger(build) && Number.isInteger(required) ? build+" of "+required+" build pieces" : n+" of "+total+" pieces";
+    if (extra && Number.isInteger(spares)) detail += " and "+spares+" of "+extra+" spares";
+    detail = "The source bag contains "+detail+".";
+    if (String(row.set) === "10348" || old === maple) detail += " The brick separator is counted separately.";
+    return {full,label,detail};
+  };
+})();
+
 window.createLegoInline = function createLegoInline(options) {
   const {mode, url, explore, refresh} = options;
   const gallery = mode === "guidance", correct = mode === "correct";
@@ -181,7 +240,7 @@ window.createLegoInline = function createLegoInline(options) {
     const img = el("img"), tag = el("span","inline-tag",name);
     tag.dataset.guided = String(guided);
     img.width = 480; img.height = 360; img.decoding = "async";
-    img.alt = camera(r.camera) + " · " + name + " · " + (asset.poster_frame == null ? "Video preview" : "Source frame " + asset.poster_frame);
+    const preview = camera(r.camera) + " · " + name + " · " + (asset.poster_frame == null ? "Video preview" : "Source frame " + asset.poster_frame);
     const poster = asset[variant+"_poster_url"] || r[variant+"_poster_url"];
     if (poster) { img.dataset.src = url(poster); posterObserver.observe(img); }
     const play = button("",() => {
@@ -189,7 +248,7 @@ window.createLegoInline = function createLegoInline(options) {
       mount(true);
       if (keyboard) video.focus({preventScroll:true});
     },"inline-play");
-    play.setAttribute("aria-label","Play " + name + " · " + camera(r.camera) + " · " + pair.caption + " · " + range(a,b));
+    const playLabel = "Play " + name + " · " + camera(r.camera) + " · " + pair.caption + " · " + range(a,b);
     play.append(el("span","","Play"));
     const controls = el("div","inline-controls"), links = el("div","inline-links");
     let video, labels, graph, frame = a, target = null, fallback = false, recoverTimer, blob;
@@ -214,6 +273,13 @@ window.createLegoInline = function createLegoInline(options) {
     }
     const file = link(name+" MP4", url(asset[variant+"_url"]));
     file.download = "";
+    function describeSource() {
+      const suffix = card.inventory ? " · "+card.inventory.label : "";
+      img.alt = preview + suffix;
+      play.setAttribute("aria-label",playLabel + suffix);
+      file.title = name+" MP4" + suffix;
+    }
+    describeSource();
     links.append(file,bookmark);
     const output = el("pre","inline-output"), model = el("details","inline-model");
     if (guided) {
@@ -334,7 +400,7 @@ window.createLegoInline = function createLegoInline(options) {
       if (video.readyState) video.currentTime = (target-a+.5)/30;
       draw(target);
     }
-    const api = {box,variant,kind,a,b,seek,card,get frame(){return frame;},get video(){return video;},
+    const api = {box,variant,kind,a,b,seek,card,describeSource,get frame(){return frame;},get video(){return video;},
       dispose(){posterObserver.unobserve(img);clearTimeout(recoverTimer);if(blob)URL.revokeObjectURL(blob);}};
     draw(a);
     return api;
@@ -344,7 +410,10 @@ window.createLegoInline = function createLegoInline(options) {
     const interval = asset.source_interval || [r.source_start,r.source_end];
     const [a,b] = interval, warnings = warningRows(context,a,b);
     const caption = kind !== "full" ? "Continuous cue clip" :
-      gallery ? "Full recording" : correct && r.kind !== "control" ? (r.complete_interval ? "Complete action" : "Partial action") : "Recording";
+      gallery ? "Full recording" :
+      correct && card.inventory && typeof r.complete_interval === "boolean" ?
+        (r.complete_interval ? "Full " : "Partial ")+(r.kind === "control" ? "camera interval" : "action interval") :
+      correct && r.kind !== "control" ? (r.complete_interval ? "Complete action" : "Partial action") : "Recording";
     const section = el("div","inline-pair"), track = el("div","inline-track");
     const pair = {asset,interval,kind,caption,section,players:[]};
     track.append(el("strong","",caption),el("span","",range(a,b)),status(context,warnings));
@@ -436,6 +505,19 @@ window.createLegoInline = function createLegoInline(options) {
       } else switcher.textContent = "Other view unavailable at this frame";
     });
     switcher.hidden = true; card.switcher = switcher; links.append(switcher);
+    const badge = el("span","inline-inventory"), inventoryDetail = el("p");
+    meta.querySelector("h3").append(badge);
+    more.querySelector(".inline-source").after(inventoryDetail);
+    card.describeSource = () => {
+      const inventory = card.inventory = window.legoBagInventory(card.row);
+      badge.hidden = inventoryDetail.hidden = !inventory;
+      if (inventory) {
+        badge.dataset.scope = inventory.loose ? "loose" : inventory.full ? "full" : "partial";
+        badge.textContent = (card.row.kind === "bag" ? "" : "Source · ")+inventory.label;
+        inventoryDetail.textContent = inventory.detail;
+      }
+      for (const pair of card.pairs.values()) for (const p of pair.players) p.describeSource();
+    };
     node.append(meta,description,links,more);
     return card;
   }
@@ -580,11 +662,36 @@ window.createLegoInline = function createLegoInline(options) {
     }
   }
   window.addEventListener("hashchange",() => { pendingLink = true; restoreBookmark(); });
+  function describePours(data) {
+    const summary = document.getElementById("inventory-summary");
+    if (!summary) return;
+    const pours = new Map();
+    for (const r of data) {
+      if (r.kind !== "bag") continue;
+      const inventory = window.legoBagInventory(r);
+      if (!inventory || inventory.loose) continue;
+      const name = "Set "+r.set+" · "+inventory.label;
+      if (!pours.has(name)) pours.set(name,{inventory,count:0,covered:0});
+      const group = pours.get(name);
+      group.count++;
+      if (r.complete_interval === true) group.covered++;
+    }
+    summary.hidden = !pours.size;
+    summary.replaceChildren();
+    if (!pours.size) return;
+    summary.append(el("h3","","Bag opening and pour"));
+    for (const [name,{inventory,count,covered}] of pours) {
+      const line = el("p");
+      line.append(el("strong","",name)," · "+count+" camera clip"+(count===1?"":"s")+" · "+covered+" with full action coverage");
+      summary.append(line,el("p","",inventory.detail));
+    }
+  }
   function update(data) {
     const top = !initial && document.elementFromPoint(innerWidth/2,Math.min(innerHeight/3,180))?.closest(".inline-edition,.inline-example,.inline-group");
     const y = top && top.getBoundingClientRect().top;
     const related = new Map();
     if (gallery) groupCameras(data);
+    if (correct) describePours(data);
     for (const r of data) {
       const key = gallery ? r.cue : correct ? "Set "+r.set+" · Plan "+(r.plan || "unspecified") : r.selector;
       const g = groups.get(key) || addGroup(key), id = idFor(r);
@@ -600,10 +707,14 @@ window.createLegoInline = function createLegoInline(options) {
             const comparison = g.byId.get(id).node;
             if (r.camera === "expanded_head") comparison.prepend(c.node);
             else comparison.append(c.node);
+          } else if (correct && window.legoBagInventory(r)?.full) {
+            // Keep archived excerpts playable below new full-inventory footage.
+            const next = [...g.cards.values()].find(x => !x.inventory?.full);
+            if (next) next.node.before(c.node); else g.section.append(c.node);
           } else if (matching) matching.node.after(c.node); else g.section.append(c.node);
           g.cards.set(id,c); cards.set(id,c);
         }
-        c.sig = sig; c.row = r;
+        c.sig = sig; c.row = r; c.describeSource();
         for (const [kind,asset] of [[r.isPolicy ? "policy" : "continuous",r.cut],["full",r]]) {
           if (!asset || !(asset.raw_url || asset.guided_url)) continue;
           const signature = JSON.stringify({...asset,cut:undefined});
@@ -652,7 +763,7 @@ window.createLegoInline = function createLegoInline(options) {
   return api;
 };
 </script></head><body><header><div><nav><a href="report.html#correct-builds">LegoSim Benchmark</a><a href="guidance_gallery.html">Visual guidance gallery</a><a href="model_interface.html">Model interface</a></nav><h1>Correct builds</h1></div></header>
-<main><section class="panel"><h2>Full builds and independent recordings</h2><p id="summary" role="status">Loading the verified camera index.</p><p>Each independent control has its own inventory, starting state and source clock. The report gives the recorded portion of each action.</p>
+<main><section class="panel"><h2>Full builds and independent recordings</h2><p id="summary" role="status">Loading the verified camera index.</p><p>Each independent control has its own inventory, starting state and source clock. Action coverage counts recorded frames. The piece counts below describe the source bags.</p><section id="inventory-summary" hidden></section>
 <div class="controls"><label>Set <select id="set"></select></label><label>Action <select id="kind"></select></label></div></section><div id="inline-nav"></div><div id="inline-list"></div><section class="panel" id="explorer-tools"><h2>Detailed explorer</h2><label>Recording <select id="recording"></select></label></section>
 <section class="panel" id="player" hidden><h2 id="title"></h2><p id="context" class="meta"></p><div class="controls"><label>Camera <select id="camera"></select></label><button id="raw">Raw</button><button id="guided">Guided</button><a id="bookmark">Link to this frame</a></div>
 <div class="grid"><div><video id="film" muted controls playsinline preload="metadata"></video><input id="scrub" type="range" step="1" aria-label="Source frame"><p id="clock"></p></div><div><h3>Recording and physical checks</h3><p id="scope"></p><p id="outcome"></p><p id="hands"></p><p id="physics"></p><details><summary>Checks and warnings</summary><pre id="checks"></pre><ul id="warnings"></ul></details><p class="controls"><a id="raw-file">Raw MP4</a><a id="guided-file">Guided MP4</a><a id="labels">Frame JSONL</a><a id="state-file">States and action timing</a></p></div></div>
@@ -660,7 +771,7 @@ window.createLegoInline = function createLegoInline(options) {
 <section id="assembly" class="panel" hidden><h2>Assembly state and action timing</h2><p id="state-caption"></p><div class="grid"><div><h3>Connections</h3><ul id="edges"></ul><details><summary>Bricks, copies and hand ownership</summary><pre id="parts"></pre></details></div><div><h3>Source events</h3><p id="phases"></p><div id="events" class="controls"></div></div></div></section>
 <section class="panel"><h2>Available recordings</h2><p id="filtered"></p><div class="scroll"><table><thead><tr><th>Action</th><th>Set</th><th>Plan</th><th>Camera</th><th>Source frames</th><th>Footage</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <section class="panel"><h2>Downloads</h2><p class="controls"><a id="index">Correct-build index</a><a id="archive">All correct-build frame labels</a><a href="guidance/expected-frame-v1.schema.json">Frame schema</a></p></section></main>
-<script type="application/json" id="initial">{"url":"correct_builds.html","index_url":"correct-builds/data/a260f7ded6348befcfd9072afa77afadf8384f780fe93a964989b2bd94b0c89d.json","sha256":"a260f7ded6348befcfd9072afa77afadf8384f780fe93a964989b2bd94b0c89d","recordings":706,"by_kind":{"bag":114,"brick":182,"step":169,"control":241},"sets":["10348","10349"],"guided":699,"both_hands":699,"label_records":25146,"planned":16,"completed":0,"generation":160,"asset_base":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/aef15ee0905b2d02e15c8cb955438233b8530422/out/legosim_benchmark/"}</script><script>
+<script type="application/json" id="initial">{"url":"correct_builds.html","index_url":"correct-builds/data/195ea94ae99355e20de52b0432dc2e80721661faf16c742235f42389feb7a579.json","sha256":"195ea94ae99355e20de52b0432dc2e80721661faf16c742235f42389feb7a579","recordings":715,"by_kind":{"bag":115,"brick":186,"step":172,"control":242},"sets":["10348","10349"],"guided":708,"both_hands":708,"label_records":25776,"planned":16,"completed":0,"generation":162,"asset_base":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/383952971727a463357d12646207bcfd918da41f/out/legosim_benchmark/"}</script><script>
 "use strict";(()=>{
 const $=id=>document.getElementById(id),film=$("film"),ref=$("raw-reference"),site=new URL("./",location.href),feed=site.origin==="https://jenniferrrrluo.github.io"?new URL("https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/out/legosim_benchmark/"):null;
 const title=k=>({bag:"Bag opening and pour",brick:"Brick placement",step:"Printed step",join:"Subassembly join",control:"Control camera recording"})[k]||k;
@@ -713,17 +824,23 @@ const inline=createLegoInline({
  graph:async graph=>JSON.parse(content(await payload(graph.url,graph.sha256))),
  explore:(r,v,n)=>{select(r,v,n);$("player").scrollIntoView()}
 });
-function label(r){return [title(r.kind),r.printed_step==null?null:"step "+r.printed_step,r.set,cam(r.camera),range(r.source_interval),r.run_id+" / "+r.attempt].filter(Boolean).join(" · ")}
+function recordTitle(r){
+ const inventory=window.legoBagInventory(r);
+ return title(r.kind)+(inventory?" · "+(r.kind==="bag"?"":"Source · ")+inventory.label:"");
+}
+function label(r){return [recordTitle(r),r.printed_step==null?null:"step "+r.printed_step,r.set,cam(r.camera),range(r.source_interval),r.run_id+" / "+r.attempt].filter(Boolean).join(" · ")}
 function listings(){
  const items=filtered();options($("recording"),[["","Choose a recording"],...items.map(r=>[r.id,label(r)])],row?.id);$("filtered").textContent=items.length+" camera recordings match these filters.";$("rows").replaceChildren();
- for(const r of items){const tr=$("rows").insertRow();for(const s of [title(r.kind)+(r.printed_step==null?"":" "+r.printed_step),r.set,r.plan,cam(r.camera),range(r.source_interval)])tr.insertCell().textContent=s;
+ for(const r of items){const tr=$("rows").insertRow();for(const s of [recordTitle(r)+(r.printed_step==null?"":" · step "+r.printed_step),r.set,r.plan,cam(r.camera),range(r.source_interval)])tr.insertCell().textContent=s;
  const a=document.createElement("a");a.href="#"+new URLSearchParams({recording:r.id,frame:r.source_interval[0]});a.textContent="Open";tr.insertCell().append(a)}
 }
 function siblings(r){return data.recordings.filter(x=>x.run_id===r.run_id&&x.attempt===r.attempt&&x.clip_id===r.clip_id&&
  x.source_interval[0]===r.source_interval[0]&&x.source_interval[1]===r.source_interval[1]&&x.pose_signature===r.pose_signature&&x.timeline_sha256===r.timeline_sha256)}
 function showInfo(){
- const r=row;$("title").textContent=title(r.kind)+(r.printed_step==null?"":" · printed step "+r.printed_step);$("context").textContent=[r.set,r.booklet?"booklet "+r.booklet:null,"plan "+r.plan,"seed "+r.seed,"attempt "+r.attempt,r.run_id].filter(Boolean).join(" · ");
- $("scope").textContent=(r.counts_as_full_build?"Planned full build. ":"Independent "+r.source_kind.replaceAll("_"," ")+". ")+(r.preconditions||"");
+ const r=row,inventory=window.legoBagInventory(r);$("title").textContent=recordTitle(r)+(r.printed_step==null?"":" · printed step "+r.printed_step);$("context").textContent=[r.set,r.booklet?"booklet "+r.booklet:null,"plan "+r.plan,"seed "+r.seed,"attempt "+r.attempt,r.run_id].filter(Boolean).join(" · ");
+ const conditions=inventory&&r.preconditions==="The closed pouch contains the three required bricks and catalogued bag-one spares."?"":r.preconditions;
+ $("scope").textContent=[r.counts_as_full_build?"Planned full build.":r.source_kind.replaceAll("_"," ").replace(/^./,c=>c.toUpperCase())+".",inventory?.detail,conditions].filter(Boolean).join(" ");
+ for(const id of ["raw-file","guided-file","labels","state-file"])$(id).title=inventory?$(id).textContent+" · "+inventory.label:"";
  $("outcome").textContent=(r.complete_interval?"Complete ":"Partial ")+(r.kind==="control"?"camera coverage":"action coverage")+" "+range(r.source_interval)+". "+
  (r.action_interval[1]!=null?"Requested interval "+range(r.action_interval)+". ":"")+(r.requested_outcome_reached==null?"Source outcome unevaluated.":r.requested_outcome_reached?"The source reached its requested outcome.":"The source ended before its requested outcome.");
  $("hands").textContent=r.hand_meshes===true?"Both hand meshes rendered. Left "+r.hand_triangles.left+" triangles, right "+r.hand_triangles.right+".":r.hand_meshes===false?"The renderer reported fewer than two hand meshes.":"Hand inclusion unevaluated.";
