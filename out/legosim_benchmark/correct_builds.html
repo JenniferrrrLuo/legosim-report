@@ -1201,7 +1201,7 @@ window.createLegoInline = function createLegoInline(options) {
 <section id="assembly" class="panel" hidden><h2>Assembly state and action timing</h2><p id="state-caption"></p><div class="grid"><div><h3>Connections</h3><ul id="edges"></ul><details><summary>Bricks, copies and hand ownership</summary><pre id="parts"></pre></details></div><div><h3>Source events</h3><p id="phases"></p><div id="events" class="controls"></div></div></div></section>
 <section class="panel"><h2>Available recordings</h2><p id="filtered"></p><div class="scroll"><table><thead><tr><th>Action</th><th>Set</th><th>Plan</th><th>Camera</th><th>Source frames</th><th>Footage</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <section class="panel"><h2>Downloads</h2><p class="controls"><a id="index">Correct-build index</a><a id="archive">All correct-build frame labels</a><a href="guidance/expected-frame-v1.schema.json">Frame schema</a></p></section></main>
-<script type="application/json" id="initial">{"url":"correct_builds.html","index_url":"correct-builds/data/3af54fe327cb27dae948069098755fb95d89b66295e944696de61f0d83c319d9.json","sha256":"3af54fe327cb27dae948069098755fb95d89b66295e944696de61f0d83c319d9","recordings":833,"by_kind":{"bag":138,"brick":212,"step":196,"control":287},"sets":["10348","10349"],"guided":826,"both_hands":826,"label_records":30413,"planned":16,"completed":0,"generation":298,"asset_base":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/8a8cf2e52c48afeec8ea2f34c9c35128d91edde4/out/legosim_benchmark/"}</script><script>
+<script type="application/json" id="initial">{"url":"correct_builds.html","index_url":"correct-builds/data/3af54fe327cb27dae948069098755fb95d89b66295e944696de61f0d83c319d9.json","sha256":"3af54fe327cb27dae948069098755fb95d89b66295e944696de61f0d83c319d9","recordings":833,"by_kind":{"bag":138,"brick":212,"step":196,"control":287},"sets":["10348","10349"],"guided":826,"both_hands":826,"label_records":30413,"planned":16,"completed":0,"generation":299,"asset_base":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/ae594fadacb2aa1e548a24496c12a8dbda71747e/out/legosim_benchmark/"}</script><script>
 "use strict";(()=>{
 const $=id=>document.getElementById(id),film=$("film"),ref=$("raw-reference"),site=new URL("./",location.href),feed=site.origin==="https://jenniferrrrluo.github.io"?new URL("https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/out/legosim_benchmark/"):null;
 const title=k=>({bag:"Bag opening and pour",brick:"Brick placement",step:"Printed step",join:"Subassembly join",control:"Control camera recording"})[k]||k;
@@ -1249,9 +1249,14 @@ function download(id,name,sha,file){const link=$(id);link.hidden=!name;if(!name)
  link.onclick=async e=>{e.preventDefault();const b=await payload(name,sha);const a=document.createElement("a"),u=URL.createObjectURL(new Blob([b]));a.href=u;a.download=file;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}}
 function include(r){return ($("set").value==="all"||r.set===$("set").value)&&($("kind").value==="all"||r.kind===$("kind").value)}
 function filtered(){return data.recordings.filter(include)}
-function cancelUnmatchedBookmark(){
+function awaitingBookmarkEdition(){
  const id=atStart?.get("recording");
- if(id&&!byId.has(id))atStart=null;
+ if(!id)return false;
+ const requested=byId.get(id);
+ return !requested?.raw_url||(atStart.get("variant")==="guided"&&!(requested.guided_url&&requested.labels_url));
+}
+function cancelUnmatchedBookmark(){
+ if(awaitingBookmarkEdition())atStart=null;
 }
 const inline=createLegoInline({
  userAction:cancelUnmatchedBookmark,
@@ -1317,7 +1322,7 @@ function draw(n){
  if(!row)return;const r=row;frame=Math.max(r.source_interval[0],Math.min(n,r.source_interval[1]-1));const marker=r.id+edition+frame;if(marker===seen)return;seen=marker;
  $("scrub").value=frame;$("clock").textContent="Source frame "+frame+" · "+round(frame)+" s · "+cameraLabel(r)+" · 640 × 480 at 30 fps";
  const u=new URL(location.href),position=new URLSearchParams({recording:r.id,variant:edition,frame:String(frame)});
- if(detailedRoute){u.search=position;u.hash="player"}else{u.hash=position}$("bookmark").href=u;if(film.paused||frame%30===0)history.replaceState(null,"",u);
+ if(detailedRoute){u.search=position;u.hash="player"}else{u.hash=position}$("bookmark").href=u;if(!awaitingBookmarkEdition()&&(film.paused||frame%30===0))history.replaceState(null,"",u);
  if(edition==="guided"){
  const rec=records?.[frame-r.source_interval[0]];$("command").textContent=rec?JSON.stringify(rec.expected_command,null,2):"Loading frame labels.";$("geometry").textContent=rec?JSON.stringify(rec.expected_overlay,null,2):"";
  if(ref.readyState&&Math.abs(ref.currentTime-(frame-r.source_interval[0]+.5)/30)>(film.paused?.008:.065))ref.currentTime=(frame-r.source_interval[0]+.5)/30;
@@ -1346,7 +1351,7 @@ function navigate(q){const id=q.get("recording");if(id&&byId.has(id)){const r=by
 function applyPendingBookmark(){
  if(!atStart)return false;
  const requested=atStart.get("recording");
- if(requested&&!byId.has(requested))return false;
+ if(awaitingBookmarkEdition())return false;
  const route=atStart,wantsPlayer=location.hash==="#player"&&Boolean(requested);
  atStart=null;navigate(route);
  if(wantsPlayer&&row)$("player").scrollIntoView();
@@ -1371,9 +1376,9 @@ film.onloadedmetadata=()=>seek(desired??frame);function tick(){if(!row||film.see
 film.onseeked=tick;film.ontimeupdate=()=>{if(film.paused||!film.requestVideoFrameCallback)tick()};film.onplay=()=>{desired=null;if(edition==="guided")ref.play().catch(()=>{})};film.onpause=()=>ref.pause();film.onended=()=>{ref.pause();draw(row.source_interval[1]-1)};
 if(film.requestVideoFrameCallback){const tick=(_,m)=>{if(row&&!film.paused&&!film.seeking&&desired===null)draw(row.source_interval[0]+Math.round(m.mediaTime*30));film.requestVideoFrameCallback(tick)};film.requestVideoFrameCallback(tick)}
 ref.onloadedmetadata=()=>{if(row)ref.currentTime=(frame-row.source_interval[0]+.5)/30};
-for(const e of ["pointerdown","keydown"])film.addEventListener(e,()=>desired=null,true);
+for(const e of ["pointerdown","keydown"])film.addEventListener(e,()=>{cancelUnmatchedBookmark();desired=null},true);
 $("set").onchange=$("kind").onchange=()=>{cancelUnmatchedBookmark();listings();inline.applyFilter()};$("recording").onchange=e=>select(byId.get(e.target.value),edition);$("camera").onchange=e=>select(cameraOptions(row).rows.get(e.target.value),edition,frame);
-$("raw").onclick=()=>select(row,"raw",frame);$("guided").onclick=()=>select(row,"guided",frame);$("scrub").oninput=e=>seek(Number(e.target.value));
+$("raw").onclick=()=>select(row,"raw",frame);$("guided").onclick=()=>select(row,"guided",frame);$("scrub").oninput=e=>{cancelUnmatchedBookmark();seek(Number(e.target.value))};
 window.addEventListener("hashchange",()=>{
  if(location.hash.includes("=")){atStart=new URLSearchParams(location.hash.slice(1));if(data)applyPendingBookmark()}
  else if(location.hash!=="#player")atStart=null;
