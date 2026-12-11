@@ -442,7 +442,7 @@ window.createLegoInline = function createLegoInline(options) {
     const playLabel = "Play " + name + " · " + opticalLabel + " · " + pair.caption + " · " + range(a,b);
     play.append(el("span","","Play"));
     const controls = el("div","inline-controls"), links = el("div","inline-links");
-    let video, labels, drawGraph, graphKey, frame = a, target = null, fallback = false, recoverTimer, blob;
+    let video, labels, drawGraph, graphKey, frame = a, target = null, recovering = false, recoverTimer, blob;
     let lastDraw = null, resume = false;
     const scrub = el("input","inline-scrub"), clock = el("span","inline-clock"), bookmark = link("Link to frame", address(r,variant,a,kind));
     Object.assign(scrub,{type:"range",min:a,max:b-1,step:1,value:a});
@@ -452,7 +452,14 @@ window.createLegoInline = function createLegoInline(options) {
     speed.setAttribute("aria-label","Playback speed");
     for (const n of [1,.5,.25,.1]) speed.add(new Option(n+"×",n));
     speed.onchange = () => { if (video) video.playbackRate = Number(speed.value); };
-    controls.append(clock,button("−1",()=>seek(frame-1)),button("+1",()=>seek(frame+1)),speed);
+    const mediaStatus = el("span","inline-media-status");
+    mediaStatus.setAttribute("role","status");
+    mediaStatus.hidden = true;
+    function setMediaStatus(message) {
+      mediaStatus.textContent = message;
+      mediaStatus.hidden = !message;
+    }
+    controls.append(clock,button("−1",()=>seek(frame-1)),button("+1",()=>seek(frame+1)),speed,mediaStatus);
     if (gallery) {
       const enlarge = button("Enlarge",()=>{
         const wide = box.classList.toggle("inline-wide");
@@ -518,7 +525,7 @@ window.createLegoInline = function createLegoInline(options) {
       frame = clamp(at,a,b);
       if (lastDraw === frame && !force) return;
       lastDraw = frame;
-      scrub.value = frame;
+      scrub.value = target ?? frame;
       clock.textContent = "Source frame " + frame + " · " + (frame/30).toFixed(3) + " s";
       bookmark.href = address(r,variant,frame,kind);
       if (guided && labels) output.textContent = JSON.stringify(labels[frame-a],null,2);
@@ -547,22 +554,30 @@ window.createLegoInline = function createLegoInline(options) {
     }
     function failed(e) {
       if (e.name === "AbortError") return;
-      clock.textContent = "Playback unavailable. " + e.message;
+      setMediaStatus("Playback unavailable. " + e.message);
     }
     async function recover() {
-      if (fallback || options.local || !options.recover) return;
-      fallback = true;
+      if (recovering || blob || options.local || !options.recover) {
+        if (video.error && !recovering) failed(video.error);
+        return;
+      }
       const sha = asset[variant+"_sha256"] || file.href.match(/([a-f0-9]{64})\.mp4/)?.[1];
-      if (!sha) return;
-      clock.textContent = "Loading verified recording…";
+      if (!sha) { if (video.error) failed(video.error); return; }
+      recovering = true;
+      setMediaStatus("Loading verified recording…");
+      const playable = () => !video.error && !video.seeking && video.readyState >= 2;
       try {
         const bytes = await options.recover(asset[variant+"_url"],sha);
-        if (!box.isConnected || (!video.error && !video.seeking && video.readyState >= 2)) return;
+        if (!box.isConnected) return;
+        if (playable()) { setMediaStatus(""); return; }
         target ??= frame;
         blob = URL.createObjectURL(new Blob([bytes],{type:"video/mp4"}));
         video.src = blob;
         if (resume && active === video) video.play().catch(failed);
-      } catch(e) { failed(e); }
+      } catch(e) {
+        if (playable()) setMediaStatus("");
+        else failed(e);
+      } finally { recovering = false; }
     }
     function watchSeek() {
       clearTimeout(recoverTimer);
@@ -588,9 +603,11 @@ window.createLegoInline = function createLegoInline(options) {
         };
         video.onpause = () => { resume = false; readClock(); };
         video.onended = () => { target = null; draw(b-1); };
+        video.onloadeddata = () => { if (!video.seeking) setMediaStatus(""); };
+        video.onplaying = () => setMediaStatus("");
         video.ontimeupdate = () => { if (video.paused || !video.requestVideoFrameCallback) readClock(); };
         video.onseeking = watchSeek;
-        video.onseeked = () => { clearTimeout(recoverTimer); target = null; readClock(); };
+        video.onseeked = () => { clearTimeout(recoverTimer); setMediaStatus(""); target = null; readClock(); };
         video.onerror = recover;
         stage.insertBefore(video,tag); img.hidden = true; play.hidden = true;
         video.src = file.href; watchSeek();
@@ -605,7 +622,7 @@ window.createLegoInline = function createLegoInline(options) {
       target = clamp(n,a,b);
       mount(false); video.pause();
       if (video.readyState) video.currentTime = (target-a+.5)/30;
-      draw(target);
+      scrub.value = target;
     }
     const api = {box,variant,kind,a,b,seek,card,describeSource,get frame(){return frame;},get video(){return video;},
       dispose(){posterObserver.unobserve(img);clearTimeout(recoverTimer);if(blob)URL.revokeObjectURL(blob);}};
@@ -1084,7 +1101,7 @@ window.createLegoInline = function createLegoInline(options) {
 <section id="assembly" class="panel" hidden><h2>Assembly state and action timing</h2><p id="state-caption"></p><div class="grid"><div><h3>Connections</h3><ul id="edges"></ul><details><summary>Bricks, copies and hand ownership</summary><pre id="parts"></pre></details></div><div><h3>Source events</h3><p id="phases"></p><div id="events" class="controls"></div></div></div></section>
 <section class="panel"><h2>Available recordings</h2><p id="filtered"></p><div class="scroll"><table><thead><tr><th>Action</th><th>Set</th><th>Plan</th><th>Camera</th><th>Source frames</th><th>Footage</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <section class="panel"><h2>Downloads</h2><p class="controls"><a id="index">Correct-build index</a><a id="archive">All correct-build frame labels</a><a href="guidance/expected-frame-v1.schema.json">Frame schema</a></p></section></main>
-<script type="application/json" id="initial">{"url":"correct_builds.html","index_url":"correct-builds/data/f9c1f2fc76bf9bc5f2a3cea20a474ef61b184583e74b28a7f8fa1faf619b256b.json","sha256":"f9c1f2fc76bf9bc5f2a3cea20a474ef61b184583e74b28a7f8fa1faf619b256b","recordings":795,"by_kind":{"bag":135,"brick":200,"step":186,"control":274},"sets":["10348","10349"],"guided":788,"both_hands":788,"label_records":28527,"planned":16,"completed":0,"generation":264,"asset_base":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/62b6b92c28bc034c6ccb953808e972ac24d0504a/out/legosim_benchmark/"}</script><script>
+<script type="application/json" id="initial">{"url":"correct_builds.html","index_url":"correct-builds/data/4b5653b5c37980bc5783b2c6f11d76986702d964f97ae010dfd5be07d076a04a.json","sha256":"4b5653b5c37980bc5783b2c6f11d76986702d964f97ae010dfd5be07d076a04a","recordings":801,"by_kind":{"bag":135,"brick":202,"step":188,"control":276},"sets":["10348","10349"],"guided":793,"both_hands":794,"label_records":28647,"planned":16,"completed":0,"generation":269,"asset_base":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/9410c2a94350ec191f4bcdd92e821cfa7c0abd95/out/legosim_benchmark/"}</script><script>
 "use strict";(()=>{
 const $=id=>document.getElementById(id),film=$("film"),ref=$("raw-reference"),site=new URL("./",location.href),feed=site.origin==="https://jenniferrrrluo.github.io"?new URL("https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/out/legosim_benchmark/"):null;
 const title=k=>({bag:"Bag opening and pour",brick:"Brick placement",step:"Printed step",join:"Subassembly join",control:"Control camera recording"})[k]||k;
