@@ -56,6 +56,7 @@
 .inline-links a{white-space:normal}
 .inline-example details{font-size:.9rem;margin:.52rem 0 0}
 .inline-example summary{cursor:pointer;font-weight:600;color:#185746}
+.inline-bag-state{margin:.45rem 0;line-height:1.45;white-space:pre-line;font-variant-numeric:tabular-nums}
 .inline-example pre{background:#f1f6f3;border-radius:.35rem;margin:.45rem 0 0;max-height:16rem;white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere;padding:.7rem;font:.8rem/1.48 ui-monospace,monospace}
 .inline-example pre.inline-output:not(:empty){height:15rem}
 .inline-example li{margin:.35rem 0}
@@ -99,6 +100,15 @@
 "use strict";
 // Earlier catalogs include source lineage but predate graph-derived bag inventories.
 // Match only known origins. A different source in the same set can have a full bag.
+window.legoDetachedCallout = row => {
+  const scope = row?.detached_callout;
+  if (scope?.scope !== "independent_detached_callout_v1" || scope.counts_as_complete_printed_step !== false ||
+      scope.full_run_shared_history !== false || !Array.isArray(scope.copies) || !Number.isInteger(scope.printed_step)) return null;
+  return {step:scope.printed_step, label:"Step "+scope.printed_step+" detached callout",
+    detail:"The target is "+scope.copies.length+" independent copies from booklet "+scope.booklet+
+      ", page "+scope.pdf_page+". This source ends before installation on the earlier "+
+      scope.receiving_pot_parts+"-piece pot. It has its own recording clock."};
+};
 window.legoBagInventory = (() => {
   const maple = {bag:1, supplied_parts:5, expected_parts:145, supplied_build_parts:3,
     expected_build_parts:143, supplied_spares:2, expected_spares:2, complete:false};
@@ -136,7 +146,8 @@ window.legoBagInventory = (() => {
     if (!Number.isInteger(n) || !Number.isInteger(total) || total < 1) return null;
     const full = (inv.complete ?? (inv.scope === "full")) && n === total;
     const bag = "Bag "+String(inv.bag).replace(/^bag[ _-]*/i,"");
-    if (!full && old === copies && n === 6) return {full,
+    const expectedParts = bag === "Bag 1" ? total : undefined;
+    if (!full && old === copies && n === 6) return {full,expectedParts,
       label:"6 pieces in this exercise · full "+bag+" has "+total,
       detail:"The source bag contains four target pieces and two extra pieces in different colors."};
     const label = (full ? "Full " : "Partial ")+bag+" · "+n+"/"+total+" pieces";
@@ -144,7 +155,7 @@ window.legoBagInventory = (() => {
     if (extra && Number.isInteger(spares)) detail += " and "+spares+" of "+extra+" spares";
     detail = "The source bag contains "+detail+".";
     if (String(row.set) === "10348" || old === maple) detail += " The brick separator is counted separately.";
-    return {full,label,detail};
+    return {full,label,detail,expectedParts};
   };
 })();
 
@@ -153,6 +164,7 @@ window.createLegoInline = function createLegoInline(options) {
   const gallery = mode === "guidance", correct = mode === "correct";
   const nav = document.getElementById("inline-nav"), list = document.getElementById("inline-list");
   const groups = new Map(), cards = new Map();
+  const graphFiles = new Map();
   const el = (tag, cls, text) => {
     const node = document.createElement(tag);
     if (cls) node.className = cls;
@@ -163,6 +175,84 @@ window.createLegoInline = function createLegoInline(options) {
     const a = el("a", "", text);
     a.href = href;
     return a;
+  }
+  function loadGraph(ref) {
+    const key = ref.sha256 || ref.url;
+    if (!graphFiles.has(key)) {
+      const pending = Promise.resolve().then(() => options.graph(ref)).then(data => {
+        const rows = data.states || [], first = rows[0], initial = first?.graph;
+        const members = (first?.action === "initial" || first?.index === 0 && first.action == null) &&
+          initial?.bags?.["1"] === false && initial.nodes ?
+          Object.entries(initial.nodes).filter(([,node]) => node?.location === "bag:1") : null;
+        return {members,states:rows.filter(s => Number.isInteger(s.frame)).sort((a,b) => a.frame-b.frame),
+          tracks:Object.entries(data.tracks || {})};
+      }).catch(error => { graphFiles.delete(key); throw error; });
+      graphFiles.set(key,pending);
+    }
+    return graphFiles.get(key);
+  }
+  function bagLines(members, committed, expected) {
+    const supplied = members ? [members.length+" supplied"] : [];
+    if (Number.isInteger(expected)) supplied.push(expected+" expected");
+    const lines = supplied.length ? [supplied.join(" · ")] : [];
+    if (!members) return [...lines,"This graph has no recorded initial closed Bag 1."];
+    if (!committed) return [...lines,"No recorded state has committed at this source frame."];
+    const graph = committed.graph;
+    if (!graph?.nodes) return [...lines,"Part locations are unavailable in this committed state."];
+    const counts = new Map([["Sealed",0],["On table",0],["Held",0],["Assembled",0]]);
+    const missing = [], changed = [], unknown = [];
+    for (const [pid,original] of members) {
+      const node = graph.nodes[pid];
+      if (!node) { missing.push(pid); continue; }
+      if (original.design == null || original.color == null || node.design == null || node.color == null) {
+        unknown.push(pid); continue;
+      }
+      if (node.design !== original.design || node.color !== original.color || (node.copy ?? null) !== (original.copy ?? null)) {
+        changed.push(pid); continue;
+      }
+      const loc = node.location;
+      let label;
+      if (loc === "bag:1") label = graph.bags?.["1"] === false ? "Sealed" :
+        graph.bags?.["1"] === true ? "In open Bag 1" : "In Bag 1 (seal unknown)";
+      else if (loc === "table") label = "On table";
+      else if (loc === "hand:L" || loc === "hand:R") label = "Held";
+      else if (loc === "assembly") label = "Assembled";
+      else if (loc === "free" || loc === "resting") label = loc[0].toUpperCase()+loc.slice(1);
+      else if (typeof loc === "string" && /^bag:\d+$/.test(loc)) label = "In Bag "+loc.slice(4);
+      else label = loc ? "Location "+loc : "Location unrecorded";
+      counts.set(label,(counts.get(label) || 0)+1);
+    }
+    lines.push([...counts].map(([label,n]) => label+" "+n).join(" · "));
+    for (const [label,ids] of [["Missing IDs",missing],["Changed identities",changed],["Identity unavailable",unknown]]) {
+      if (ids.length) lines.push(label+" "+ids.length+" ("+ids.join(", ")+")");
+    }
+    return lines;
+  }
+  function graphRenderer(data, pre, inventory) {
+    const clock = document.createTextNode(""), rawState = document.createTextNode(""), tracks = document.createTextNode("");
+    pre.replaceChildren('{\n  "frame": ',clock,',\n  "committed": ',rawState,',\n  "tracks": ',tracks,"\n}");
+    let lastState, lastExpected;
+    return (frame,expected) => {
+      let low = 0, high = data.states.length;
+      while (low < high) {
+        const mid = Math.floor((low+high)/2);
+        if (data.states[mid].frame <= frame) low = mid+1; else high = mid;
+      }
+      const committed = data.states[low-1] || null;
+      if (clock.data !== String(frame)) clock.data = String(frame);
+      if (lastState !== committed) rawState.data = JSON.stringify(committed,null,2);
+      if (inventory && (lastState !== committed || lastExpected !== expected)) {
+        const title = committed ? "Bag 1 · committed state at frame "+committed.frame : "Bag 1 · committed state";
+        const lines = bagLines(data.members,committed,expected);
+        inventory.replaceChildren(el("strong","",title),document.createTextNode("\n"+lines.join("\n")));
+        inventory.hidden = false;
+      }
+      lastState = committed; lastExpected = expected;
+      const active = Object.fromEntries(data.tracks.map(([name,rows]) =>
+        [name,rows.filter(s => s.start_frame <= frame && frame < s.end_frame)]));
+      const text = JSON.stringify(active,null,2);
+      if (tracks.data !== text) tracks.data = text;
+    };
   }
   function button(text, action, cls) {
     const b = el("button", cls, text);
@@ -252,7 +342,7 @@ window.createLegoInline = function createLegoInline(options) {
     const playLabel = "Play " + name + " · " + camera(r.camera) + " · " + pair.caption + " · " + range(a,b);
     play.append(el("span","","Play"));
     const controls = el("div","inline-controls"), links = el("div","inline-links");
-    let video, labels, graph, frame = a, target = null, fallback = false, recoverTimer, blob;
+    let video, labels, drawGraph, graphKey, frame = a, target = null, fallback = false, recoverTimer, blob;
     let lastDraw = null, resume = false;
     const scrub = el("input","inline-scrub"), clock = el("span","inline-clock"), bookmark = link("Link to frame", address(r,variant,a,kind));
     Object.assign(scrub,{type:"range",min:a,max:b-1,step:1,value:a});
@@ -279,8 +369,9 @@ window.createLegoInline = function createLegoInline(options) {
       img.alt = preview + suffix;
       play.setAttribute("aria-label",playLabel + suffix);
       file.title = name+" MP4" + suffix;
+      if (statesFile && card.row.graph) statesFile.href = url(card.row.graph.url);
+      if (graphPanel.open) openGraph();
     }
-    describeSource();
     links.append(file,bookmark);
     const output = el("pre","inline-output"), model = el("details","inline-model");
     if (guided) {
@@ -289,20 +380,39 @@ window.createLegoInline = function createLegoInline(options) {
       if (asset.labels_url) links.append(link("Frame JSONL",url(asset.labels_url)));
     }
     const graphPanel = el("details"), state = el("pre","inline-graph");
-    if (r.graph && options.graph) {
-      graphPanel.append(el("summary","","Assembly graph and motion"),state);
-      graphPanel.ontoggle = async () => {
-        if (!graphPanel.open || graph) return;
-        state.textContent = "Loading assembly states…";
-        try { graph = await options.graph(r.graph); draw(frame,true); }
-        catch (e) { state.textContent = e.message; }
-      };
-      links.append(link("States",url(r.graph.url)));
+    const statesFile = r.graph && options.graph ? link("States",url(r.graph.url)) : null;
+    const bagState = correct && r.graph ? el("p","inline-bag-state") : null;
+    function expectedBag1() {
+      const inv = card.row.bag_inventory;
+      return String(inv?.bag) === "1" && Number.isInteger(inv.expected_parts) ? inv.expected_parts : card.inventory?.expectedParts;
+    }
+    async function openGraph() {
+      if (!graphPanel.open || !card.row.graph) return;
+      const ref = card.row.graph, key = ref.sha256 || ref.url;
+      if (graphKey === key) { drawGraph?.(frame,expectedBag1()); return; }
+      graphKey = key; drawGraph = null;
+      if (bagState) bagState.hidden = true;
+      state.textContent = "Loading assembly states…";
+      try {
+        const data = await loadGraph(ref);
+        if (graphKey !== key) return;
+        drawGraph = graphRenderer(data,state,bagState);
+        if (graphPanel.open) drawGraph(frame,expectedBag1());
+      } catch (e) {
+        if (graphKey === key) { graphKey = null; state.textContent = e.message; }
+      }
+    }
+    if (statesFile) {
+      graphPanel.append(el("summary","","Assembly graph and motion"));
+      if (bagState) { bagState.hidden = true; graphPanel.append(bagState); }
+      graphPanel.append(state);
+      graphPanel.ontoggle = openGraph;
+      links.append(statesFile);
     }
     stage.append(img,play,tag);
     box.append(stage,scrub,controls,links);
     if (guided) box.append(model);
-    if (r.graph && options.graph) box.append(graphPanel);
+    if (statesFile) box.append(graphPanel);
     if (a !== pair.interval[0] || b !== pair.interval[1]) box.insertBefore(el("p","inline-source",range(a,b)),stage);
     function draw(at, force=false) {
       frame = clamp(at,a,b);
@@ -312,11 +422,7 @@ window.createLegoInline = function createLegoInline(options) {
       clock.textContent = "Source frame " + frame + " · " + (frame/30).toFixed(3) + " s";
       bookmark.href = address(r,variant,frame,kind);
       if (guided && labels) output.textContent = JSON.stringify(labels[frame-a],null,2);
-      if (graph && graphPanel.open) {
-        const committed = graph.states.filter(s => Number.isInteger(s.frame) && s.frame <= frame).at(-1);
-        const tracks = Object.fromEntries(Object.entries(graph.tracks || {}).map(([k,t]) => [k,t.filter(p => p.start_frame <= frame && frame < p.end_frame)]));
-        state.textContent = JSON.stringify({frame,committed:committed || null,tracks},null,2);
-      }
+      if (drawGraph && graphPanel.open) drawGraph(frame,expectedBag1());
     }
     let loading = false;
     async function loadLabels() {
@@ -403,7 +509,7 @@ window.createLegoInline = function createLegoInline(options) {
     }
     const api = {box,variant,kind,a,b,seek,card,describeSource,get frame(){return frame;},get video(){return video;},
       dispose(){posterObserver.unobserve(img);clearTimeout(recoverTimer);if(blob)URL.revokeObjectURL(blob);}};
-    draw(a);
+    describeSource(); draw(a);
     return api;
   }
   function makePair(card,asset,kind) {
@@ -461,8 +567,11 @@ window.createLegoInline = function createLegoInline(options) {
     const action = correct ? ({bag:"Bag opening and pour",brick:"Brick placement",step:"Printed step",join:"Subassembly join",control:"Independent recording"})[r.kind] :
       gallery ? (r.isPolicy ? "Policy replay" : title(r.selector || r.source_kind)) :
       r.stages?.includes("event") ? (r.stages.length > 1 ? "Mistake and recovery" : "Scenario event") : "Recovery";
-    meta.append(el("h3","",["Set "+r.set,action,r.printed_step != null ? "Step "+r.printed_step : null].filter(Boolean).join(" · ")),
-      el("span","inline-camera",camera(r.camera)));
+    const recordedAction=correct && r.kind==="bag" && bagOf(r)>1 ? "Bag "+bagOf(r)+" opening and pour" : action;
+    const originalTitle = ["Set "+r.set,recordedAction,r.printed_step != null ? "Step "+r.printed_step : null].filter(Boolean).join(" · ");
+    const heading = el("h3"), headingText = el("span","",originalTitle);
+    heading.append(headingText);
+    meta.append(heading,el("span","inline-camera",camera(r.camera)));
     const description = el("p","inline-source",[r.plan ? "Plan "+r.plan : null,
       r.seed != null ? "Seed "+r.seed : null,r.attempt ? "Attempt "+r.attempt : null,
       r.focus != null ? "Example frame "+r.focus : null,
@@ -506,15 +615,22 @@ window.createLegoInline = function createLegoInline(options) {
       } else switcher.textContent = "Other view unavailable at this frame";
     });
     switcher.hidden = true; card.switcher = switcher; links.append(switcher);
-    const badge = el("span","inline-inventory"), inventoryDetail = el("p");
+    const badge = el("span","inline-inventory"), inventoryDetail = el("p"), calloutDetail = el("p");
     meta.querySelector("h3").append(badge);
-    more.querySelector(".inline-source").after(inventoryDetail);
+    more.querySelector(".inline-source").after(inventoryDetail,calloutDetail);
     card.describeSource = () => {
       const inventory = card.inventory = window.legoBagInventory(card.row);
+      const detached = correct && window.legoDetachedCallout(card.row);
+      calloutDetail.hidden = !detached;
+      if (detached) {
+        const context = card.row.kind === "step" ? [detached.label] : [recordedAction,detached.label];
+        headingText.textContent = ["Set "+card.row.set,...context].join(" · ");
+        calloutDetail.textContent = detached.detail;
+      } else headingText.textContent = originalTitle;
       badge.hidden = inventoryDetail.hidden = !inventory;
       if (inventory) {
         badge.dataset.scope = inventory.loose ? "loose" : inventory.full ? "full" : "partial";
-        badge.textContent = (card.row.kind === "bag" ? "" : "Source · ")+inventory.label;
+        badge.textContent = (card.row.kind === "bag" && bagOf(card.row) === 1 ? "" : "Source · ")+inventory.label;
         inventoryDetail.textContent = inventory.detail;
       }
       for (const pair of card.pairs.values()) for (const p of pair.players) p.describeSource();
@@ -663,14 +779,30 @@ window.createLegoInline = function createLegoInline(options) {
     }
   }
   window.addEventListener("hashchange",() => { pendingLink = true; restoreBookmark(); });
+  function bagOf(r) {
+    if ("opening_bag" in r) return r.opening_bag;
+    // Before this field was published, all released Bag 1 actions in the first batch were bag-0.
+    return r.batch === "first" && ["10348","10349"].includes(String(r.set)) && r.clip_id === "bag-0" ? 1 : null;
+  }
+  const stockSummary = new Map(), stockLines = new Map();
   function describePours(data) {
     const summary = document.getElementById("inventory-summary");
     if (!summary) return;
-    const pours = new Map();
+    const pours = new Map(), sets = new Map();
     for (const r of data) {
-      if (r.kind !== "bag") continue;
+      if (r.kind !== "bag" || bagOf(r) !== 1) continue;
       const inventory = window.legoBagInventory(r);
       if (!inventory || inventory.loose) continue;
+      if (!sets.has(r.set)) sets.set(r.set,new Map());
+      const views = sets.get(r.set), start = r.source_interval?.[0] ?? r.source_start;
+      const end = r.source_interval?.[1] ?? r.source_end;
+      if (inventory.full && Number.isInteger(start) && Number.isInteger(end) && end > start &&
+          (r.raw_url || r.guided_url)) {
+        const current = views.get(r.camera);
+        const rating = [Number(r.complete_interval === true),end-start,Number(!!r.guided_url)];
+        if (!current || rating.some((n,i)=>n > current.rating[i] && rating.slice(0,i).every((v,j)=>v===current.rating[j])))
+          views.set(r.camera,{r,start,rating});
+      }
       const name = "Set "+r.set+" · "+inventory.label;
       if (!pours.has(name)) pours.set(name,{inventory,count:0,covered:0});
       const group = pours.get(name);
@@ -678,13 +810,47 @@ window.createLegoInline = function createLegoInline(options) {
       if (r.complete_interval === true) group.covered++;
     }
     summary.hidden = !pours.size;
-    summary.replaceChildren();
     if (!pours.size) return;
-    summary.append(el("h3","","Bag opening and pour"));
+    if (!summary.firstElementChild) {
+      summary.append(el("h3","","Bag opening and pour"),el("div","inline-pour-views"),el("div","inline-pour-counts"));
+    }
+    for (const [set,views] of sets) {
+      let entry = stockSummary.get(set);
+      if (!entry) {
+        const line=el("p"),intro=el("strong"),text=el("span"),links=el("span");
+        intro.textContent="Set "+set+" · Full Bag 1";
+        line.append(intro,text,links);
+        summary.querySelector(".inline-pour-views").append(line);
+        entry={line,text,links,views:new Map()};
+        stockSummary.set(set,entry);
+      }
+      const message=views.size ? " · Jump to a recording with all the pieces " : " · No camera recording of the full inventory has been released yet.";
+      if(entry.text.textContent!==message) entry.text.textContent=message;
+      for (const key of ["expanded_head","gaze_centered"]) {
+        const chosen=views.get(key);
+        if (!chosen) continue;
+        let a=entry.views.get(key);
+        if (!a) {
+          a=el("a");a.dataset.pourCamera=key;a.setAttribute("aria-label","Set "+set+" full Bag 1 · "+camera(key));
+          a.textContent=camera(key);
+          if(entry.views.size) entry.links.append(document.createTextNode(" · "));
+          entry.links.append(a);entry.views.set(key,a);
+        }
+        const href=address(chosen.r,chosen.r.raw_url?"raw":"guided",chosen.start,"full");
+        if(a.href!==href) a.href=href;
+      }
+    }
     for (const [name,{inventory,count,covered}] of pours) {
-      const line = el("p");
-      line.append(el("strong","",name)," · "+count+" camera clip"+(count===1?"":"s")+" · "+covered+" with full action coverage");
-      summary.append(line,el("p","",inventory.detail));
+      let entry = stockLines.get(name);
+      if (!entry) {
+        const line=el("p"),stat=el("span"),detail=el("p");
+        line.append(el("strong","",name),stat);
+        summary.querySelector(".inline-pour-counts").append(line,detail);
+        entry={stat,detail};stockLines.set(name,entry);
+      }
+      const label=" · "+count+" camera clip"+(count===1?"":"s")+" · "+covered+" with full action coverage";
+      if (entry.stat.textContent!==label) entry.stat.textContent=label;
+      if (entry.detail.textContent!==inventory.detail) entry.detail.textContent=inventory.detail;
     }
   }
   function update(data) {
@@ -780,7 +946,7 @@ window.createLegoInline = function createLegoInline(options) {
 <h3>Physical checks</h3><p id="physical"></p><div id="warnings"></div>
 <h3>Timing in this replay</h3><p id="timing"></p><details><summary>Decoded visibility at this frame</summary><pre id="proof"></pre><a id="visibility-link" hidden>Download visibility checks for every frame</a></details></section>
 <footer class="panel"><h2>Downloads</h2><p class="links"><a id="archive" hidden>Download gallery frame labels</a><a id="index">Gallery index</a><a id="continuous-index" hidden>Continuous clips manifest</a><a href="guidance/expected-frame-v1.schema.json">Frame schema</a><a href="model_interface.html">Model interface and scoring</a></p><p>The example frame identifies the gallery choice. Other frames can show a different instruction decision or visibility state. Each frame record identifies its selected command, visible geometry and reference source. Human cue benefit remains unmeasured in these replays.</p></footer>
-</main><script type="application/json" id="initial">{"url":"guidance_gallery.html","index_url":"guidance/gallery/data/baf41ecb0880fb48f8cd8d29f5c0bfa47282e7955b438559cae773e8aae15512.json","sha256":"baf41ecb0880fb48f8cd8d29f5c0bfa47282e7955b438559cae773e8aae15512","cue_types":19,"withheld":true,"examples":154,"label_records":5495,"complete_camera_recordings":154,"policy_replays":[{"cue":"point-ring","recording_id":"81dc78afbd25fe8465fb32a9","run_id":"10349-6582595-steps01-02-pour-1734279446-wrong_position-a0004-native-planned-candidate","batch":"first","set":"10349","camera":"gaze_centered","source_interval":[0,514],"visible_interval":[122,255],"frames":514,"fps":30,"visible_frames":133,"expected_command":{"cue":"point-ring","args":{"socket":"p002.connector.0","stud":"p001.connector.13"}},"guidance_variant":"first/excerpts/attempts/001/execution/policy","both_hand_meshes":true,"with_physical_warnings":true,"reference_source":"policy-selected","decoded_changed_frames":133,"url":"recordings.html?recording=81dc78afbd25fe8465fb32a9&variant=guided&frame=122#player","raw_url":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/a9353e1c9e836f165ebd52bd5f92e7c8461db6b89ce4d032987f2cae0e89de38.mp4","guided_url":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/f12b9cc4ca1ee714a4e215c0d239b8d52d782cbe1eea9220ea4f2ecc4b52fb34.mp4","labels_url":"recordings/labels/81dc78afbd25fe8465fb32a9.jsonl","labels_sha256":"13a7d826c514fd4425aa1b82054857dfe82c506e35fe19be0a11ae8ef033e15c","physical_status":"failed","warnings":[{"id":"warning-0001","check":"contact","hand":"R","part":"p002","reason":"loaded_contact","source_interval":[0,15],"video_start_s":0.0,"measurement":{"skin_scene_penetration_m":0.006223250834519615,"skin_contact_error_m":{"thumb":0.00047809537122942426,"index":0.005831902150262281}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}},{"id":"warning-0002","check":"collision","hand":"R","part":"p002","reason":"skin_scene","source_interval":[0,15],"video_start_s":0.0,"measurement":{"skin_scene_penetration_m":0.006223250834519615,"skin_contact_error_m":{"thumb":0.00047809537122942426,"index":0.005831902150262281}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}},{"id":"warning-0003","check":"contact","hand":"R","part":"p002","reason":"loaded_contact","source_interval":[15,57],"video_start_s":0.5,"measurement":{"skin_scene_penetration_m":0.00216523548482831,"skin_contact_error_m":{"thumb":0.0007355960767037557,"index":0.005619826039290141}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}},{"id":"warning-0004","check":"collision","hand":"R","part":"p002","reason":"skin_scene","source_interval":[15,59],"video_start_s":0.5,"measurement":{"skin_scene_penetration_m":0.00216523548482831,"skin_contact_error_m":{"thumb":0.0007355960767037557,"index":0.005619826039290141}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}},{"id":"warning-0005","check":"collision","hand":"L","part":"p002","reason":"between_hands","source_interval":[51,52],"video_start_s":1.7,"measurement":{"skin_scene_penetration_m":0.0,"skin_contact_error_m":{"thumb":0.06408212960463211,"index":0.06770864290745879}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}},{"id":"warning-0006","check":"collision","hand":"R","part":"p002","reason":"between_hands","source_interval":[51,52],"video_start_s":1.7,"measurement":{"skin_scene_penetration_m":0.002379862059478094,"skin_contact_error_m":{"thumb":0.0007649062247347137,"index":0.004758464756811378}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}},{"id":"warning-0007","check":"collision","hand":"L","part":"p002","reason":"skin_scene","source_interval":[54,77],"video_start_s":1.8,"measurement":{"skin_scene_penetration_m":0.004531490331698923,"skin_contact_error_m":{"thumb":0.004239607467327991,"index":0.0070109280039030945}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}},{"id":"warning-0008","check":"collision","hand":"L","part":"p002","reason":"between_hands","source_interval":[54,59],"video_start_s":1.8,"measurement":{"skin_scene_penetration_m":0.004531490331698923,"skin_contact_error_m":{"thumb":0.004239607467327991,"index":0.0070109280039030945}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}},{"id":"warning-0009","check":"collision","hand":"R","part":"p002","reason":"between_hands","source_interval":[54,59],"video_start_s":1.8,"measurement":{"skin_scene_penetration_m":0.002381387898296261,"skin_contact_error_m":{"thumb":0.0007646788363183099,"index":0.004755765434393697}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}},{"id":"warning-0010","check":"contact","hand":"L","part":"p002","reason":"loaded_contact","source_interval":[56,103],"video_start_s":1.8666666666666667,"measurement":{"skin_scene_penetration_m":0.0029330555797684216,"skin_contact_error_m":{"thumb":0.004745427186462076,"index":0.005563191458587733}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}},{"id":"warning-0011","check":"collision","hand":"L","part":"p002","reason":"between_hands","source_interval":[102,103],"video_start_s":3.4,"measurement":{"skin_scene_penetration_m":0.0003689806474162839,"skin_contact_error_m":{"thumb":0.0001261244107115056,"index":0.001067410751311235}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}},{"id":"warning-0012","check":"collision","hand":"R","part":"p002","reason":"between_hands","source_interval":[102,103],"video_start_s":3.4,"measurement":{"skin_scene_penetration_m":0.0003939574096317777,"skin_contact_error_m":{"thumb":0.0001150812847860632,"index":0.013864786150588412}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}},{"id":"warning-0013","check":"contact","hand":"R","part":"p002","reason":"loaded_contact","source_interval":[102,104],"video_start_s":3.4,"measurement":{"skin_scene_penetration_m":0.0003939574096317777,"skin_contact_error_m":{"thumb":0.0001150812847860632,"index":0.013864786150588412}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}},{"id":"warning-0014","check":"collision","hand":"L","part":"p002","reason":"skin_scene","source_interval":[103,104],"video_start_s":3.433333333333333,"measurement":{"skin_scene_penetration_m":0.0018067715186702892,"skin_contact_error_m":{"thumb":0.0022623786850158104,"index":0.0023042878036654427}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}},{"id":"warning-0015","check":"contact","hand":"R","part":"p002","reason":"loaded_contact","source_interval":[260,274],"video_start_s":8.666666666666666,"measurement":{"skin_scene_penetration_m":0.00200203535832678,"skin_contact_error_m":{"thumb":0.0007457127581458685,"index":0.0020582843609221434}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}},{"id":"warning-0016","check":"collision","hand":"R","part":"p002","reason":"skin_scene","source_interval":[260,274],"video_start_s":8.666666666666666,"measurement":{"skin_scene_penetration_m":0.00200203535832678,"skin_contact_error_m":{"thumb":0.0007457127581458685,"index":0.0020582843609221434}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}},{"id":"warning-0017","check":"contact","hand":"R","part":"p002","reason":"loaded_contact","source_interval":[274,444],"video_start_s":9.133333333333333,"measurement":{"skin_scene_penetration_m":0.001313968370063499,"skin_contact_error_m":{"thumb":0.0005854024280235434,"index":0.0017099333632408995}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}},{"id":"warning-0018","check":"collision","hand":"R","part":"p002","reason":"skin_scene","source_interval":[274,289],"video_start_s":9.133333333333333,"measurement":{"skin_scene_penetration_m":0.001313968370063499,"skin_contact_error_m":{"thumb":0.0005854024280235434,"index":0.0017099333632408995}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}},{"id":"warning-0019","check":"collision","hand":"R","part":"p002","reason":"skin_scene","source_interval":[290,444],"video_start_s":9.666666666666666,"measurement":{"skin_scene_penetration_m":0.0033044139516447716,"skin_contact_error_m":{"thumb":3.24953792575828e-05,"index":0.006677645377176619}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}}],"plan":"A","seed":1734279446,"hand_mesh_triangles":{"left":3021,"right":3021},"raw_poster_url":"previews/v1/a9353e1c9e836f165ebd52bd5f92e7c8461db6b89ce4d032987f2cae0e89de38-122.jpg","guided_poster_url":"previews/v1/f12b9cc4ca1ee714a4e215c0d239b8d52d782cbe1eea9220ea4f2ecc4b52fb34-122.jpg","poster_frame":122,"download_clip":{"source_interval":[150,210],"frames":60,"fps":30,"raw_url":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/884246aeace09557cd142e9e72b69537fb961c0d09dc50fd7e37ab54e5bb1b7a.mp4","raw_sha256":"884246aeace09557cd142e9e72b69537fb961c0d09dc50fd7e37ab54e5bb1b7a","guided_url":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/9ffdb00d41fc0220b697859bc822658b13885f3080d282f39bbe50f2a88c23ef.mp4","guided_sha256":"9ffdb00d41fc0220b697859bc822658b13885f3080d282f39bbe50f2a88c23ef","labels_url":"guidance/gallery/labels/6be0e86566d286869d6d26c378213346d59e321b311050254192bf8d8a9286d2.jsonl","labels_sha256":"6be0e86566d286869d6d26c378213346d59e321b311050254192bf8d8a9286d2","guidance_variant":"first/excerpts/attempts/001/execution/checkpoints/frames-00150-00210-in-frames-00000-00514/policy","decoded_changed_frames":60,"raw_poster_url":"previews/v1/884246aeace09557cd142e9e72b69537fb961c0d09dc50fd7e37ab54e5bb1b7a-0.jpg","guided_poster_url":"previews/v1/9ffdb00d41fc0220b697859bc822658b13885f3080d282f39bbe50f2a88c23ef-0.jpg","poster_frame":150,"warnings":[],"with_physical_warnings":false,"source_physical_status":"failed"}},{"cue":"region-box","recording_id":"f498f24d496cc22eb919ce4d","run_id":"10348-6582589-steps01-02-pour-469212183-wrong_part-a0001-returned-before-attachment","batch":"first","set":"10348","camera":"gaze_centered","source_interval":[0,137],"visible_interval":[15,89],"frames":137,"fps":30,"visible_frames":74,"expected_command":{"cue":"region-box","args":{"part":"p001"}},"guidance_variant":"first/scenarios/runs/attempts/001/execution/policy","both_hand_meshes":true,"with_physical_warnings":false,"reference_source":"policy-selected","decoded_changed_frames":74,"url":"recordings.html?recording=f498f24d496cc22eb919ce4d&variant=guided&frame=15#player","raw_url":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/55d699734c49385ba6ff749a0f21829beef74e9b8a3a53a92d16c98a2344af07.mp4","guided_url":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/50c1fb6a716b2a7478ccad5ad4f445344eb58c81d08b38c99edb3293664d00b8.mp4","labels_url":"recordings/labels/f498f24d496cc22eb919ce4d.jsonl","labels_sha256":"1e8371aa0ee259cfad2dafa23f65d4a9f019705b4bad0f69eff9b016fb38d3fa","physical_status":"unevaluated","warnings":[],"plan":"A","seed":469212183,"hand_mesh_triangles":{"left":3021,"right":3021},"raw_poster_url":"previews/v1/55d699734c49385ba6ff749a0f21829beef74e9b8a3a53a92d16c98a2344af07-15.jpg","guided_poster_url":"previews/v1/50c1fb6a716b2a7478ccad5ad4f445344eb58c81d08b38c99edb3293664d00b8-15.jpg","poster_frame":15}],"continuous_clips":{"index_url":"guidance/gallery/data/984423eed0c8a65948a3608a2eafdf7697fa6c07c89827d936efd7d4e88931ed.json","sha256":"984423eed0c8a65948a3608a2eafdf7697fa6c07c89827d936efd7d4e88931ed","verified":122,"by_cue":{"animated-ghost-brick":8,"ghost-brick":8,"motion-rotation":8,"pose-2d":6,"region-polygon":8,"relation-angle":8,"motion-path":6,"motion-pose-sequence-2d":6,"motion-translation":6,"point-crosshair":6,"point-dot":6,"point-ring":6,"point-target-marker":6,"pose-keypoints":6,"relation-correspondence":6,"relation-distance":6,"region-box":8,"region-mask-spotlight":8},"gallery_sha256":"baf41ecb0880fb48f8cd8d29f5c0bfa47282e7955b438559cae773e8aae15512","scoped_physical_reports":122,"browser_bounded":122},"generation":166,"asset_base":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/c85d7a077fc4701a0ce30f339c4872dd7cc10487/out/legosim_benchmark/"}</script>
+</main><script type="application/json" id="initial">{"url":"guidance_gallery.html","index_url":"guidance/gallery/data/baf41ecb0880fb48f8cd8d29f5c0bfa47282e7955b438559cae773e8aae15512.json","sha256":"baf41ecb0880fb48f8cd8d29f5c0bfa47282e7955b438559cae773e8aae15512","cue_types":19,"withheld":true,"examples":154,"label_records":5495,"complete_camera_recordings":154,"policy_replays":[{"cue":"point-ring","recording_id":"81dc78afbd25fe8465fb32a9","run_id":"10349-6582595-steps01-02-pour-1734279446-wrong_position-a0004-native-planned-candidate","batch":"first","set":"10349","camera":"gaze_centered","source_interval":[0,514],"visible_interval":[122,255],"frames":514,"fps":30,"visible_frames":133,"expected_command":{"cue":"point-ring","args":{"socket":"p002.connector.0","stud":"p001.connector.13"}},"guidance_variant":"first/excerpts/attempts/001/execution/policy","both_hand_meshes":true,"with_physical_warnings":true,"reference_source":"policy-selected","decoded_changed_frames":133,"url":"recordings.html?recording=81dc78afbd25fe8465fb32a9\u0026variant=guided\u0026frame=122#player","raw_url":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/a9353e1c9e836f165ebd52bd5f92e7c8461db6b89ce4d032987f2cae0e89de38.mp4","guided_url":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/f12b9cc4ca1ee714a4e215c0d239b8d52d782cbe1eea9220ea4f2ecc4b52fb34.mp4","labels_url":"recordings/labels/81dc78afbd25fe8465fb32a9.jsonl","labels_sha256":"13a7d826c514fd4425aa1b82054857dfe82c506e35fe19be0a11ae8ef033e15c","physical_status":"failed","warnings":[{"id":"warning-0001","check":"contact","hand":"R","part":"p002","reason":"loaded_contact","source_interval":[0,15],"video_start_s":0.0,"measurement":{"skin_scene_penetration_m":0.006223250834519615,"skin_contact_error_m":{"thumb":0.00047809537122942426,"index":0.005831902150262281}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}},{"id":"warning-0002","check":"collision","hand":"R","part":"p002","reason":"skin_scene","source_interval":[0,15],"video_start_s":0.0,"measurement":{"skin_scene_penetration_m":0.006223250834519615,"skin_contact_error_m":{"thumb":0.00047809537122942426,"index":0.005831902150262281}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}},{"id":"warning-0003","check":"contact","hand":"R","part":"p002","reason":"loaded_contact","source_interval":[15,57],"video_start_s":0.5,"measurement":{"skin_scene_penetration_m":0.00216523548482831,"skin_contact_error_m":{"thumb":0.0007355960767037557,"index":0.005619826039290141}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}},{"id":"warning-0004","check":"collision","hand":"R","part":"p002","reason":"skin_scene","source_interval":[15,59],"video_start_s":0.5,"measurement":{"skin_scene_penetration_m":0.00216523548482831,"skin_contact_error_m":{"thumb":0.0007355960767037557,"index":0.005619826039290141}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}},{"id":"warning-0005","check":"collision","hand":"L","part":"p002","reason":"between_hands","source_interval":[51,52],"video_start_s":1.7,"measurement":{"skin_scene_penetration_m":0.0,"skin_contact_error_m":{"thumb":0.06408212960463211,"index":0.06770864290745879}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}},{"id":"warning-0006","check":"collision","hand":"R","part":"p002","reason":"between_hands","source_interval":[51,52],"video_start_s":1.7,"measurement":{"skin_scene_penetration_m":0.002379862059478094,"skin_contact_error_m":{"thumb":0.0007649062247347137,"index":0.004758464756811378}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}},{"id":"warning-0007","check":"collision","hand":"L","part":"p002","reason":"skin_scene","source_interval":[54,77],"video_start_s":1.8,"measurement":{"skin_scene_penetration_m":0.004531490331698923,"skin_contact_error_m":{"thumb":0.004239607467327991,"index":0.0070109280039030945}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}},{"id":"warning-0008","check":"collision","hand":"L","part":"p002","reason":"between_hands","source_interval":[54,59],"video_start_s":1.8,"measurement":{"skin_scene_penetration_m":0.004531490331698923,"skin_contact_error_m":{"thumb":0.004239607467327991,"index":0.0070109280039030945}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}},{"id":"warning-0009","check":"collision","hand":"R","part":"p002","reason":"between_hands","source_interval":[54,59],"video_start_s":1.8,"measurement":{"skin_scene_penetration_m":0.002381387898296261,"skin_contact_error_m":{"thumb":0.0007646788363183099,"index":0.004755765434393697}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}},{"id":"warning-0010","check":"contact","hand":"L","part":"p002","reason":"loaded_contact","source_interval":[56,103],"video_start_s":1.8666666666666667,"measurement":{"skin_scene_penetration_m":0.0029330555797684216,"skin_contact_error_m":{"thumb":0.004745427186462076,"index":0.005563191458587733}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}},{"id":"warning-0011","check":"collision","hand":"L","part":"p002","reason":"between_hands","source_interval":[102,103],"video_start_s":3.4,"measurement":{"skin_scene_penetration_m":0.0003689806474162839,"skin_contact_error_m":{"thumb":0.0001261244107115056,"index":0.001067410751311235}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}},{"id":"warning-0012","check":"collision","hand":"R","part":"p002","reason":"between_hands","source_interval":[102,103],"video_start_s":3.4,"measurement":{"skin_scene_penetration_m":0.0003939574096317777,"skin_contact_error_m":{"thumb":0.0001150812847860632,"index":0.013864786150588412}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}},{"id":"warning-0013","check":"contact","hand":"R","part":"p002","reason":"loaded_contact","source_interval":[102,104],"video_start_s":3.4,"measurement":{"skin_scene_penetration_m":0.0003939574096317777,"skin_contact_error_m":{"thumb":0.0001150812847860632,"index":0.013864786150588412}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}},{"id":"warning-0014","check":"collision","hand":"L","part":"p002","reason":"skin_scene","source_interval":[103,104],"video_start_s":3.433333333333333,"measurement":{"skin_scene_penetration_m":0.0018067715186702892,"skin_contact_error_m":{"thumb":0.0022623786850158104,"index":0.0023042878036654427}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}},{"id":"warning-0015","check":"contact","hand":"R","part":"p002","reason":"loaded_contact","source_interval":[260,274],"video_start_s":8.666666666666666,"measurement":{"skin_scene_penetration_m":0.00200203535832678,"skin_contact_error_m":{"thumb":0.0007457127581458685,"index":0.0020582843609221434}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}},{"id":"warning-0016","check":"collision","hand":"R","part":"p002","reason":"skin_scene","source_interval":[260,274],"video_start_s":8.666666666666666,"measurement":{"skin_scene_penetration_m":0.00200203535832678,"skin_contact_error_m":{"thumb":0.0007457127581458685,"index":0.0020582843609221434}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}},{"id":"warning-0017","check":"contact","hand":"R","part":"p002","reason":"loaded_contact","source_interval":[274,444],"video_start_s":9.133333333333333,"measurement":{"skin_scene_penetration_m":0.001313968370063499,"skin_contact_error_m":{"thumb":0.0005854024280235434,"index":0.0017099333632408995}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}},{"id":"warning-0018","check":"collision","hand":"R","part":"p002","reason":"skin_scene","source_interval":[274,289],"video_start_s":9.133333333333333,"measurement":{"skin_scene_penetration_m":0.001313968370063499,"skin_contact_error_m":{"thumb":0.0005854024280235434,"index":0.0017099333632408995}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}},{"id":"warning-0019","check":"collision","hand":"R","part":"p002","reason":"skin_scene","source_interval":[290,444],"video_start_s":9.666666666666666,"measurement":{"skin_scene_penetration_m":0.0033044139516447716,"skin_contact_error_m":{"thumb":3.24953792575828e-05,"index":0.006677645377176619}},"limit":{"contact_tolerance_m":0.002,"penetration_tolerance_m":0.001}}],"plan":"A","seed":1734279446,"hand_mesh_triangles":{"left":3021,"right":3021},"raw_poster_url":"previews/v1/a9353e1c9e836f165ebd52bd5f92e7c8461db6b89ce4d032987f2cae0e89de38-122.jpg","guided_poster_url":"previews/v1/f12b9cc4ca1ee714a4e215c0d239b8d52d782cbe1eea9220ea4f2ecc4b52fb34-122.jpg","poster_frame":122,"download_clip":{"source_interval":[150,210],"frames":60,"fps":30,"raw_url":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/884246aeace09557cd142e9e72b69537fb961c0d09dc50fd7e37ab54e5bb1b7a.mp4","raw_sha256":"884246aeace09557cd142e9e72b69537fb961c0d09dc50fd7e37ab54e5bb1b7a","guided_url":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/9ffdb00d41fc0220b697859bc822658b13885f3080d282f39bbe50f2a88c23ef.mp4","guided_sha256":"9ffdb00d41fc0220b697859bc822658b13885f3080d282f39bbe50f2a88c23ef","labels_url":"guidance/gallery/labels/6be0e86566d286869d6d26c378213346d59e321b311050254192bf8d8a9286d2.jsonl","labels_sha256":"6be0e86566d286869d6d26c378213346d59e321b311050254192bf8d8a9286d2","guidance_variant":"first/excerpts/attempts/001/execution/checkpoints/frames-00150-00210-in-frames-00000-00514/policy","decoded_changed_frames":60,"raw_poster_url":"previews/v1/884246aeace09557cd142e9e72b69537fb961c0d09dc50fd7e37ab54e5bb1b7a-0.jpg","guided_poster_url":"previews/v1/9ffdb00d41fc0220b697859bc822658b13885f3080d282f39bbe50f2a88c23ef-0.jpg","poster_frame":150,"warnings":[],"with_physical_warnings":false,"source_physical_status":"failed"}},{"cue":"region-box","recording_id":"f498f24d496cc22eb919ce4d","run_id":"10348-6582589-steps01-02-pour-469212183-wrong_part-a0001-returned-before-attachment","batch":"first","set":"10348","camera":"gaze_centered","source_interval":[0,137],"visible_interval":[15,89],"frames":137,"fps":30,"visible_frames":74,"expected_command":{"cue":"region-box","args":{"part":"p001"}},"guidance_variant":"first/scenarios/runs/attempts/001/execution/policy","both_hand_meshes":true,"with_physical_warnings":false,"reference_source":"policy-selected","decoded_changed_frames":74,"url":"recordings.html?recording=f498f24d496cc22eb919ce4d\u0026variant=guided\u0026frame=15#player","raw_url":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/55d699734c49385ba6ff749a0f21829beef74e9b8a3a53a92d16c98a2344af07.mp4","guided_url":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/media/50c1fb6a716b2a7478ccad5ad4f445344eb58c81d08b38c99edb3293664d00b8.mp4","labels_url":"recordings/labels/f498f24d496cc22eb919ce4d.jsonl","labels_sha256":"1e8371aa0ee259cfad2dafa23f65d4a9f019705b4bad0f69eff9b016fb38d3fa","physical_status":"unevaluated","warnings":[],"plan":"A","seed":469212183,"hand_mesh_triangles":{"left":3021,"right":3021},"raw_poster_url":"previews/v1/55d699734c49385ba6ff749a0f21829beef74e9b8a3a53a92d16c98a2344af07-15.jpg","guided_poster_url":"previews/v1/50c1fb6a716b2a7478ccad5ad4f445344eb58c81d08b38c99edb3293664d00b8-15.jpg","poster_frame":15}],"continuous_clips":{"index_url":"guidance/gallery/data/984423eed0c8a65948a3608a2eafdf7697fa6c07c89827d936efd7d4e88931ed.json","sha256":"984423eed0c8a65948a3608a2eafdf7697fa6c07c89827d936efd7d4e88931ed","verified":122,"by_cue":{"animated-ghost-brick":8,"ghost-brick":8,"motion-rotation":8,"pose-2d":6,"region-polygon":8,"relation-angle":8,"motion-path":6,"motion-pose-sequence-2d":6,"motion-translation":6,"point-crosshair":6,"point-dot":6,"point-ring":6,"point-target-marker":6,"pose-keypoints":6,"relation-correspondence":6,"relation-distance":6,"region-box":8,"region-mask-spotlight":8},"gallery_sha256":"baf41ecb0880fb48f8cd8d29f5c0bfa47282e7955b438559cae773e8aae15512","scoped_physical_reports":122,"browser_bounded":122},"generation":166,"asset_base":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/c85d7a077fc4701a0ce30f339c4872dd7cc10487/out/legosim_benchmark/"}</script>
 <script>
 "use strict";
 (() => {

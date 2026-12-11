@@ -64,6 +64,7 @@ header>div{display:flex;align-items:center;justify-content:space-between;gap:1re
 .inline-links a{white-space:normal}
 .inline-example details{font-size:.9rem;margin:.52rem 0 0}
 .inline-example summary{cursor:pointer;font-weight:600;color:#185746}
+.inline-bag-state{margin:.45rem 0;line-height:1.45;white-space:pre-line;font-variant-numeric:tabular-nums}
 .inline-example pre{background:#f1f6f3;border-radius:.35rem;margin:.45rem 0 0;max-height:16rem;white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere;padding:.7rem;font:.8rem/1.48 ui-monospace,monospace}
 .inline-example pre.inline-output:not(:empty){height:15rem}
 .inline-example li{margin:.35rem 0}
@@ -107,6 +108,15 @@ header>div{display:flex;align-items:center;justify-content:space-between;gap:1re
 "use strict";
 // Earlier catalogs include source lineage but predate graph-derived bag inventories.
 // Match only known origins. A different source in the same set can have a full bag.
+window.legoDetachedCallout = row => {
+  const scope = row?.detached_callout;
+  if (scope?.scope !== "independent_detached_callout_v1" || scope.counts_as_complete_printed_step !== false ||
+      scope.full_run_shared_history !== false || !Array.isArray(scope.copies) || !Number.isInteger(scope.printed_step)) return null;
+  return {step:scope.printed_step, label:"Step "+scope.printed_step+" detached callout",
+    detail:"The target is "+scope.copies.length+" independent copies from booklet "+scope.booklet+
+      ", page "+scope.pdf_page+". This source ends before installation on the earlier "+
+      scope.receiving_pot_parts+"-piece pot. It has its own recording clock."};
+};
 window.legoBagInventory = (() => {
   const maple = {bag:1, supplied_parts:5, expected_parts:145, supplied_build_parts:3,
     expected_build_parts:143, supplied_spares:2, expected_spares:2, complete:false};
@@ -144,7 +154,8 @@ window.legoBagInventory = (() => {
     if (!Number.isInteger(n) || !Number.isInteger(total) || total < 1) return null;
     const full = (inv.complete ?? (inv.scope === "full")) && n === total;
     const bag = "Bag "+String(inv.bag).replace(/^bag[ _-]*/i,"");
-    if (!full && old === copies && n === 6) return {full,
+    const expectedParts = bag === "Bag 1" ? total : undefined;
+    if (!full && old === copies && n === 6) return {full,expectedParts,
       label:"6 pieces in this exercise · full "+bag+" has "+total,
       detail:"The source bag contains four target pieces and two extra pieces in different colors."};
     const label = (full ? "Full " : "Partial ")+bag+" · "+n+"/"+total+" pieces";
@@ -152,7 +163,7 @@ window.legoBagInventory = (() => {
     if (extra && Number.isInteger(spares)) detail += " and "+spares+" of "+extra+" spares";
     detail = "The source bag contains "+detail+".";
     if (String(row.set) === "10348" || old === maple) detail += " The brick separator is counted separately.";
-    return {full,label,detail};
+    return {full,label,detail,expectedParts};
   };
 })();
 
@@ -161,6 +172,7 @@ window.createLegoInline = function createLegoInline(options) {
   const gallery = mode === "guidance", correct = mode === "correct";
   const nav = document.getElementById("inline-nav"), list = document.getElementById("inline-list");
   const groups = new Map(), cards = new Map();
+  const graphFiles = new Map();
   const el = (tag, cls, text) => {
     const node = document.createElement(tag);
     if (cls) node.className = cls;
@@ -171,6 +183,84 @@ window.createLegoInline = function createLegoInline(options) {
     const a = el("a", "", text);
     a.href = href;
     return a;
+  }
+  function loadGraph(ref) {
+    const key = ref.sha256 || ref.url;
+    if (!graphFiles.has(key)) {
+      const pending = Promise.resolve().then(() => options.graph(ref)).then(data => {
+        const rows = data.states || [], first = rows[0], initial = first?.graph;
+        const members = (first?.action === "initial" || first?.index === 0 && first.action == null) &&
+          initial?.bags?.["1"] === false && initial.nodes ?
+          Object.entries(initial.nodes).filter(([,node]) => node?.location === "bag:1") : null;
+        return {members,states:rows.filter(s => Number.isInteger(s.frame)).sort((a,b) => a.frame-b.frame),
+          tracks:Object.entries(data.tracks || {})};
+      }).catch(error => { graphFiles.delete(key); throw error; });
+      graphFiles.set(key,pending);
+    }
+    return graphFiles.get(key);
+  }
+  function bagLines(members, committed, expected) {
+    const supplied = members ? [members.length+" supplied"] : [];
+    if (Number.isInteger(expected)) supplied.push(expected+" expected");
+    const lines = supplied.length ? [supplied.join(" · ")] : [];
+    if (!members) return [...lines,"This graph has no recorded initial closed Bag 1."];
+    if (!committed) return [...lines,"No recorded state has committed at this source frame."];
+    const graph = committed.graph;
+    if (!graph?.nodes) return [...lines,"Part locations are unavailable in this committed state."];
+    const counts = new Map([["Sealed",0],["On table",0],["Held",0],["Assembled",0]]);
+    const missing = [], changed = [], unknown = [];
+    for (const [pid,original] of members) {
+      const node = graph.nodes[pid];
+      if (!node) { missing.push(pid); continue; }
+      if (original.design == null || original.color == null || node.design == null || node.color == null) {
+        unknown.push(pid); continue;
+      }
+      if (node.design !== original.design || node.color !== original.color || (node.copy ?? null) !== (original.copy ?? null)) {
+        changed.push(pid); continue;
+      }
+      const loc = node.location;
+      let label;
+      if (loc === "bag:1") label = graph.bags?.["1"] === false ? "Sealed" :
+        graph.bags?.["1"] === true ? "In open Bag 1" : "In Bag 1 (seal unknown)";
+      else if (loc === "table") label = "On table";
+      else if (loc === "hand:L" || loc === "hand:R") label = "Held";
+      else if (loc === "assembly") label = "Assembled";
+      else if (loc === "free" || loc === "resting") label = loc[0].toUpperCase()+loc.slice(1);
+      else if (typeof loc === "string" && /^bag:\d+$/.test(loc)) label = "In Bag "+loc.slice(4);
+      else label = loc ? "Location "+loc : "Location unrecorded";
+      counts.set(label,(counts.get(label) || 0)+1);
+    }
+    lines.push([...counts].map(([label,n]) => label+" "+n).join(" · "));
+    for (const [label,ids] of [["Missing IDs",missing],["Changed identities",changed],["Identity unavailable",unknown]]) {
+      if (ids.length) lines.push(label+" "+ids.length+" ("+ids.join(", ")+")");
+    }
+    return lines;
+  }
+  function graphRenderer(data, pre, inventory) {
+    const clock = document.createTextNode(""), rawState = document.createTextNode(""), tracks = document.createTextNode("");
+    pre.replaceChildren('{\n  "frame": ',clock,',\n  "committed": ',rawState,',\n  "tracks": ',tracks,"\n}");
+    let lastState, lastExpected;
+    return (frame,expected) => {
+      let low = 0, high = data.states.length;
+      while (low < high) {
+        const mid = Math.floor((low+high)/2);
+        if (data.states[mid].frame <= frame) low = mid+1; else high = mid;
+      }
+      const committed = data.states[low-1] || null;
+      if (clock.data !== String(frame)) clock.data = String(frame);
+      if (lastState !== committed) rawState.data = JSON.stringify(committed,null,2);
+      if (inventory && (lastState !== committed || lastExpected !== expected)) {
+        const title = committed ? "Bag 1 · committed state at frame "+committed.frame : "Bag 1 · committed state";
+        const lines = bagLines(data.members,committed,expected);
+        inventory.replaceChildren(el("strong","",title),document.createTextNode("\n"+lines.join("\n")));
+        inventory.hidden = false;
+      }
+      lastState = committed; lastExpected = expected;
+      const active = Object.fromEntries(data.tracks.map(([name,rows]) =>
+        [name,rows.filter(s => s.start_frame <= frame && frame < s.end_frame)]));
+      const text = JSON.stringify(active,null,2);
+      if (tracks.data !== text) tracks.data = text;
+    };
   }
   function button(text, action, cls) {
     const b = el("button", cls, text);
@@ -260,7 +350,7 @@ window.createLegoInline = function createLegoInline(options) {
     const playLabel = "Play " + name + " · " + camera(r.camera) + " · " + pair.caption + " · " + range(a,b);
     play.append(el("span","","Play"));
     const controls = el("div","inline-controls"), links = el("div","inline-links");
-    let video, labels, graph, frame = a, target = null, fallback = false, recoverTimer, blob;
+    let video, labels, drawGraph, graphKey, frame = a, target = null, fallback = false, recoverTimer, blob;
     let lastDraw = null, resume = false;
     const scrub = el("input","inline-scrub"), clock = el("span","inline-clock"), bookmark = link("Link to frame", address(r,variant,a,kind));
     Object.assign(scrub,{type:"range",min:a,max:b-1,step:1,value:a});
@@ -287,8 +377,9 @@ window.createLegoInline = function createLegoInline(options) {
       img.alt = preview + suffix;
       play.setAttribute("aria-label",playLabel + suffix);
       file.title = name+" MP4" + suffix;
+      if (statesFile && card.row.graph) statesFile.href = url(card.row.graph.url);
+      if (graphPanel.open) openGraph();
     }
-    describeSource();
     links.append(file,bookmark);
     const output = el("pre","inline-output"), model = el("details","inline-model");
     if (guided) {
@@ -297,20 +388,39 @@ window.createLegoInline = function createLegoInline(options) {
       if (asset.labels_url) links.append(link("Frame JSONL",url(asset.labels_url)));
     }
     const graphPanel = el("details"), state = el("pre","inline-graph");
-    if (r.graph && options.graph) {
-      graphPanel.append(el("summary","","Assembly graph and motion"),state);
-      graphPanel.ontoggle = async () => {
-        if (!graphPanel.open || graph) return;
-        state.textContent = "Loading assembly states…";
-        try { graph = await options.graph(r.graph); draw(frame,true); }
-        catch (e) { state.textContent = e.message; }
-      };
-      links.append(link("States",url(r.graph.url)));
+    const statesFile = r.graph && options.graph ? link("States",url(r.graph.url)) : null;
+    const bagState = correct && r.graph ? el("p","inline-bag-state") : null;
+    function expectedBag1() {
+      const inv = card.row.bag_inventory;
+      return String(inv?.bag) === "1" && Number.isInteger(inv.expected_parts) ? inv.expected_parts : card.inventory?.expectedParts;
+    }
+    async function openGraph() {
+      if (!graphPanel.open || !card.row.graph) return;
+      const ref = card.row.graph, key = ref.sha256 || ref.url;
+      if (graphKey === key) { drawGraph?.(frame,expectedBag1()); return; }
+      graphKey = key; drawGraph = null;
+      if (bagState) bagState.hidden = true;
+      state.textContent = "Loading assembly states…";
+      try {
+        const data = await loadGraph(ref);
+        if (graphKey !== key) return;
+        drawGraph = graphRenderer(data,state,bagState);
+        if (graphPanel.open) drawGraph(frame,expectedBag1());
+      } catch (e) {
+        if (graphKey === key) { graphKey = null; state.textContent = e.message; }
+      }
+    }
+    if (statesFile) {
+      graphPanel.append(el("summary","","Assembly graph and motion"));
+      if (bagState) { bagState.hidden = true; graphPanel.append(bagState); }
+      graphPanel.append(state);
+      graphPanel.ontoggle = openGraph;
+      links.append(statesFile);
     }
     stage.append(img,play,tag);
     box.append(stage,scrub,controls,links);
     if (guided) box.append(model);
-    if (r.graph && options.graph) box.append(graphPanel);
+    if (statesFile) box.append(graphPanel);
     if (a !== pair.interval[0] || b !== pair.interval[1]) box.insertBefore(el("p","inline-source",range(a,b)),stage);
     function draw(at, force=false) {
       frame = clamp(at,a,b);
@@ -320,11 +430,7 @@ window.createLegoInline = function createLegoInline(options) {
       clock.textContent = "Source frame " + frame + " · " + (frame/30).toFixed(3) + " s";
       bookmark.href = address(r,variant,frame,kind);
       if (guided && labels) output.textContent = JSON.stringify(labels[frame-a],null,2);
-      if (graph && graphPanel.open) {
-        const committed = graph.states.filter(s => Number.isInteger(s.frame) && s.frame <= frame).at(-1);
-        const tracks = Object.fromEntries(Object.entries(graph.tracks || {}).map(([k,t]) => [k,t.filter(p => p.start_frame <= frame && frame < p.end_frame)]));
-        state.textContent = JSON.stringify({frame,committed:committed || null,tracks},null,2);
-      }
+      if (drawGraph && graphPanel.open) drawGraph(frame,expectedBag1());
     }
     let loading = false;
     async function loadLabels() {
@@ -411,7 +517,7 @@ window.createLegoInline = function createLegoInline(options) {
     }
     const api = {box,variant,kind,a,b,seek,card,describeSource,get frame(){return frame;},get video(){return video;},
       dispose(){posterObserver.unobserve(img);clearTimeout(recoverTimer);if(blob)URL.revokeObjectURL(blob);}};
-    draw(a);
+    describeSource(); draw(a);
     return api;
   }
   function makePair(card,asset,kind) {
@@ -469,8 +575,11 @@ window.createLegoInline = function createLegoInline(options) {
     const action = correct ? ({bag:"Bag opening and pour",brick:"Brick placement",step:"Printed step",join:"Subassembly join",control:"Independent recording"})[r.kind] :
       gallery ? (r.isPolicy ? "Policy replay" : title(r.selector || r.source_kind)) :
       r.stages?.includes("event") ? (r.stages.length > 1 ? "Mistake and recovery" : "Scenario event") : "Recovery";
-    meta.append(el("h3","",["Set "+r.set,action,r.printed_step != null ? "Step "+r.printed_step : null].filter(Boolean).join(" · ")),
-      el("span","inline-camera",camera(r.camera)));
+    const recordedAction=correct && r.kind==="bag" && bagOf(r)>1 ? "Bag "+bagOf(r)+" opening and pour" : action;
+    const originalTitle = ["Set "+r.set,recordedAction,r.printed_step != null ? "Step "+r.printed_step : null].filter(Boolean).join(" · ");
+    const heading = el("h3"), headingText = el("span","",originalTitle);
+    heading.append(headingText);
+    meta.append(heading,el("span","inline-camera",camera(r.camera)));
     const description = el("p","inline-source",[r.plan ? "Plan "+r.plan : null,
       r.seed != null ? "Seed "+r.seed : null,r.attempt ? "Attempt "+r.attempt : null,
       r.focus != null ? "Example frame "+r.focus : null,
@@ -514,15 +623,22 @@ window.createLegoInline = function createLegoInline(options) {
       } else switcher.textContent = "Other view unavailable at this frame";
     });
     switcher.hidden = true; card.switcher = switcher; links.append(switcher);
-    const badge = el("span","inline-inventory"), inventoryDetail = el("p");
+    const badge = el("span","inline-inventory"), inventoryDetail = el("p"), calloutDetail = el("p");
     meta.querySelector("h3").append(badge);
-    more.querySelector(".inline-source").after(inventoryDetail);
+    more.querySelector(".inline-source").after(inventoryDetail,calloutDetail);
     card.describeSource = () => {
       const inventory = card.inventory = window.legoBagInventory(card.row);
+      const detached = correct && window.legoDetachedCallout(card.row);
+      calloutDetail.hidden = !detached;
+      if (detached) {
+        const context = card.row.kind === "step" ? [detached.label] : [recordedAction,detached.label];
+        headingText.textContent = ["Set "+card.row.set,...context].join(" · ");
+        calloutDetail.textContent = detached.detail;
+      } else headingText.textContent = originalTitle;
       badge.hidden = inventoryDetail.hidden = !inventory;
       if (inventory) {
         badge.dataset.scope = inventory.loose ? "loose" : inventory.full ? "full" : "partial";
-        badge.textContent = (card.row.kind === "bag" ? "" : "Source · ")+inventory.label;
+        badge.textContent = (card.row.kind === "bag" && bagOf(card.row) === 1 ? "" : "Source · ")+inventory.label;
         inventoryDetail.textContent = inventory.detail;
       }
       for (const pair of card.pairs.values()) for (const p of pair.players) p.describeSource();
@@ -671,14 +787,30 @@ window.createLegoInline = function createLegoInline(options) {
     }
   }
   window.addEventListener("hashchange",() => { pendingLink = true; restoreBookmark(); });
+  function bagOf(r) {
+    if ("opening_bag" in r) return r.opening_bag;
+    // Before this field was published, all released Bag 1 actions in the first batch were bag-0.
+    return r.batch === "first" && ["10348","10349"].includes(String(r.set)) && r.clip_id === "bag-0" ? 1 : null;
+  }
+  const stockSummary = new Map(), stockLines = new Map();
   function describePours(data) {
     const summary = document.getElementById("inventory-summary");
     if (!summary) return;
-    const pours = new Map();
+    const pours = new Map(), sets = new Map();
     for (const r of data) {
-      if (r.kind !== "bag") continue;
+      if (r.kind !== "bag" || bagOf(r) !== 1) continue;
       const inventory = window.legoBagInventory(r);
       if (!inventory || inventory.loose) continue;
+      if (!sets.has(r.set)) sets.set(r.set,new Map());
+      const views = sets.get(r.set), start = r.source_interval?.[0] ?? r.source_start;
+      const end = r.source_interval?.[1] ?? r.source_end;
+      if (inventory.full && Number.isInteger(start) && Number.isInteger(end) && end > start &&
+          (r.raw_url || r.guided_url)) {
+        const current = views.get(r.camera);
+        const rating = [Number(r.complete_interval === true),end-start,Number(!!r.guided_url)];
+        if (!current || rating.some((n,i)=>n > current.rating[i] && rating.slice(0,i).every((v,j)=>v===current.rating[j])))
+          views.set(r.camera,{r,start,rating});
+      }
       const name = "Set "+r.set+" · "+inventory.label;
       if (!pours.has(name)) pours.set(name,{inventory,count:0,covered:0});
       const group = pours.get(name);
@@ -686,13 +818,47 @@ window.createLegoInline = function createLegoInline(options) {
       if (r.complete_interval === true) group.covered++;
     }
     summary.hidden = !pours.size;
-    summary.replaceChildren();
     if (!pours.size) return;
-    summary.append(el("h3","","Bag opening and pour"));
+    if (!summary.firstElementChild) {
+      summary.append(el("h3","","Bag opening and pour"),el("div","inline-pour-views"),el("div","inline-pour-counts"));
+    }
+    for (const [set,views] of sets) {
+      let entry = stockSummary.get(set);
+      if (!entry) {
+        const line=el("p"),intro=el("strong"),text=el("span"),links=el("span");
+        intro.textContent="Set "+set+" · Full Bag 1";
+        line.append(intro,text,links);
+        summary.querySelector(".inline-pour-views").append(line);
+        entry={line,text,links,views:new Map()};
+        stockSummary.set(set,entry);
+      }
+      const message=views.size ? " · Jump to a recording with all the pieces " : " · No camera recording of the full inventory has been released yet.";
+      if(entry.text.textContent!==message) entry.text.textContent=message;
+      for (const key of ["expanded_head","gaze_centered"]) {
+        const chosen=views.get(key);
+        if (!chosen) continue;
+        let a=entry.views.get(key);
+        if (!a) {
+          a=el("a");a.dataset.pourCamera=key;a.setAttribute("aria-label","Set "+set+" full Bag 1 · "+camera(key));
+          a.textContent=camera(key);
+          if(entry.views.size) entry.links.append(document.createTextNode(" · "));
+          entry.links.append(a);entry.views.set(key,a);
+        }
+        const href=address(chosen.r,chosen.r.raw_url?"raw":"guided",chosen.start,"full");
+        if(a.href!==href) a.href=href;
+      }
+    }
     for (const [name,{inventory,count,covered}] of pours) {
-      const line = el("p");
-      line.append(el("strong","",name)," · "+count+" camera clip"+(count===1?"":"s")+" · "+covered+" with full action coverage");
-      summary.append(line,el("p","",inventory.detail));
+      let entry = stockLines.get(name);
+      if (!entry) {
+        const line=el("p"),stat=el("span"),detail=el("p");
+        line.append(el("strong","",name),stat);
+        summary.querySelector(".inline-pour-counts").append(line,detail);
+        entry={stat,detail};stockLines.set(name,entry);
+      }
+      const label=" · "+count+" camera clip"+(count===1?"":"s")+" · "+covered+" with full action coverage";
+      if (entry.stat.textContent!==label) entry.stat.textContent=label;
+      if (entry.detail.textContent!==inventory.detail) entry.detail.textContent=inventory.detail;
     }
   }
   function update(data) {
