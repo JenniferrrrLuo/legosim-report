@@ -149,7 +149,7 @@ window.legoBagInventory = (() => {
     const full = (sealed ? inv.matches_initial_inventory === true : (inv.complete ?? (inv.scope === "full"))) && n === total;
     const bag = "Bag "+String(inv.bag).replace(/^bag[ _-]*/i,"");
     const expectedParts = bag === "Bag 1" ? total : undefined;
-    if (!full && old === copies && n === 6) return {full,expectedParts,
+    if (!sealed && !full && old === copies && n === 6) return {full,expectedParts,
       label:"6 pieces in this exercise · full "+bag+" has "+total,
       detail:"The source bag contains four target pieces and two extra pieces in different colors."};
     const label = (sealed ? "Sealed " : full ? "Full " : "Partial ")+bag+" · "+n+"/"+total+" pieces";
@@ -1201,7 +1201,7 @@ window.createLegoInline = function createLegoInline(options) {
 <section id="assembly" class="panel" hidden><h2>Assembly state and action timing</h2><p id="state-caption"></p><div class="grid"><div><h3>Connections</h3><ul id="edges"></ul><details><summary>Bricks, copies and hand ownership</summary><pre id="parts"></pre></details></div><div><h3>Source events</h3><p id="phases"></p><div id="events" class="controls"></div></div></div></section>
 <section class="panel"><h2>Available recordings</h2><p id="filtered"></p><div class="scroll"><table><thead><tr><th>Action</th><th>Set</th><th>Plan</th><th>Camera</th><th>Source frames</th><th>Footage</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <section class="panel"><h2>Downloads</h2><p class="controls"><a id="index">Correct-build index</a><a id="archive">All correct-build frame labels</a><a href="guidance/expected-frame-v1.schema.json">Frame schema</a></p></section></main>
-<script type="application/json" id="initial">{"url":"correct_builds.html","index_url":"correct-builds/data/3af54fe327cb27dae948069098755fb95d89b66295e944696de61f0d83c319d9.json","sha256":"3af54fe327cb27dae948069098755fb95d89b66295e944696de61f0d83c319d9","recordings":833,"by_kind":{"bag":138,"brick":212,"step":196,"control":287},"sets":["10348","10349"],"guided":826,"both_hands":826,"label_records":30413,"planned":16,"completed":0,"generation":299,"asset_base":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/ae594fadacb2aa1e548a24496c12a8dbda71747e/out/legosim_benchmark/"}</script><script>
+<script type="application/json" id="initial">{"url":"correct_builds.html","index_url":"correct-builds/data/3af54fe327cb27dae948069098755fb95d89b66295e944696de61f0d83c319d9.json","sha256":"3af54fe327cb27dae948069098755fb95d89b66295e944696de61f0d83c319d9","recordings":833,"by_kind":{"bag":138,"brick":212,"step":196,"control":287},"sets":["10348","10349"],"guided":826,"both_hands":826,"label_records":30413,"planned":16,"completed":0,"generation":300,"asset_base":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/a594092ec9300bfa0c007aa77aee44d271e61bf2/out/legosim_benchmark/"}</script><script>
 "use strict";(()=>{
 const $=id=>document.getElementById(id),film=$("film"),ref=$("raw-reference"),site=new URL("./",location.href),feed=site.origin==="https://jenniferrrrluo.github.io"?new URL("https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/out/legosim_benchmark/"):null;
 const title=k=>({bag:"Bag opening and pour",brick:"Brick placement",step:"Printed step",join:"Subassembly join",control:"Control camera recording"})[k]||k;
