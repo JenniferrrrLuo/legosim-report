@@ -3,7 +3,7 @@
 :root{font:16px/1.5 Inter,system-ui,sans-serif;color:#17382e;background:#f0f5f2}*{box-sizing:border-box}body{margin:0}header{color:white;background:#103b37;border-bottom:4px solid #83cbb1}header>div,main{max-width:1240px;margin:auto;padding:1.2rem clamp(1rem,4vw,3rem)}header a{color:#d6f7e7}h1,h2,h3{line-height:1.2;letter-spacing:-.025em;margin:.35rem 0 .65rem}h1{font-size:clamp(2rem,4vw,3rem)}a{color:#075844;text-underline-offset:.18em}.panel{background:white;border:1px solid #cfdbd2;border-radius:.65rem;padding:clamp(.8rem,2vw,1.4rem);margin-bottom:1rem}.controls,nav{display:flex;align-items:center;gap:.65rem 1rem;flex-wrap:wrap}button,select{font:inherit;background:white;color:#17382e;border:1px solid #a2b7a8;border-radius:.35rem;padding:.3rem .55rem;max-width:100%}button{cursor:pointer}button[aria-pressed=true]{background:#155648;color:white}video{display:block;width:100%;aspect-ratio:4/3;background:#102820;border-radius:.4rem}.grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:1rem}.scroll{overflow:auto;max-height:24rem}th,td{padding:.32rem .55rem;border-bottom:1px solid #d9e2db;text-align:left}table{border-collapse:collapse;width:100%}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:18rem;overflow:auto;background:#eff5f1;padding:.7rem}.meta{color:#52695b;overflow-wrap:anywhere}.warn{color:#873e12}[hidden]{display:none!important}input[type=range]{width:100%}p{margin:.35rem 0 .75rem}@media(max-width:760px){.grid{grid-template-columns:1fr}}
 </style><style>/* Shared by the offline and Pages galleries. The poster and video occupy the same box. */
 :root:has(#inline-list){overflow-anchor:none}
-#inline-list{position:relative}
+#inline-list{overflow:clip;overflow-clip-margin:.25rem}
 #inline-nav,#inline-list{--ink:#143c36;--accent:#076451;--line:#cedfd6;--dim:#48665b;color:var(--ink);font-size:1rem;overflow-wrap:anywhere}
 #inline-nav{margin:.8rem 0 1.4rem}
 .inline-tools,.inline-heading,.inline-meta,.inline-links,.inline-controls,.inline-track{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem}
@@ -16,7 +16,7 @@
 .inline-jumps a:hover,.inline-heading a:hover{text-decoration:underline}
 .inline-jumps span{font-variant-numeric:tabular-nums;color:var(--dim)}
 #inline-list [hidden],#inline-nav [hidden]{display:none!important}
-.inline-group{margin:0 0 2.5rem;scroll-margin-top:.9rem}
+.inline-group{position:relative;top:var(--release-offset,auto);margin:0 0 2.5rem;scroll-margin-top:.9rem}
 .inline-heading{margin:0 0 .7rem;padding:.65rem .1rem .2rem}
 .inline-heading h2{margin:0;font-size:clamp(1.45rem,3vw,2rem)}
 .inline-heading h2 a{text-decoration:none;color:inherit}
@@ -290,20 +290,22 @@ window.createLegoInline = function createLegoInline(options) {
     if (!listOffset) return;
     const y = window.scrollY - listOffset;
     listOffset = 0;
-    list.style.removeProperty("top");
+    list.style.removeProperty("--release-offset");
     if (keepView) window.scrollTo({top:y,behavior:"instant"});
   }
   function readingPosition() {
     if (initial) return null;
     let node;
-    if (active?.isConnected) {
+    if (active?.isConnected && (!active.paused || active.closest(".inline-edition").contains(document.activeElement))) {
       const bounds = active.getBoundingClientRect();
       if (bounds.height && bounds.bottom > 0 && bounds.top < innerHeight) node = active;
     }
     if (!node) {
-      const y = Math.min(innerHeight / 3,180);
-      for (const x of [innerWidth / 2,innerWidth / 4,innerWidth * .75]) {
-        node = document.elementFromPoint(x,y)?.closest(".inline-edition,.inline-example,.inline-heading");
+      for (const y of [Math.min(innerHeight / 3,180),innerHeight / 2,innerHeight * .8]) {
+        for (const x of [innerWidth / 2,innerWidth / 4,innerWidth * .75]) {
+          node = document.elementFromPoint(x,y)?.closest(".inline-edition,.inline-example,.inline-heading");
+          if (node) break;
+        }
         if (node) break;
       }
     }
@@ -320,7 +322,7 @@ window.createLegoInline = function createLegoInline(options) {
     const shift = mark.top - node.getBoundingClientRect().top;
     if (shift) {
       listOffset += shift;
-      list.style.top = listOffset + "px";
+      list.style.setProperty("--release-offset",listOffset + "px");
       pinnedScroll = window.scrollY;
     }
   }

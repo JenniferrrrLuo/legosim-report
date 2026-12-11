@@ -12,7 +12,7 @@ header>div{display:flex;align-items:center;justify-content:space-between;gap:1re
 </style>
 <style>/* Shared by the offline and Pages galleries. The poster and video occupy the same box. */
 :root:has(#inline-list){overflow-anchor:none}
-#inline-list{position:relative}
+#inline-list{overflow:clip;overflow-clip-margin:.25rem}
 #inline-nav,#inline-list{--ink:#143c36;--accent:#076451;--line:#cedfd6;--dim:#48665b;color:var(--ink);font-size:1rem;overflow-wrap:anywhere}
 #inline-nav{margin:.8rem 0 1.4rem}
 .inline-tools,.inline-heading,.inline-meta,.inline-links,.inline-controls,.inline-track{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem}
@@ -25,7 +25,7 @@ header>div{display:flex;align-items:center;justify-content:space-between;gap:1re
 .inline-jumps a:hover,.inline-heading a:hover{text-decoration:underline}
 .inline-jumps span{font-variant-numeric:tabular-nums;color:var(--dim)}
 #inline-list [hidden],#inline-nav [hidden]{display:none!important}
-.inline-group{margin:0 0 2.5rem;scroll-margin-top:.9rem}
+.inline-group{position:relative;top:var(--release-offset,auto);margin:0 0 2.5rem;scroll-margin-top:.9rem}
 .inline-heading{margin:0 0 .7rem;padding:.65rem .1rem .2rem}
 .inline-heading h2{margin:0;font-size:clamp(1.45rem,3vw,2rem)}
 .inline-heading h2 a{text-decoration:none;color:inherit}
@@ -299,20 +299,22 @@ window.createLegoInline = function createLegoInline(options) {
     if (!listOffset) return;
     const y = window.scrollY - listOffset;
     listOffset = 0;
-    list.style.removeProperty("top");
+    list.style.removeProperty("--release-offset");
     if (keepView) window.scrollTo({top:y,behavior:"instant"});
   }
   function readingPosition() {
     if (initial) return null;
     let node;
-    if (active?.isConnected) {
+    if (active?.isConnected && (!active.paused || active.closest(".inline-edition").contains(document.activeElement))) {
       const bounds = active.getBoundingClientRect();
       if (bounds.height && bounds.bottom > 0 && bounds.top < innerHeight) node = active;
     }
     if (!node) {
-      const y = Math.min(innerHeight / 3,180);
-      for (const x of [innerWidth / 2,innerWidth / 4,innerWidth * .75]) {
-        node = document.elementFromPoint(x,y)?.closest(".inline-edition,.inline-example,.inline-heading");
+      for (const y of [Math.min(innerHeight / 3,180),innerHeight / 2,innerHeight * .8]) {
+        for (const x of [innerWidth / 2,innerWidth / 4,innerWidth * .75]) {
+          node = document.elementFromPoint(x,y)?.closest(".inline-edition,.inline-example,.inline-heading");
+          if (node) break;
+        }
         if (node) break;
       }
     }
@@ -329,7 +331,7 @@ window.createLegoInline = function createLegoInline(options) {
     const shift = mark.top - node.getBoundingClientRect().top;
     if (shift) {
       listOffset += shift;
-      list.style.top = listOffset + "px";
+      list.style.setProperty("--release-offset",listOffset + "px");
       pinnedScroll = window.scrollY;
     }
   }
