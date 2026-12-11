@@ -172,10 +172,21 @@ window.legoSameRecordingActor = (a,b) => {
     (a.actor_scope || null) === (b.actor_scope || null) &&
     ["pose_signature","timeline_sha256"].every(field => !a[field] || !b[field] || a[field] === b[field]);
 };
+window.legoFixedHead = row => (row.expanded_head_camera?.expanded_head_optics || row.expanded_head_optics) === "fixed_intrinsics_v2";
+window.legoSameGuidanceAction = (a,b) => {
+  const policy = r => !!(r.isPolicy || r.optical_policy_replay);
+  const variant = r => r.optical_pair_variant || r.guidance_variant;
+  return (a.camera || a.camera_view) !== (b.camera || b.camera_view) && policy(a) === policy(b) &&
+    a.batch === b.batch && a.run_id === b.run_id && a.source_execution === b.source_execution &&
+    variant(a) === variant(b) && (!policy(a) || JSON.stringify(a.expected_command) === JSON.stringify(b.expected_command)) &&
+    ["pose_signature","timeline_sha256"].every(k => !a[k] || !b[k] || a[k] === b[k]) &&
+    (a.source_start ?? a.source_interval?.[0]) === (b.source_start ?? b.source_interval?.[0]) &&
+    (a.source_end ?? a.source_interval?.[1]) === (b.source_end ?? b.source_interval?.[1]);
+};
 window.legoCameraLabel = row => {
   const camera = row.camera || row.camera_view;
   if (camera !== "expanded_head") return "Gaze-centered";
-  if (row.expanded_head_camera?.expanded_head_optics === "fixed_intrinsics_v2") return "Expanded head · Fixed lens";
+  if (window.legoFixedHead(row)) return "Expanded head · Fixed lens";
   const lens = row.camera_focal_length;
   if (lens?.status === "variable") return "Expanded head · Variable lens";
   if (lens?.status === "constant_in_recording") return "Expanded head · Constant focal length in this clip";
@@ -284,7 +295,7 @@ window.createLegoInline = function createLegoInline(options) {
     return b;
   }
   const camera = c => c === "expanded_head" ? "Expanded head" : "Gaze-centered";
-  const fixedHead = r => r.expanded_head_camera?.expanded_head_optics === "fixed_intrinsics_v2";
+  const fixedHead = window.legoFixedHead;
   const cameraName = window.legoCameraLabel;
   const words = s => String(s || "").replaceAll("_", " ").replaceAll("-", " ");
   const title = s => words(s).replace(/^./, x => x.toUpperCase()).replace(/\b2d\b/g,"2D");
@@ -742,7 +753,10 @@ window.createLegoInline = function createLegoInline(options) {
       if (card.lastCamera) candidates.sort((a,b)=>Number(b===card.lastCamera)-Number(a===card.lastCamera));
       const mate = candidates.find(x=>findPlayer(x,p.variant,p.frame,p.kind));
       const next = mate && findPlayer(mate,p.variant,p.frame,p.kind);
-      if (mate) mate.lastCamera = card;
+      if (mate) {
+        mate.lastCamera = card;
+        if (gallery) reveal(mate);
+      }
       if (next) {
         const play = p.video && !p.video.paused;
         p.video?.pause(); next.seek(p.frame);
@@ -775,19 +789,18 @@ window.createLegoInline = function createLegoInline(options) {
     return card;
   }
   // Two cameras count as one example only when they share the original action and clock.
-  function sameAction(a,b) {
-    return a.camera !== b.camera && !!a.isPolicy === !!b.isPolicy &&
-      a.run_id === b.run_id && a.batch === b.batch && a.source_execution === b.source_execution &&
-      (!a.isPolicy || JSON.stringify(a.expected_command) === JSON.stringify(b.expected_command)) &&
-      a.guidance_variant === b.guidance_variant &&
-      (a.source_start ?? a.source_interval?.[0]) === (b.source_start ?? b.source_interval?.[0]) &&
-      (a.source_end ?? a.source_interval?.[1]) === (b.source_end ?? b.source_interval?.[1]);
-  }
+  const sameAction = window.legoSameGuidanceAction;
   function comparisonScore(a,b) {
-    const span = r => r.longest_visible_interval || r.visible_interval || [r.focus,r.focus+1];
+    function span(r) {
+      const visible = r.longest_visible_interval || r.visible_interval;
+      if (visible) return visible;
+      const frame = r.focus ?? r.source_start ?? r.source_interval?.[0];
+      return [frame, frame + (r.cue === "none" || r.cue === "withheld-point-ring" ? 1 : 0)];
+    }
     const [s,t] = span(a), [u,v] = span(b);
     const overlap = Math.max(0,Math.min(t,v)-Math.max(s,u));
-    return overlap*100000 + (a.source_end-a.source_start || 0) + (s===u && t===v ? .5 : 0);
+    return overlap*100000 + (a.source_end-a.source_start || 0) + (s===u && t===v ? .5 : 0) +
+      (fixedHead(a) || fixedHead(b) ? .25 : 0);
   }
   function groupCameras(data) {
     const pending = new Map();
@@ -1080,7 +1093,7 @@ window.createLegoInline = function createLegoInline(options) {
           c.pairs.set(kind,next);
         }
       }
-      const family = mode === "recordings" ? JSON.stringify([key,window.legoRecordingClock(r)]) :
+      const family = gallery ? JSON.stringify([key,r.batch,r.run_id,r.source_execution]) : mode === "recordings" ? JSON.stringify([key,window.legoRecordingClock(r)]) :
         JSON.stringify([key,r.batch,r.source_execution || r.source_run_id || r.run_id,
           r.source_attempt || r.attempt,r.clip_id,r.pose_signature,r.isPolicy]);
       if (!related.has(family)) related.set(family,[]);
@@ -1096,7 +1109,8 @@ window.createLegoInline = function createLegoInline(options) {
           other.row.source_interval[0] < end && start < other.row.source_interval[1])
           .sort((a,b) => Number(exact(b))-Number(exact(a)));
       }
-      if (gallery) c.mates = c.mates.filter(other => other.node.parentElement === c.node.parentElement);
+      if (gallery) c.mates = c.mates.filter(other => sameAction(c.row,other.row))
+        .sort((a,b) => Number(b.node.parentElement === c.node.parentElement)-Number(a.node.parentElement === c.node.parentElement));
       c.switcher.hidden = !c.mates.length;
     }
     applyFilter();
@@ -1116,7 +1130,7 @@ window.createLegoInline = function createLegoInline(options) {
 <section id="assembly" class="panel" hidden><h2>Assembly state and action timing</h2><p id="state-caption"></p><div class="grid"><div><h3>Connections</h3><ul id="edges"></ul><details><summary>Bricks, copies and hand ownership</summary><pre id="parts"></pre></details></div><div><h3>Source events</h3><p id="phases"></p><div id="events" class="controls"></div></div></div></section>
 <section class="panel"><h2>Available recordings</h2><p id="filtered"></p><div class="scroll"><table><thead><tr><th>Action</th><th>Set</th><th>Plan</th><th>Camera</th><th>Source frames</th><th>Footage</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <section class="panel"><h2>Downloads</h2><p class="controls"><a id="index">Correct-build index</a><a id="archive">All correct-build frame labels</a><a href="guidance/expected-frame-v1.schema.json">Frame schema</a></p></section></main>
-<script type="application/json" id="initial">{"url":"correct_builds.html","index_url":"correct-builds/data/dad29ee156cd50c4abfd5b2579ab62ad991b7048277390e8729ca0bf00c5792a.json","sha256":"dad29ee156cd50c4abfd5b2579ab62ad991b7048277390e8729ca0bf00c5792a","recordings":806,"by_kind":{"bag":135,"brick":204,"step":188,"control":279},"sets":["10348","10349"],"guided":796,"both_hands":799,"label_records":28767,"planned":16,"completed":0,"generation":275,"asset_base":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/23d4c157bdb54a2a1d76ab41ee313df6f7dd6746/out/legosim_benchmark/"}</script><script>
+<script type="application/json" id="initial">{"url":"correct_builds.html","index_url":"correct-builds/data/c20b40b960682beb7d0413789956220743f15c718db5dccc7a7baeff01f58a99.json","sha256":"c20b40b960682beb7d0413789956220743f15c718db5dccc7a7baeff01f58a99","recordings":809,"by_kind":{"bag":135,"brick":205,"step":188,"control":281},"sets":["10348","10349"],"guided":800,"both_hands":802,"label_records":28887,"planned":16,"completed":0,"generation":277,"asset_base":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/6e87322a43610cec6c8edb0af3b444775ebefb1f/out/legosim_benchmark/"}</script><script>
 "use strict";(()=>{
 const $=id=>document.getElementById(id),film=$("film"),ref=$("raw-reference"),site=new URL("./",location.href),feed=site.origin==="https://jenniferrrrluo.github.io"?new URL("https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/out/legosim_benchmark/"):null;
 const title=k=>({bag:"Bag opening and pour",brick:"Brick placement",step:"Printed step",join:"Subassembly join",control:"Control camera recording"})[k]||k;
@@ -1188,10 +1202,23 @@ function cameraLabel(r){return window.legoCameraLabel(r)}
 function cameraOptions(r){
  const rows=siblings(r), heads=rows.filter(x=>x.camera==="expanded_head");
  const revisions=new Set(heads.map(x=>x.expanded_head_camera?.expanded_head_optics||"adaptive_work_v1"));
- const key=x=>x.camera==="expanded_head"&&revisions.size>1&&x.expanded_head_camera?x.camera+"-"+x.expanded_head_camera.expanded_head_optics:x.camera;
- return {selected:key(r),rows:new Map(rows.map(x=>[key(x),x]))};
+ const base=x=>x.camera==="expanded_head"&&revisions.size>1&&x.expanded_head_camera?x.camera+"-"+x.expanded_head_camera.expanded_head_optics:x.camera;
+ const groups=new Map();
+ for(const x of rows){
+  const k=base(x);if(!groups.has(k))groups.set(k,[]);
+  groups.get(k).push(x);
+ }
+ const choices=new Map(), labels=new Map();
+ for(const [k,editions] of groups){
+  for(const [i,x] of editions.entries()){
+   const key=i===0?k:k+"-"+x.id;
+   choices.set(key,x);
+   labels.set(key,cameraLabel(x)+(editions.length>1?" · source "+(x.source_recording_id||x.id).slice(0,8):""));
+  }
+ }
+ return {selected:[...choices].find(([,x])=>x.id===r.id)[0],rows:choices,labels};
 }
-function siblings(r){return data.recordings.filter(x=>x.run_id===r.run_id&&x.attempt===r.attempt&&x.clip_id===r.clip_id&&
+function siblings(r){return data.recordings.filter(x=>x.batch===r.batch&&x.run_id===r.run_id&&x.attempt===r.attempt&&x.clip_id===r.clip_id&&
  x.source_interval[0]===r.source_interval[0]&&x.source_interval[1]===r.source_interval[1]&&x.pose_signature===r.pose_signature&&x.timeline_sha256===r.timeline_sha256)}
 function showInfo(){
  const r=row,inventory=window.legoBagInventory(r);$("title").textContent=[recordTitle(r),printedLabel(r)].filter(Boolean).join(" · ");$("context").textContent=[r.set,r.booklet?"booklet "+r.booklet:null,"plan "+r.plan,"seed "+r.seed,"attempt "+r.attempt,r.run_id].filter(Boolean).join(" · ");
@@ -1206,7 +1233,7 @@ function showInfo(){
  if(w.source_interval){const b=document.createElement("button");b.textContent=range(w.source_interval);b.onclick=()=>seek(w.source_interval[0]);li.append(" ",b)}$("warnings").append(li)}
  $("raw-file").href=url(r.raw_url);$("guided-file").hidden=!r.guided_url;if(r.guided_url)$("guided-file").href=url(r.guided_url);
  $("labels").hidden=!r.labels_url;download("labels",r.labels_url,r.labels_sha256,r.id+".jsonl");download("state-file",r.graph?.url,r.graph?.sha256,r.run_id+"-states.json");
- const choices=cameraOptions(r),pair=[...new Set([...choices.rows.values()].map(x=>x.camera))];options($("camera"),[...choices.rows].map(([k,x])=>[k,cameraLabel(x)]),choices.selected);$("scope").textContent+=pair.length===2?" This interval has paired head and gaze cameras.":" Only the "+cam(r.camera).toLowerCase()+" camera has verified footage for this interval and pose.";
+ const choices=cameraOptions(r),pair=[...new Set([...choices.rows.values()].map(x=>x.camera))];options($("camera"),[...choices.labels],choices.selected);$("scope").textContent+=pair.length===2?" This interval has paired head and gaze cameras.":" Only the "+cam(r.camera).toLowerCase()+" camera has verified footage for this interval and pose.";
  $("guided").disabled=!r.guided_url;$("guided").setAttribute("aria-pressed",String(edition==="guided"));$("raw").setAttribute("aria-pressed",String(edition==="raw"));
  $("expected").hidden=edition!=="guided";$("player").hidden=false;$("scrub").min=r.source_interval[0];$("scrub").max=r.source_interval[1]-1;
 }
