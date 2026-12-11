@@ -172,6 +172,16 @@ window.legoSameRecordingActor = (a,b) => {
     (a.actor_scope || null) === (b.actor_scope || null) &&
     ["pose_signature","timeline_sha256"].every(field => !a[field] || !b[field] || a[field] === b[field]);
 };
+window.legoCameraLabel = row => {
+  const camera = row.camera || row.camera_view;
+  if (camera !== "expanded_head") return "Gaze-centered";
+  if (row.expanded_head_camera?.expanded_head_optics === "fixed_intrinsics_v2") return "Expanded head · Fixed lens";
+  const lens = row.camera_focal_length;
+  if (lens?.status === "variable") return "Expanded head · Variable lens";
+  if (lens?.status === "constant_in_recording") return "Expanded head · Constant focal length in this clip";
+  if (lens?.status === "unavailable") return "Expanded head · Focal length unrecorded";
+  return "Expanded head" + (row.expanded_head_optics === "adaptive_work_v1" ? " · Adaptive framing" : "");
+};
 window.createLegoInline = function createLegoInline(options) {
   const {mode, url, explore, refresh} = options;
   const gallery = mode === "guidance", correct = mode === "correct";
@@ -275,8 +285,7 @@ window.createLegoInline = function createLegoInline(options) {
   }
   const camera = c => c === "expanded_head" ? "Expanded head" : "Gaze-centered";
   const fixedHead = r => r.expanded_head_camera?.expanded_head_optics === "fixed_intrinsics_v2";
-  const cameraName = r => camera(r.camera)+(fixedHead(r) ? " · Fixed lens" :
-    r.expanded_head_optics === "adaptive_work_v1" ? " · Adaptive framing" : "");
+  const cameraName = window.legoCameraLabel;
   const words = s => String(s || "").replaceAll("_", " ").replaceAll("-", " ");
   const title = s => words(s).replace(/^./, x => x.toUpperCase()).replace(/\b2d\b/g,"2D");
   const cueName = k => k === "withheld-point-ring" ? "Point ring withheld" : k === "none" ? "None (clear view)" : title(k);
@@ -416,12 +425,13 @@ window.createLegoInline = function createLegoInline(options) {
     const {kind,asset} = pair, r = card.row, guided = variant === "guided";
     const [a,b] = !guided && kind === "full" && Number.isInteger(r.raw_start) ? [r.raw_start,r.raw_end] : pair.interval;
     const name = guided ? "Guided" : "Raw";
+    const opticalLabel = cameraName(asset.camera_focal_length ? {...r,camera_focal_length:asset.camera_focal_length} : r);
     const box = el("div","inline-edition"), stage = el("div","inline-stage");
     Object.assign(box.dataset,{variant,kind,start:a,end:b});
     const img = el("img"), tag = el("span","inline-tag",name);
     tag.dataset.guided = String(guided);
     img.width = 480; img.height = 360; img.decoding = "async";
-    const preview = cameraName(r) + " · " + name + " · " + (asset.poster_frame == null ? "Video preview" : "Source frame " + asset.poster_frame);
+    const preview = opticalLabel + " · " + name + " · " + (asset.poster_frame == null ? "Video preview" : "Source frame " + asset.poster_frame);
     const poster = asset[variant+"_poster_url"] || r[variant+"_poster_url"];
     if (poster) { img.dataset.src = url(poster); posterObserver.observe(img); }
     const play = button("",() => {
@@ -429,7 +439,7 @@ window.createLegoInline = function createLegoInline(options) {
       mount(true);
       if (keyboard) video.focus({preventScroll:true});
     },"inline-play");
-    const playLabel = "Play " + name + " · " + cameraName(r) + " · " + pair.caption + " · " + range(a,b);
+    const playLabel = "Play " + name + " · " + opticalLabel + " · " + pair.caption + " · " + range(a,b);
     play.append(el("span","","Play"));
     const controls = el("div","inline-controls"), links = el("div","inline-links");
     let video, labels, drawGraph, graphKey, frame = a, target = null, fallback = false, recoverTimer, blob;
@@ -563,7 +573,7 @@ window.createLegoInline = function createLegoInline(options) {
       if (!video) {
         video = el("video");
         video.controls = true; video.muted = true; video.playsInline = true; video.preload = "auto";
-        video.setAttribute("aria-label",name+" · "+cameraName(r)+" · "+pair.caption);
+        video.setAttribute("aria-label",name+" · "+opticalLabel+" · "+pair.caption);
         video.onloadedmetadata = () => {
           if (target !== null) video.currentTime = (target-a+.5)/30;
           video.playbackRate = Number(speed.value);
@@ -1074,7 +1084,7 @@ window.createLegoInline = function createLegoInline(options) {
 <section id="assembly" class="panel" hidden><h2>Assembly state and action timing</h2><p id="state-caption"></p><div class="grid"><div><h3>Connections</h3><ul id="edges"></ul><details><summary>Bricks, copies and hand ownership</summary><pre id="parts"></pre></details></div><div><h3>Source events</h3><p id="phases"></p><div id="events" class="controls"></div></div></div></section>
 <section class="panel"><h2>Available recordings</h2><p id="filtered"></p><div class="scroll"><table><thead><tr><th>Action</th><th>Set</th><th>Plan</th><th>Camera</th><th>Source frames</th><th>Footage</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <section class="panel"><h2>Downloads</h2><p class="controls"><a id="index">Correct-build index</a><a id="archive">All correct-build frame labels</a><a href="guidance/expected-frame-v1.schema.json">Frame schema</a></p></section></main>
-<script type="application/json" id="initial">{"url":"correct_builds.html","index_url":"correct-builds/data/6db277433456546976542e836198172773efcce9ff7fa0a98bfae7161b1eca72.json","sha256":"6db277433456546976542e836198172773efcce9ff7fa0a98bfae7161b1eca72","recordings":789,"by_kind":{"bag":135,"brick":198,"step":184,"control":272},"sets":["10348","10349"],"guided":782,"both_hands":782,"label_records":28437,"planned":16,"completed":0,"generation":258,"asset_base":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/33d69ddb458c048666ab327679496f7d10c0d28d/out/legosim_benchmark/"}</script><script>
+<script type="application/json" id="initial">{"url":"correct_builds.html","index_url":"correct-builds/data/f9c1f2fc76bf9bc5f2a3cea20a474ef61b184583e74b28a7f8fa1faf619b256b.json","sha256":"f9c1f2fc76bf9bc5f2a3cea20a474ef61b184583e74b28a7f8fa1faf619b256b","recordings":795,"by_kind":{"bag":135,"brick":200,"step":186,"control":274},"sets":["10348","10349"],"guided":788,"both_hands":788,"label_records":28527,"planned":16,"completed":0,"generation":264,"asset_base":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/62b6b92c28bc034c6ccb953808e972ac24d0504a/out/legosim_benchmark/"}</script><script>
 "use strict";(()=>{
 const $=id=>document.getElementById(id),film=$("film"),ref=$("raw-reference"),site=new URL("./",location.href),feed=site.origin==="https://jenniferrrrluo.github.io"?new URL("https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/out/legosim_benchmark/"):null;
 const title=k=>({bag:"Bag opening and pour",brick:"Brick placement",step:"Printed step",join:"Subassembly join",control:"Control camera recording"})[k]||k;
@@ -1142,7 +1152,7 @@ function listings(){
  for(const r of items){const tr=$("rows").insertRow();for(const s of [[recordTitle(r),printedLabel(r)].filter(Boolean).join(" · "),r.set,r.plan,cameraLabel(r),range(r.source_interval)])tr.insertCell().textContent=s;
  const a=document.createElement("a");a.href="#"+new URLSearchParams({recording:r.id,frame:r.source_interval[0]});a.textContent="Open";tr.insertCell().append(a)}
 }
-function cameraLabel(r){return cam(r.camera)+(r.expanded_head_camera?.expanded_head_optics==="fixed_intrinsics_v2"?" · Fixed lens":r.expanded_head_optics==="adaptive_work_v1"?" · Adaptive framing":"")}
+function cameraLabel(r){return window.legoCameraLabel(r)}
 function cameraOptions(r){
  const rows=siblings(r), heads=rows.filter(x=>x.camera==="expanded_head");
  const revisions=new Set(heads.map(x=>x.expanded_head_camera?.expanded_head_optics||"adaptive_work_v1"));
