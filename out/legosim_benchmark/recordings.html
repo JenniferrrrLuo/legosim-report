@@ -590,7 +590,7 @@ window.createLegoInline = function createLegoInline(options) {
     const r = card.row, context = asset.physical_context || (kind === "full" ? asset : r);
     const interval = asset.source_interval || [r.source_start,r.source_end];
     const [a,b] = interval, warnings = warningRows(context,a,b);
-    const caption = kind !== "full" ? "Continuous cue clip" :
+    const caption = kind === "policy" && r.continuous_clip ? "Earlier continuous cue excerpt" : kind !== "full" ? "Continuous cue clip" :
       gallery ? "Full recording" :
       correct && card.inventory && typeof r.complete_interval === "boolean" ?
         (r.complete_interval ? "Full " : "Partial ")+(r.kind === "control" ? "camera interval" : "action interval") :
@@ -716,6 +716,7 @@ window.createLegoInline = function createLegoInline(options) {
   function sameAction(a,b) {
     return a.camera !== b.camera && !!a.isPolicy === !!b.isPolicy &&
       a.run_id === b.run_id && a.batch === b.batch && a.source_execution === b.source_execution &&
+      (!a.isPolicy || JSON.stringify(a.expected_command) === JSON.stringify(b.expected_command)) &&
       a.guidance_variant === b.guidance_variant &&
       (a.source_start ?? a.source_interval?.[0]) === (b.source_start ?? b.source_interval?.[0]) &&
       (a.source_end ?? a.source_interval?.[1]) === (b.source_end ?? b.source_interval?.[1]);
@@ -729,7 +730,12 @@ window.createLegoInline = function createLegoInline(options) {
   function groupCameras(data) {
     const pending = new Map();
     for (const r of data) {
-      if (cards.has(idFor(r))) continue;
+      if (cards.has(idFor(r))) {
+        const example = groups.get(r.cue).byId.get(idFor(r));
+        const i = example.rows.findIndex(row => idFor(row) === idFor(r));
+        example.rows[i] = r;
+        continue;
+      }
       const g = groups.get(r.cue) || addGroup(r.cue);
       if (!pending.has(g)) pending.set(g,[]);
       pending.get(g).push(r);
@@ -761,6 +767,27 @@ window.createLegoInline = function createLegoInline(options) {
       for (const {a,b} of pairs.sort((x,y)=>y.score-x.score))
         if (!g.byId.has(idFor(a)) && !g.byId.has(idFor(b))) add([a,b]);
       for (const r of rows) if (!g.byId.has(idFor(r))) add([r]);
+    }
+    // A complete pair can arrive after the authored catalog. Keep a comparison
+    // under the reader, keyboard focus or a mounted player in its current home.
+    for (const g of groups.values()) {
+      const featured = g.examples[0];
+      if (!featured) continue;
+      const score = example => example.rows.length === 2 ? comparisonScore(...example.rows) : 0;
+      const better = g.examples.filter(e => e.rows.length === 2 && e.rows.every(r => r.isPolicy && r.continuous_clip))
+        .reduce((best,e) => score(e) > score(best) ? e : best,featured);
+      if (better === featured) continue;
+      const inUse = e => {
+        const box = e.node.getBoundingClientRect();
+        return e.node.contains(document.activeElement) || e.node.querySelector("video") ||
+          box.height > 0 && box.bottom > 0 && box.top < innerHeight;
+      };
+      if (inUse(featured) || inUse(better)) continue;
+      const place = document.createComment("");
+      better.node.before(place); featured.node.before(better.node); place.replaceWith(featured.node);
+      featured.node.classList.remove("inline-featured"); better.node.classList.add("inline-featured");
+      const i = g.examples.indexOf(better);
+      g.examples[i] = featured; g.examples[0] = better;
     }
   }
   function expand(g,open) {
@@ -956,7 +983,7 @@ window.createLegoInline = function createLegoInline(options) {
           g.cards.set(id,c); cards.set(id,c);
         }
         c.sig = sig; c.row = r; c.describeSource();
-        for (const [kind,asset] of [[r.isPolicy ? "policy" : "continuous",r.cut],["full",r]]) {
+        for (const [kind,asset] of [["continuous",r.isPolicy ? r.continuous_clip : r.cut],["policy",r.isPolicy && r.cut],["full",r]]) {
           if (!asset || !(asset.raw_url || asset.guided_url)) continue;
           const signature = JSON.stringify({...asset,cut:undefined});
           const prior = c.pairs.get(kind);
@@ -980,7 +1007,8 @@ window.createLegoInline = function createLegoInline(options) {
               if (p.variant === "raw") prior.section.children[0].after(p.box); else prior.section.append(p.box);
             }
             prior.section.append(...extras); next.section = prior.section;
-          } else if (kind !== "full" && c.pairs.has("full")) c.pairs.get("full").section.before(next.section);
+          } else if (kind === "continuous" && c.pairs.has("policy")) c.pairs.get("policy").section.before(next.section);
+          else if (kind !== "full" && c.pairs.has("full")) c.pairs.get("full").section.before(next.section);
           else c.node.append(next.section);
           c.pairs.set(kind,next);
         }
