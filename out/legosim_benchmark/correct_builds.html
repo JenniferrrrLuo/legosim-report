@@ -843,6 +843,10 @@ window.createLegoInline = function createLegoInline(options) {
   filter.onchange = changeFilter;
   function restoreBookmark() {
     if (!pendingLink) return;
+    if (correct && !options.local && location.hash === "#player" && new URLSearchParams(location.search).has("recording")) {
+      pendingLink = false;
+      return;
+    }
     const q = new URLSearchParams((gallery || correct) && location.hash.includes("=") ? location.hash.slice(1) : location.search);
     const id = q.get("example") || q.get("edition") || q.get("recording");
     if (!id) {
@@ -1032,12 +1036,13 @@ window.createLegoInline = function createLegoInline(options) {
 <section id="assembly" class="panel" hidden><h2>Assembly state and action timing</h2><p id="state-caption"></p><div class="grid"><div><h3>Connections</h3><ul id="edges"></ul><details><summary>Bricks, copies and hand ownership</summary><pre id="parts"></pre></details></div><div><h3>Source events</h3><p id="phases"></p><div id="events" class="controls"></div></div></div></section>
 <section class="panel"><h2>Available recordings</h2><p id="filtered"></p><div class="scroll"><table><thead><tr><th>Action</th><th>Set</th><th>Plan</th><th>Camera</th><th>Source frames</th><th>Footage</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <section class="panel"><h2>Downloads</h2><p class="controls"><a id="index">Correct-build index</a><a id="archive">All correct-build frame labels</a><a href="guidance/expected-frame-v1.schema.json">Frame schema</a></p></section></main>
-<script type="application/json" id="initial">{"url":"correct_builds.html","index_url":"correct-builds/data/3de4e4b95586c2a6cad8f570ca9143058277c9769b8a9f0a6e7d12b10825e7a2.json","sha256":"3de4e4b95586c2a6cad8f570ca9143058277c9769b8a9f0a6e7d12b10825e7a2","recordings":735,"by_kind":{"bag":125,"brick":186,"step":172,"control":252},"sets":["10348","10349"],"guided":728,"both_hands":728,"label_records":26376,"planned":16,"completed":0,"generation":195,"asset_base":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/41eed4ca3d330e3c088e5b031f9aa87dbc7dbdc0/out/legosim_benchmark/"}</script><script>
+<script type="application/json" id="initial">{"url":"correct_builds.html","index_url":"correct-builds/data/3de4e4b95586c2a6cad8f570ca9143058277c9769b8a9f0a6e7d12b10825e7a2.json","sha256":"3de4e4b95586c2a6cad8f570ca9143058277c9769b8a9f0a6e7d12b10825e7a2","recordings":735,"by_kind":{"bag":125,"brick":186,"step":172,"control":252},"sets":["10348","10349"],"guided":728,"both_hands":728,"label_records":26376,"planned":16,"completed":0,"generation":196,"asset_base":"https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/7fdda19da4e2b61c4290c216b5046c9d5d571618/out/legosim_benchmark/"}</script><script>
 "use strict";(()=>{
 const $=id=>document.getElementById(id),film=$("film"),ref=$("raw-reference"),site=new URL("./",location.href),feed=site.origin==="https://jenniferrrrluo.github.io"?new URL("https://raw.githubusercontent.com/JenniferrrrLuo/legosim-report/report-media/out/legosim_benchmark/"):null;
 const title=k=>({bag:"Bag opening and pour",brick:"Brick placement",step:"Printed step",join:"Subassembly join",control:"Control camera recording"})[k]||k;
 const cam=c=>c==="expanded_head"?"Expanded head":"Gaze-centered",range=s=>"["+s.join(", ")+")",round=f=>String((f/30).toFixed(6)),byId=new Map(),cache=new Map();
-let data=null,release=null,row=null,base=site,frame=null,edition="raw",desired=null,seen="",records=null,graph=null,loading=false,token=0,atStart=new URLSearchParams(location.hash.slice(1)||location.search.slice(1));
+let data=null,release=null,row=null,base=site,frame=null,edition="raw",desired=null,seen="",records=null,graph=null,loading=false,token=0,atStart=new URLSearchParams(location.hash.includes("=")?location.hash.slice(1):location.search.slice(1));
+const detailedRoute=location.hash==="#player"&&atStart.has("recording");
 const publicFeed=(()=>{ // Resolve the existing public media branch without depending on a cached branch alias.
 let pinned=null,refMemory={};
 const refKey="legosim-benchmark-public-ref-v1";
@@ -1121,7 +1126,8 @@ function showInfo(){
 function draw(n){
  if(!row)return;const r=row;frame=Math.max(r.source_interval[0],Math.min(n,r.source_interval[1]-1));const marker=r.id+edition+frame;if(marker===seen)return;seen=marker;
  $("scrub").value=frame;$("clock").textContent="Source frame "+frame+" · "+round(frame)+" s · "+cam(r.camera)+" · 640 × 480 at 30 fps";
- const u=new URL(location.href);u.hash=new URLSearchParams({recording:r.id,variant:edition,frame:String(frame)});$("bookmark").href=u;if(film.paused||frame%30===0)history.replaceState(null,"",u);
+ const u=new URL(location.href),position=new URLSearchParams({recording:r.id,variant:edition,frame:String(frame)});
+ if(detailedRoute){u.search=position;u.hash="player"}else{u.hash=position}$("bookmark").href=u;if(film.paused||frame%30===0)history.replaceState(null,"",u);
  if(edition==="guided"){
  const rec=records?.[frame-r.source_interval[0]];$("command").textContent=rec?JSON.stringify(rec.expected_command,null,2):"Loading frame labels.";$("geometry").textContent=rec?JSON.stringify(rec.expected_overlay,null,2):"";
  if(ref.readyState&&Math.abs(ref.currentTime-(frame-r.source_interval[0]+.5)/30)>(film.paused?.008:.065))ref.currentTime=(frame-r.source_interval[0]+.5)/30;
@@ -1157,7 +1163,7 @@ async function adopt(marker,origin){if(!marker?.sha256||release&&(marker.generat
  $("index").href=url(marker.index_url);download("archive",data.frame_labels.url,data.frame_labels.sha256,"legosim-correct-builds.jsonl.gz");
  inline.update(data.recordings);
  if(old&&byId.has(old.id)){row=byId.get(old.id);rowsFor(row);showInfo();if(row.labels_sha256!==old.labels_sha256||row.graph?.sha256!==old.graph?.sha256)details(row);return}
- if(atStart){navigate(atStart);atStart=null}
+ if(atStart){const detail=location.hash==="#player"&&atStart.has("recording");navigate(atStart);atStart=null;if(detail&&row)$("player").scrollIntoView()}
 }
 async function refresh(){if(loading)return;loading=true;async function fetchRelease(b){if(!b)return;
  const u=new URL("correct-builds/revision.json",b);u.searchParams.set("v",Math.floor(Date.now()/15000));const r=await fetch(u,{cache:"no-cache",signal:AbortSignal.timeout(10000)});if(r.ok)await adopt(await r.json(),b);
